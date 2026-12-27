@@ -1,0 +1,316 @@
+import { createMatch, step, followups } from './combat.js'
+import { stage } from './stage.js'
+import { roster } from './roster.js'
+import { impact, drawEffects, sound, clearEffects } from './impact.js'
+
+const el = id => document.getElementById(id)
+const picks = [...document.querySelectorAll('.pick')]
+const sides = [...document.querySelectorAll('.side')].map(side => ({
+  node:side, hp:side.querySelectorAll('.bar > *'), name:side.querySelector('.name span'),
+  move:side.querySelector('.technique strong'), next:side.querySelector('.technique small'),
+  wins:side.querySelectorAll('.wins i'), combo:side.querySelector('.combo')
+}))
+const keys = [
+  ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],
+  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
+]
+const titles = {
+  idle:'Ginga',walk:'Ginga',frente:'Meia Lua de Frente',martelo:'Martelo',queixada:'Queixada',
+  armada:'Armada',compasso:'Meia Lua de Compasso',parafuso:'Parafuso',cocorinha:'Cocorinha',
+  lateral:'Esquiva lateral',tras:'Esquiva para trás',baixa:'Esquiva baixa',au:'Aú',
+  presa:'Meia Lua Presa',pulada:'Armada Pulada',batido:'Aú Batido',costas:'Aú de Costas',
+  bananeira:'Bananeira',macaco:'Macaco',rins:'Queda de Rins',ponte:'Ponte'
+}
+const nextKeys = [
+  {frente:'F',armada:'W+F',compasso:'S+F',cocorinha:'G',au:'H'},
+  {frente:'J',armada:'↑+J',compasso:'↓+J',cocorinha:'K',au:'L'}
+]
+const held=new Set(), inputs=[[],[]]
+const modes=[...document.querySelectorAll('.mode')]
+const music=el('music')
+music.volume=.44
+let game, world, panel='', prior='', selection=0, bank=0, last=0
+let shake=0, flashes=[0,0]
+const fx=el('effects').getContext('2d')
+const choices=[0,1]
+const name=i=>roster[choices[i]].name.toUpperCase()
+const selecting=()=>game?.phase==='select'
+
+function choose(index) {
+  selection=index
+  modes.forEach((b,i)=>b.classList.toggle('selected',selection===i))
+}
+function playMusic() {
+  if(game && !selecting() && !panel && !music.muted) music.play().catch(()=>{})
+}
+function menu(next='') {
+  held.clear()
+  inputs.forEach(q=>q.length=0)
+  panel=next
+  el('start').hidden=!!game
+  el('fight').hidden=!game
+  el('select').hidden=!selecting()
+  el('fight').classList.toggle('selecting',selecting())
+  el('overlay').hidden=!panel
+  el('commands').hidden=panel!=='commands'
+  el('options').hidden=!['pause','over'].includes(panel)
+  el('tools').hidden=panel==='commands' || (!!game && !selecting() && !panel)
+  if(game && !el('options').hidden) {
+    const over=panel==='over'
+    const [a,b]=game.players
+    el('options').querySelector('h2').textContent=over ? name(game.winner)+' WINS!' : '暂停'
+    el('options').querySelector('p').textContent=over ? name(0)+'　'+a.wins+'  :  '+b.wins+'　'+name(1) :
+      '第 '+game.round+' 回合　·　'+(game.mode==='cpu'?'人机对战':'双人对战')
+    el('resume').hidden=over
+    el('rematch').textContent=over?'再来一局':'重新对战'
+    ;(over ? el('rematch') : el('resume')).focus({preventScroll:true})
+  } else if(panel==='commands') el('back').focus({preventScroll:true})
+  else document.activeElement.blur()
+  if(panel || !game || selecting()) music.pause()
+  else playMusic()
+}
+
+function setChoice(i,index) {
+  choices[i]=(index+roster.length)%roster.length
+  const choice=roster[choices[i]]
+  picks[i].querySelector('span').textContent=choice.name
+  picks[i].style.setProperty('--accent',choice.color)
+  picks[i].querySelectorAll('.faces button').forEach((b,j)=>b.setAttribute('aria-pressed',j===choices[i]))
+  sides[i].name.textContent=name(i)
+  sides[i].node.style.setProperty('--portrait','url('+world.portraits[choices[i]]+')')
+  world.setFighters(choices)
+}
+function makeRoster() {
+  picks.forEach((pick,i)=>{
+    roster.forEach((character,j)=>{
+      const button=document.createElement('button')
+      button.title=character.name
+      button.setAttribute('aria-label',character.name)
+      button.style.setProperty('--color',character.color)
+      const picture=new Image()
+      picture.src=world.portraits[j]
+      picture.alt=''
+      button.appendChild(picture)
+      button.onclick=()=>setChoice(i,j)
+      pick.querySelector('.faces').appendChild(button)
+    })
+  })
+}
+function selectFighters(mode) {
+  game=createMatch(mode)
+  game.phase='select'
+  game.players.forEach((f,i)=>{
+    f.x=-1.32*f.face
+    f.frame=30
+    setChoice(i,choices[i])
+  })
+  picks[1].querySelector('b').textContent=el('opponent').textContent=mode==='cpu'?'CPU':'2P'
+  fx.clearRect(0,0,1600,900)
+  menu()
+  world.render(game,0)
+}
+function begin() {
+  game=createMatch(game.mode)
+  el('fight').className=game.mode
+  music.currentTime=0
+  shake=bank=0
+  flashes=[0,0]
+  clearEffects()
+  menu()
+  sound('start')
+  display()
+  last=performance.now()
+}
+function pause() {
+  if(panel==='commands') menu(prior)
+  else if(selecting() || panel==='over') home()
+  else if(game && !panel) menu('pause')
+  else if(panel==='pause') menu()
+}
+function home() {
+  game=null
+  menu()
+}
+function guide() {
+  if(panel==='commands') return menu(prior)
+  prior=panel
+  menu('commands')
+}
+
+modes.forEach((b,i)=>{
+  b.onpointerenter=b.onfocus=()=>choose(i)
+  b.onclick=()=>selectFighters(b.dataset.mode)
+})
+el('pause').onclick=pause
+el('help').onclick=el('moves').onclick=el('guide').onclick=guide
+el('home').onclick=el('cancel').onclick=home
+el('back').onclick=()=>menu(prior)
+el('rematch').onclick=el('battle').onclick=begin
+el('reselect').onclick=()=>selectFighters(game.mode)
+el('resume').onclick=()=>menu()
+el('sound').onclick=()=>{
+  music.muted=!music.muted
+  const label=music.muted?'开启声音':'静音'
+  el('sound').classList.toggle('muted',music.muted)
+  el('sound').title=label+' · M'
+  el('sound').setAttribute('aria-label',label)
+  el('sound').blur()
+  playMusic()
+}
+el('full').hidden=!document.fullscreenEnabled
+el('full').onclick=async()=>{
+  el('full').blur()
+  if(document.fullscreenElement) await document.exitFullscreen()
+  else await document.documentElement.requestFullscreen()
+}
+
+// Capture direction at button-down. Two taps between rendered frames must
+// stay separate for rolls, double kicks and buffered branches.
+function direction([left,right,up,down]) {
+  return {dir:Number(held.has(right))-Number(held.has(left)),
+          depth:Number(held.has(down))-Number(held.has(up))}
+}
+function press(code) {
+  if(held.has(code)) return
+  held.add(code)
+  keys.forEach((list,i)=>{
+    const n=list.indexOf(code)
+    if(n===3) inputs[i].push(direction(list))
+    if(n>=4) inputs[i].push({...direction(list),button:['kick','dodge','trick'][n-4]})
+  })
+}
+window.addEventListener('keydown',e=>{
+  const k=e.code
+  if(e.altKey||e.metaKey||e.ctrlKey) return
+  if(k==='KeyM' && !e.repeat) return el('sound').click()
+  if(k==='Escape' && !e.repeat) return pause()
+  if(k==='Tab' && game && (!panel||panel==='commands')) {
+    e.preventDefault()
+    if(!e.repeat) guide()
+    return
+  }
+  if(panel) {
+    if(['ArrowDown','ArrowUp'].includes(k)) {
+      const entries=[...el('overlay').querySelectorAll('button')].filter(b=>b.offsetWidth)
+      const delta=k==='ArrowDown'?1:-1
+      entries[(entries.indexOf(document.activeElement)+delta+entries.length)%entries.length].focus()
+      e.preventDefault()
+    }
+    return
+  }
+  if(!game) {
+    if(e.repeat) return
+    if(['ArrowUp','ArrowDown','KeyW','KeyS'].includes(k)) {
+      e.preventDefault()
+      choose(1-selection)
+      modes[selection].focus()
+    }
+    if((k==='Enter'||k==='Space') && document.activeElement===document.body) {
+      e.preventDefault()
+      modes[selection].click()
+    }
+    return
+  }
+  if(selecting()) {
+    if(e.repeat) return
+    keys.forEach((list,i)=>{
+      if(k===list[0] || k===list[1]) {
+        e.preventDefault()
+        setChoice(i,choices[i]+(k===list[0]?-1:1))
+      }
+    })
+    if((k==='Enter'||k==='Space') && !e.target.matches('#tools button,#cancel')) {
+      e.preventDefault()
+      begin()
+    }
+    return
+  }
+  if(keys.some(list=>list.includes(k))) {
+    e.preventDefault()
+    if(!e.repeat) press(k)
+  }
+})
+window.addEventListener('keyup',e=>held.delete(e.code))
+function loseFocus() {
+  if(game && !selecting() && !panel) pause()
+}
+window.addEventListener('blur',loseFocus)
+document.addEventListener('visibilitychange',()=>{if(document.hidden) loseFocus()})
+for(const b of document.querySelectorAll('[data-key]')) {
+  b.onpointerdown=e=>{
+    e.preventDefault()
+    b.setPointerCapture(e.pointerId)
+    press(b.dataset.key)
+  }
+  b.onlostpointercapture=()=>held.delete(b.dataset.key)
+}
+
+function label(node,value) {
+  if(node.textContent!==value) node.textContent=value
+}
+function display() {
+  const {players,phase,ticks,winner,round,seconds}=game
+  label(el('seconds'),String(seconds).padStart(2,'0'))
+  label(el('round'),'ROUND '+round)
+  players.forEach((p,i)=>{
+    const side=sides[i]
+    for(const node of side.hp) node.style.transform='scaleX('+p.hp/100+')'
+    const links=Object.keys(followups(p)).map(move=>nextKeys[i][move])
+    label(side.move,titles[p.action] || '')
+    label(side.next,links.length ? (p.evaded?'闪避成功　':'可接　')+links.join('　/　') : '')
+    side.wins.forEach((dot,j)=>dot.classList.toggle('won',j<p.wins))
+    label(side.combo,p.combo>1 && phase==='fight'?p.combo+' HITS!':'')
+  })
+  let title=''
+  if(phase==='intro' && ticks<86) title='ROUND '+round
+  if(phase==='fight' && ticks<23) title='FIGHT!'
+  if(phase==='finish') {
+    title=winner===null?'DRAW':ticks<61?(seconds?'K.O.!':'TIME!'):name(winner)+' WINS!'
+  }
+  label(el('call'),title)
+}
+
+function tick() {
+  const controls=keys.map((list,i)=>inputs[i].shift() || direction(list))
+  for(const e of step(game,controls)) {
+    if(e.type==='hit') {
+      impact(game.players[1-e.player],e.move)
+      const power=['pulada','parafuso','batido'].includes(e.move)?1.15:.7
+      shake=.115*power
+      flashes[1-e.player]=.62*power
+    }
+    sound(e.type,e.move)
+  }
+  if(game.phase==='fight' && game.ticks===0) sound('fight')
+  if(game.phase==='finish' && game.ticks===0) sound('ko')
+}
+
+function frame(now) {
+  const dt=Math.min(.1,Math.max(0,(now-last)/1000))
+  last=now
+  if(selecting() && !panel) world.render(game,dt)
+  else if(game && !panel) {
+    bank+=dt
+    while(bank>=1/60) {
+      tick()
+      bank-=1/60
+    }
+    world.render(game,dt,shake,flashes)
+    drawEffects(fx,world,game,dt)
+    shake*=Math.exp(-16*dt)
+    flashes=flashes.map(v=>v*Math.exp(-20*dt))
+    display()
+    if(game.phase==='over') menu('over')
+  }
+  requestAnimationFrame(frame)
+}
+
+try {
+  world=stage(el('world'))
+  makeRoster()
+  requestAnimationFrame(frame)
+} catch(e) {
+  el('error').hidden=false
+  el('error').textContent='无法初始化 3D 场景，请使用支持 WebGL 2 的浏览器并开启硬件加速。'
+  console.error(e)
+}

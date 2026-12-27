@@ -1,0 +1,342 @@
+import * as T from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { pose } from './pose.js'
+import { roster } from './roster.js'
+
+const v = (x,y,z) => new T.Vector3(x,y,z)
+const mid = (a,b) => a.clone().lerp(b,.5)
+const up = v(0,1,0)
+const ink = 0x181322, gold = 0xffc833, cream = 0xfff1c9
+const outline = new T.ShaderMaterial({
+  side:T.BackSide,
+  vertexShader: `void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    p.xyz+=normalize(normalMatrix*normal)*.0065;
+    gl_Position=projectionMatrix*p;
+  }`,
+  fragmentShader:'void main(){gl_FragColor=vec4(.055,.035,.09,1.);}'
+})
+
+function celShader() {
+  return new T.ShaderMaterial({
+    vertexColors:true,
+    uniforms:{flash:{value:0}},
+    vertexShader:`varying vec3 col, n;
+      void main(){
+        col=color;
+        n=normalize(normalMatrix*normal);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`varying vec3 col, n;
+      uniform float flash;
+      void main(){
+        vec3 N=normalize(n);
+        float light=dot(N,normalize(vec3(-.42,.88,.60)));
+        vec3 c=col*(.46+.21*step(-.32,light)+.28*step(.18,light)+.08*step(.78,light));
+        c+=vec3(.04,.03,.11)*(1.-max(light,0.));
+        if(N.z<.42 && N.y>-.48) c+=vec3(.29,.14,.047);
+        if(N.z<.26 && N.y>-.18) c=mix(c,vec3(1.,.8,.32),.65);
+        gl_FragColor=vec4(mix(c,vec3(1.,.93,.62),flash),1.);
+      }`
+  })
+}
+
+// Cross-sections run along each bone. Broad shoulders and flared trousers
+// preserve the silhouette through foreshortening during spins.
+function form(rows) {
+  const pos=[], index=[], sides=16
+  rows.forEach(([y,xr,zr=xr,x=0,z=0],i) => {
+    for (let j=0;j<sides;j++) {
+      const a=2*Math.PI*j/sides
+      pos.push(x+Math.cos(a)*xr,y,z+Math.sin(a)*zr)
+      if(i) {
+        const m=(i-1)*sides+j, n=(i-1)*sides+(j+1)%sides
+        index.push(m,m+sides,n, n,m+sides,n+sides)
+      }
+    }
+  })
+  const end=(rows.length-1)*sides
+  for(let j=1;j<sides-1;j++) index.push(0,j,j+1,end,end+j+1,end+j)
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  return g
+}
+
+export function fighter(index) {
+  const root=new T.Group(), paint=celShader()
+  const {fur,muzzle,top,dark,pants,stripe}=roster[index]
+  const panther=index===0, tiger=index===1, wolf=index===2, leopard=index===3, owl=index===4
+  const pieces=[]
+  function add(g,c,x=0,y=0,z=0,rz=0,ry=0,rx=0) {
+    const color=new T.Color(c).convertLinearToSRGB()
+    const colors=new Float32Array(g.attributes.position.count*3)
+    for(let i=0;i<colors.length;i+=3) color.toArray(colors,i)
+    g.setAttribute('color',new T.BufferAttribute(colors,3))
+    g.deleteAttribute('uv')
+    pieces.push(g.rotateX(rx).rotateZ(rz).rotateY(ry).translate(x,y,z))
+  }
+  function ball(c,x,y,z,w,h,d,...angles) {
+    add(new T.SphereGeometry(1,14,10).scale(w,h,d),c,x,y,z,...angles)
+  }
+  function part() {
+    const g=mergeGeometries(pieces)
+    pieces.length=0
+    const mesh=new T.Mesh(g,paint)
+    mesh.add(new T.Mesh(g,outline))
+    root.add(mesh)
+    return mesh
+  }
+
+  // The facial discs and ear tufts keep the owl readable even in profile.
+  function owlHead() {
+    ball(fur,-.016,.016,0,.176,.184,.202)
+    ball(muzzle,.081,-.048,0,.108,.113,.147)
+    for(const s of [-1,1]) {
+      add(form([[0,.075,.061],[.088,.044,.034],[.162,.002]]),fur,-.038,.117,s*.106,.55,0,s*.5)
+      ball(muzzle,.094,.026,s*.093,.095,.123,.107,0,-s*.47)
+      ball(ink,.149,.026,s*.130,.052,.082,.074,0,-s*.59)
+      ball(gold,.166,.022,s*.143,.046,.067,.063,0,-s*.59)
+      ball(ink,.188,.02,s*.152,.028,.048,.039,0,-s*.59)
+      ball(cream,.209,.041,s*.158,.011,.015,.013)
+      ball(ink,.104,.106,s*.126,.127,.024,.047,-.44,s*.84)
+      ball(cream,.092,.143,s*.117,.109,.023,.031,-.48,s*.87)
+      for(let i=0;i<3;i++)
+        ball(cream,-.019-i*.032,-.048+i*.036,s*.172,.093,.025,.028,.35)
+    }
+    add(form([[-.103,.003,.003,.20],[-.034,.053,.042,.182],[.016,.029,.027,.165]]),gold)
+  }
+
+  function mammalSide(s) {
+    if(wolf) {
+      add(form([[0,.065,.063],[.093,.063,.052],[.207,.008]]),ink,-.053,.093,s*.091,.27,0,s*.29)
+      add(form([[0,.044,.044],[.061,.038,.036],[.154,.004]]),muzzle,-.015,.116,s*.104,.28,0,s*.29)
+      for(let j=0;j<4;j++) {
+        add(form([[-.081,.005],[0,.069,.059],[.054,.031]]),ink,-.14,.094-j*.065,s*.059,-1.37+j*.26)
+      }
+    } else {
+      ball(ink,-.074,.131,s*.117,.054,.081,.064,.44,0,-s*.44)
+      ball(tiger?0xffb060:0xa6778c,-.046,.144,s*.129,.038,.053,.041,.42,0,-s*.38)
+    }
+    for(let j=0;j<3;j++) {
+      const z=s*(.136-j*.007)
+      add(form([[-.056,0],[-.005,.06,.041],[.05,.034,.021]]),panther?fur:muzzle,-.056-j*.014,.009-j*.038,z,-1.00+j*.25)
+    }
+    if(tiger) {
+      for(let j=0;j<3;j++) {
+        ball(ink,.022-.047*j,.013+j*.03,s*(.154-.013*j),.022,.073,.018,-.66,s*(.05-j*.44))
+      }
+      ball(ink,.069,.123,s*.049,.074,.012,.016,-.66,-s*.23)
+      ball(cream,.087,.059,s*.093,.073,.04,.025,-.6,s*.56)
+    }
+    if(leopard) {
+      ball(dark,.046,.036,s*.135,.096,.046,.033,-.32,s*.24)
+      for(const [x,y,z,r] of [[-.066,.041,.149,.021],[-.03,.093,.134,.016],[.025,.132,.1,.022],[.083,.134,.019,.015],[-.128,.014,.114,.022]])
+        ball(ink,x,y,s*z,r,r,r)
+    }
+    ball(ink,.110,.025,s*.09,.071,.039,.034,-.41,s*.62)
+    ball(leopard?0x4cffff:0xffcd23,.126,.021,s*.113,.044,.022,.016,-.45,s*.64)
+    ball(ink,.14,.018,s*.112,.009,.022,.009,-.2)
+    ball(0xffffff,.147,.028,s*.113,.006,.006,.006)
+    ball(panther?fur:ink,.114,.061,s*.102,.077,.024,.032,-.48,s*.66)
+    const snout=wolf?.195:.151
+    ball(muzzle,snout,-.04,s*.048,wolf?.105:.081,.049,.062,.16)
+    add(new T.ConeGeometry(.016,.053,7),cream,snout+.03,-.087,s*.066,Math.PI+.25)
+    for(let j=0;j<3;j++) ball(ink,snout+j*.019,-.042+.008*(j%2),s*(.11-j*.004),.004,.004,.004)
+  }
+
+  if(owl) owlHead()
+  else {
+    ball(fur,-.015,.012,0,.164,.161,.161)
+    ball(fur,.066,.023,0,.112,.115,.131)
+    ball(ink,wolf?.148:.112,-.069,0,wolf?.136:.101,.047,.096,-.27)
+    ball(muzzle,wolf?.128:.092,-.104,0,wolf?.134:.104,.049,.096,-.24)
+    mammalSide(-1)
+    mammalSide(1)
+    ball(tiger?0xb92118:fur,wolf?.199:.153,.002,0,wolf?.109:.071,.044,.057,wolf?-.12:-.42)
+    ball(ink,wolf?.283:.213,-.024,0,wolf?.042:.033,.027,.049,-.32)
+  }
+  if(panther) {
+    add(form([[.072,.172,.161],[.101,.161,.152],[.13,.134,.129]]),top,-.011,0,0,-.13)
+    add(form([[.08,.172,.161],[.087,.17,.161]]),dark,-.011,0,0,-.13)
+    ball(top,-.179,.059,.018,.056,.045,.046)
+  }
+  const head=part()
+
+  ball(fur,0,0,0,.119,.135,.13)
+  if(leopard) {
+    add(form([[-.079,.144,.168],[-.003,.167,.169],[.067,.135,.147]]),top)
+    ball(dark,-.124,.001,.046,.074,.062,.066)
+  }
+  const neck=part()
+  add(form([[0,.13,.165],[.10,.12,.152],[.22,.14,.2],[.33,.171,.246],[.422,.154,.24],[.49,.111,.142]]),top)
+  for(const s of [-1,1]) {
+    ball(top,.079,.334,s*.105,.112,.107,.133,-.2)
+    ball(leopard?ink:gold,.141,.391,s*.083,.026,.14,.024,-.28,0,s*.4)
+    ball(panther||tiger?gold:dark,.001,.395,s*.211,.129,.116,.037)
+    ball(dark,.096,.199,s*.109,.035,.138,.032,-.32)
+    if(owl) {
+      for(let i=0;i<3;i++)
+        ball(i===1?cream:dark,.162,.292+i*.051,s*.081,.041,.068,.093,0,0,-s*.55)
+    }
+  }
+  ball(tiger||owl?cream:fur,.147,.399,0,.055,.111,.097)
+  if(wolf) {
+    add(new T.BoxGeometry(.036,.135,.135),gold,.187,.316,0,0,0,Math.PI/4)
+    ball(dark,.203,.316,0,.016,.047,.047)
+  }
+  add(form([[.015,.142,.161],[.061,.139,.172],[.08,.143,.169]]),dark)
+  add(form([[.076,.145,.174],[.102,.142,.168]]),gold)
+  const chest=part()
+  ball(pants,0,0,0,.15,.133,.202)
+  add(form([[-.015,.163,.201],[.027,.162,.194],[.053,.154,.186]]),stripe)
+  ball(gold,.139,.015,.087,.037,.045,.043)
+  const hips=part()
+
+  const limbs=[]
+  for(const s of [1,-1]) {
+    ball(wolf?top:fur,0,.012,0,.119,.119,.119)
+    add(form([[0,.103],[.106,.088],[.171,.099],[.233,.081],[.3,.063]]),fur)
+    if(tiger) {
+      for(let i=0;i<3;i++) {
+        ball(ink,0,.004+.06*i,s*(.109-.013*i),.076,.014,.019,i%2?.34:-.32)
+      }
+    } else if(wolf) {
+      add(form([[.035,.121],[.11,.104]]),top)
+      add(form([[.11,.106],[.135,.103]]),gold)
+    } else if(leopard) {
+      for(const [x,y,z] of [[0,.02,.11],[.05,.057,.096],[-.052,.079,.084],[.015,.15,.09]])
+        ball(dark,x,y,s*z,.023,.027,.017)
+      add(form([[.199,.096],[.243,.083]]),dark)
+    } else if(owl) {
+      for(let i=0;i<3;i++)
+        ball(i===1?muzzle:top,-.057+i*.057,.087,s*.097,.042,.124-i*.011,.033,-.35)
+    }
+    ball(fur,0,.292,0,.071,.077,.071)
+    if(wolf) add(form([[.19,.103],[.3,.074]]),ink)
+    const arm=part()
+    add(form([[0,.068],[.09,.09],[.172,.076],[.27,.063]]),fur)
+    add(form([[.075,.093],[.116,.093],[.219,.073],[.29,.077]]),top)
+    for(const [y,r,c] of [[.075,.095,gold],[.123,.093,dark],[.166,.088,dark],[.217,.08,dark],[.265,.08,gold]])
+      add(form([[0,r],[.012,r]]),c,0,y,0,.08)
+    const forearm=part()
+    const pawColor=wolf||leopard?ink:owl?gold:fur
+    ball(pawColor,0,.052,0,.085,.096,.073)
+    for(let i=-1;i<3;i++) {
+      ball(pawColor,.033*i-.015,.104,.022*s,.028,.052,.046,-.24)
+    }
+    ball(muzzle,.066,.05,.032*s,.034,.054,.042,.3)
+    const paw=part()
+    add(form([[-.035,.103],[.041,.134],[.13,.145],[.27,.125],[.374,.107],[.424,.108],[.46,.099]]),pants)
+    ball(pants,0,.433,0,.105,.107,.106)
+    for (const [w,x,c] of [[.028,0,stripe],[.008,.043,gold]]) {
+      add(form([[0,w,.009,0,s*.119],[.13,w,.01,0,s*.144],[.34,w,.01,0,s*.112],[.445,w,.009,0,s*.102]]),c,x,0,0)
+    }
+    const thigh=part()
+    add(form([[-.018,.096],[.067,.103],[.17,.113],[.307,.097],[.33,.106],[.38,.092],[.4,.086]]),pants)
+    add(form([[0,.027,.01,0,s*.094],[.17,.027,.01,0,s*.112],[.33,.027,.01,0,s*.105],[.392,.026,.01,0,s*.087]]),stripe)
+    add(form([[.374,.099],[.39,.094]]),gold)
+    add(form([[.39,.096],[.416,.083],[.456,.072]]),top)
+    const shin=part()
+    const footColor=wolf?ink:owl?gold:fur
+    ball(footColor,.047,-.015,0,.126,.067,.077)
+    ball(top,.071,-.01,0,.068,.071,.081)
+    for(let i=-1;i<2;i++) ball(footColor,.164,-.028,.047*i,.068,.052,.036)
+    const foot=part()
+    limbs.push({arm,forearm,paw,thigh,shin,foot})
+  }
+  const tail=[]
+  for(let i=0;!owl && i<10;i++) {
+    const r=wolf?.036+.059*Math.sin(i*Math.PI/10):leopard?.046:.033-i*.0009
+    const band=(tiger && (i%2 || i===8)) || (leopard && i%3===2)
+    const color=band?ink:wolf && i>=7?cream:fur
+    add(form([[-.012,r],[.112,r-.001]]),color)
+    if(i===9) ball(wolf?cream:ink,0,.1,0,r,r,r)
+    tail.push(part())
+  }
+  const ties=[]
+  if(panther) {
+    for(let j=0;j<2;j++) {
+      add(form([[0,.016,.019],[.094,.018,.032,.045],[.21,.015,.025,.011],[.37-.08*j,0,.013,.06]]),top)
+      ties.push(part())
+    }
+  }
+
+  function align(mesh, a, b, length, side) {
+    const y=b.clone().sub(a)
+    mesh.position.copy(a)
+    mesh.scale.y=y.length()/length
+    y.normalize()
+    if(!side) mesh.quaternion.setFromUnitVectors(up,y)
+    else {
+      const x=y.clone().cross(side).normalize()
+      mesh.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)))
+    }
+  }
+
+  const feet=[v(),v()]
+  let last, previous, sampled
+  function update(f, time, flash) {
+    root.position.set(f.x,f.y,f.z)
+    root.rotation.y=-f.yaw
+    root.scale.z=f.face
+    root.updateMatrix()
+    paint.uniforms.flash.value=flash
+    const p=pose(f,time)
+    if(last!==f.action) {
+      previous=sampled
+      last=f.action
+    }
+    const linked=f.route?.includes('.')
+    const transition=linked ? 7 : 5
+    if(previous && f.frame<transition && f.action!=='hurt') {
+      const blend=linked ? .5+.5*Math.cos(Math.PI*f.frame/transition) : (4-f.frame)*.2
+      p.forEach((q,i)=>q.lerp(previous[i],blend))
+    }
+    sampled=p
+    const hip=mid(p[6],p[7]), shoulder=mid(p[0],p[1])
+    const side=p[0].clone().sub(p[1])
+    const spine=shoulder.clone().sub(hip).normalize()
+    align(chest,hip,shoulder,.451,side)
+    hips.position.copy(hip)
+    hips.rotation.y=Math.atan2(p[6].x-p[7].x,p[6].z-p[7].z)
+    const crown=shoulder.clone().addScaledVector(spine,.209)
+    crown.x+=.036
+    crown.y=Math.max(.18,crown.y)
+    neck.position.copy(mid(shoulder,crown))
+    head.position.copy(crown)
+    // Let the head follow the full rotation through an inverted handstand.
+    const roll=-Math.atan2(spine.x,spine.y)
+    head.rotation.set(0,-.49,roll*(1-.51*Math.max(0,spine.y))+.13,'ZYX')
+    if(f.action==='ko') head.rotation.z+=f.t*.55
+    for(let i=0;i<2;i++) {
+      const {arm,forearm,paw,thigh,shin,foot}=limbs[i]
+      const s=p[i],e=p[2+i],w=p[4+i],h=p[6+i],k=p[8+i],a=p[10+i],toe=p[12+i]
+      align(arm,s,e,.30)
+      align(forearm,e,w,.28)
+      paw.position.copy(w)
+      paw.position.y=Math.max(.102,w.y)
+      paw.quaternion.copy(forearm.quaternion)
+      align(thigh,h,k,.44,v(0,0,1))
+      align(shin,k,a,.45,v(0,0,1))
+      foot.position.copy(a)
+      feet[i].copy(toe).applyMatrix4(root.matrix)
+      const d=toe.clone().sub(a).normalize()
+      foot.quaternion.setFromUnitVectors(v(1,0,0),d)
+    }
+    let start=hip.clone().add(v(-.12,0,-.05))
+    tail.forEach((part,i)=>{
+      const angle=-.8+.065*i+.78*Math.sin(time*5-i*.31)
+      const end=start.clone().add(v(-Math.cos(angle),Math.sin(angle),-.22).multiplyScalar(.097))
+      end.y=Math.max(.057,end.y)
+      align(part,start,end,.1)
+      start=end
+    })
+    ties.forEach((part,i)=>{
+      part.position.copy(v(-.17,.075,0).applyQuaternion(head.quaternion).add(crown))
+      part.rotation.set(.21+i*.21,0,1.79+i*.51+.21*Math.sin(time*8+i))
+    })
+  }
+  return {root,update,feet,head}
+}

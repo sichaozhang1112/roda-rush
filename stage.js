@@ -1,0 +1,278 @@
+import * as T from 'three'
+import { fighter } from './fighter.js'
+import { roster } from './roster.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+
+const tau = 2*Math.PI
+const v = (x,y,z) => new T.Vector3(x,y,z)
+let seed = 4389
+const random = () => (seed = seed*16807%2147483647)/2147483647
+
+function texture(w,h,paint) {
+  const canvas = document.createElement('canvas')
+  canvas.width=w
+  canvas.height=h
+  paint(canvas.getContext('2d'))
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=4
+  return map
+}
+
+function tiles(c) {
+  c.fillStyle='#a35e4e'
+  c.fillRect(0,0,2048,2048)
+  for(let i=0;i<24;i++) for(let j=-1;j<18;j++) {
+    const x=(j+(i%2)*.5)*120, y=i*87
+    c.fillStyle='hsl('+(19+random()*7)+' 66% '+(64+random()*9)+'%)'
+    c.fillRect(x+1,y+1,117,84)
+    c.fillStyle='#ffe4a8'
+    c.fillRect(x+1,y+1,117,2)
+    c.fillRect(x+1,y+1,2,84)
+  }
+  c.translate(1024,1024)
+  const ring=(r,w,color)=>{
+    c.beginPath()
+    c.arc(0,0,r,0,tau)
+    c.lineWidth=w
+    c.strokeStyle=color
+    c.stroke()
+  }
+  const white='#fff4c3', blue='#236581', yellow='#ffbe29'
+  ring(521,95,blue)
+  ring(570,6,white)
+  ring(545,5,white)
+  ring(477,7,white)
+  ring(504,4,yellow)
+  ring(454,5,white)
+  ring(246,7,white)
+  ring(217,4,white)
+  ring(194,26,'#c05235')
+  ring(184,7,white)
+  ring(60,99,white)
+  ring(54,62,yellow)
+  ring(19,38,blue)
+  for(let i=0;i<64;i++) {
+    c.rotate(tau/64)
+    c.fillStyle=i%2?yellow:white
+    c.beginPath()
+    c.moveTo(-22,510)
+    c.lineTo(22,510)
+    c.lineTo(0,540)
+    c.fill()
+    if(i%2) continue
+    c.beginPath()
+    c.moveTo(-12,112)
+    c.lineTo(12,112)
+    c.lineTo(0,i%4?139:173)
+    c.fill()
+  }
+  for(let i=0;i<52000;i++) {
+    c.fillStyle=random()<.4?'#6a30251f':'#ffdaa33b'
+    c.fillRect((random()-.5)*2048,(random()-.5)*2048,random()*9,random()*5)
+  }
+  const sun=c.createRadialGradient(0,-360,20,0,-360,1250)
+  sun.addColorStop(0,'#fff4be98')
+  sun.addColorStop(.45,'#ffb02f08')
+  sun.addColorStop(1,'#301448a8')
+  c.fillStyle=sun
+  c.fillRect(-1024,-1024,2048,2048)
+}
+
+function terrace(scene) {
+  const ground=new T.CircleGeometry(6.1,128)
+  const floor=new T.Mesh(ground,new T.MeshBasicMaterial({map:texture(2048,2048,tiles)}))
+  floor.rotation.x=-Math.PI/2
+  scene.add(floor)
+  const shade=new T.Mesh(ground,new T.ShadowMaterial({color:0x2c123d,opacity:.51}))
+  shade.rotation.x=-Math.PI/2
+  shade.position.y=.002
+  shade.receiveShadow=true
+  scene.add(shade)
+
+  // Keep the parapet low and well outside the playable circle so it never
+  // blocks a fighter when the camera passes behind it.
+  const colors=new Map()
+  const segments=28, radius=6, arc=tau/segments
+  const width=2*radius*Math.sin(arc/2), inset=radius*Math.cos(arc/2)
+  function brick(angle,x,y,r,w,h,d,c) {
+    if(!colors.has(c)) colors.set(c,[])
+    const box=new T.BoxGeometry(w,h,d).translate(x,y,-r).rotateY(angle)
+    colors.get(c).push(box)
+  }
+  for(let i=0;i<segments;i++) {
+    const angle=i*arc
+    brick(angle,0,.24,radius,.205,.45,.22,0xe46c4c)
+    brick(angle,0,.43,radius,.24,.06,.25,0xb54e47)
+    brick(angle,0,.48,radius,.262,.042,.27,0xffcf82)
+    brick(angle,0,.215,radius-.116,.14,.29,.013,0xffaa6a)
+    const mid=angle+arc/2
+    brick(mid,0,.026,inset,width+.04,.06,.32,0x894557)
+    brick(mid,0,.073,inset,width+.04,.038,.32,0xffc17c)
+    brick(mid,0,.35,inset,width,.036,.066,0x342332)
+    brick(mid,0,.38,inset,width,.022,.082,0xffac59)
+    for(let j=-2;j<=2;j++) {
+      const x=j*width/6
+      brick(mid,x,.218,inset,.028,.26,.032,0x302539)
+      brick(mid,x,.211,inset,.052,.06,.054,0x634353)
+      brick(mid,x,.238,inset,.054,.017,.062,0xe29d57)
+    }
+  }
+  for(const [color,parts] of colors) {
+    scene.add(new T.Mesh(mergeGeometries(parts),new T.MeshLambertMaterial({color})))
+  }
+  scene.add(new T.HemisphereLight(0xfff8ef,0xe3c3ff,2.45))
+}
+
+// The original bay artwork and its reflection share a seam at each end.
+// Recycle a panel only after the entire panel has left the viewport.
+function panorama(bg) {
+  const image=getComputedStyle(bg).backgroundImage
+  bg.style.background='none'
+  const panels=[1,-1].map(sign=>{
+    const panel=document.createElement('div')
+    Object.assign(panel.style,{position:'absolute',width:'120%',height:'100%',
+      backgroundImage:image,backgroundSize:'100% 100%',scale:sign+' 1'})
+    bg.appendChild(panel)
+    return panel
+  })
+  return (angle,tilt)=>{
+    const offset=-1/12-angle*2/tau
+    panels.forEach((panel,i)=>{
+      const x=((offset+i+1)%2+2)%2-1
+      panel.style.translate=(x*100)+'% 0'
+    })
+    bg.style.transform='translateY('+((.28-tilt)*126)+'%)'
+  }
+}
+
+export function stage(canvas) {
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFShadowMap
+  const scene=new T.Scene()
+  const camera=new T.PerspectiveCamera(35,16/9,.1,25)
+  terrace(scene)
+  const sun=new T.DirectionalLight(0xffdd9b,1.65)
+  sun.position.set(-2,7,-4)
+  sun.castShadow=true
+  Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:18})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.mapSize.set(1536,1536)
+  sun.shadow.bias=-.0004
+  scene.add(sun)
+  const fighters=[], feet=[], cache=[new Map(),new Map()]
+  function modelFor(index,i) {
+    if(!cache[i].has(index)) {
+      const model=fighter(index)
+      model.root.children.forEach(m=>m.castShadow=true)
+      cache[i].set(index,model)
+    }
+    return cache[i].get(index)
+  }
+  function setFighters(indices) {
+    indices.forEach((index,i)=>{
+      if(fighters[i]) scene.remove(fighters[i].root)
+      fighters[i]=modelFor(index,i)
+      feet[i]=fighters[i].feet
+      scene.add(fighters[i].root)
+    })
+  }
+  // Render the actual models on transparent backgrounds for both selection and HUD.
+  const studio=new T.Scene(), lens=new T.PerspectiveCamera(31,1,.1,4)
+  renderer.setSize(192,192,false)
+  const portraits=roster.map((_,index)=>{
+    const model=modelFor(index,0)
+    studio.add(model.root)
+    model.update({x:0,y:0,z:0,yaw:0,face:1,frame:30,t:.5,action:'idle'},1.02,0)
+    const target=model.head.getWorldPosition(v())
+    lens.position.copy(target).add(v(.4,0,1.14))
+    lens.lookAt(target)
+    renderer.render(studio,lens)
+    studio.remove(model.root)
+    return canvas.toDataURL()
+  })
+  const blob=texture(128,128,c=>{
+    const g=c.createRadialGradient(64,64,0,64,64,64)
+    g.addColorStop(0,'#24132fcb')
+    g.addColorStop(1,'#24132f00')
+    c.fillStyle=g
+    c.fillRect(0,0,128,128)
+  })
+  function shadow(w,h) {
+    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false}))
+    mesh.rotation.x=-Math.PI/2
+    scene.add(mesh)
+    return mesh
+  }
+  const shadows=[0,1].map(()=>[shadow(1.45,1.05),shadow(.56,.35),shadow(.56,.35)])
+  const sky=panorama(document.getElementById('sky'))
+  const view=.41
+  let x=0, z=0, yaw=0, distance=5, lift=0, time=0
+  function framePlayers(m,dt,shake) {
+    if(m.phase==='select') {
+      camera.position.set(0,1.18,4.95)
+      camera.lookAt(0,.9,0)
+      sky(0,.19)
+      return
+    }
+    const [a,b]=m.players
+    const span=Math.hypot(b.x-a.x,b.z-a.z)
+    const axis=Math.atan2(b.z-a.z,b.x-a.x)
+    const intro=m.phase==='intro' ? .5+.5*Math.cos(Math.PI*Math.min(1,m.ticks/90)) : 0
+    const smooth=m.phase==='intro' ? 1 : 1-Math.exp(-dt*11)
+    // Follow the shortest turn across the +/-pi seam. Bound lag so rapid
+    // opposing sidesteps cannot put one player directly behind the other.
+    const lag=Math.atan2(Math.sin(yaw-axis),Math.cos(yaw-axis))*Math.exp(-dt*18)
+    yaw=m.phase==='intro' ? axis : axis+T.MathUtils.clamp(lag,-.16,.16)
+    const angle=yaw+view-intro*1.1
+    const rightX=Math.cos(angle), rightZ=Math.sin(angle)
+    const zoom=Math.max(4.62+Math.min(1,span-1.1)*.43,(span+2.36)/(camera.aspect*.62))
+    lift+=(Math.max(a.y,b.y)*.52-lift)*smooth
+    distance+=(zoom+lift*1.5+.95*intro-distance)*smooth
+    // Offset the focal point for perspective magnification of the nearer player.
+    const bias=-span*span*Math.sin(2*(angle-axis))/(8*distance)
+    x+=((a.x+b.x)/2+bias*rightX-x)*smooth
+    z+=((a.z+b.z)/2+bias*rightZ-z)*smooth
+    const rise=1.47+intro*1.87+.10*Math.max(0,span-2.5)
+    const target=.88+lift
+    const kick=shake*(random()-.5)
+    camera.position.set(x-distance*rightZ,target+rise,z+distance*rightX)
+    camera.lookAt(x+kick*rightX,target+shake*(random()-.5),z+kick*rightZ)
+    sky(angle-view+(x*rightX+z*rightZ)*.035,Math.atan2(rise,distance))
+  }
+
+  function render(m,dt,shake=0,flashes=[0,0]) {
+    if(!fighters.length) setFighters([0,1])
+    const width=canvas.clientWidth,height=canvas.clientHeight
+    const ratio=Math.min(devicePixelRatio,1.6)
+    if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)) {
+      renderer.setSize(Math.round(width*ratio),Math.round(height*ratio),false)
+      camera.aspect=width/height
+      camera.updateProjectionMatrix()
+    }
+    if(!m.freeze) time+=dt
+    framePlayers(m,dt,shake)
+    camera.updateMatrixWorld()
+    fighters.forEach((model,i)=>{
+      const f=m.players[i]
+      model.update(f,time,flashes[i])
+      const [body,...contacts]=shadows[i]
+      body.position.set(f.x,.004,f.z)
+      body.rotation.z=-f.yaw
+      body.material.opacity=.7-f.y*.68
+      contacts.forEach((mark,j)=>{
+        const toe=model.feet[j]
+        mark.position.set(toe.x-.08*Math.cos(f.yaw),.005,toe.z-.08*Math.sin(f.yaw))
+        mark.rotation.z=-f.yaw
+        mark.material.opacity=Math.max(0,.98-2.6*toe.y)
+      })
+    })
+    renderer.render(scene,camera)
+  }
+  function project(x,y,z=0) {
+    const p=v(x,y,z).project(camera)
+    return [(p.x+1)*800,(1-p.y)*450]
+  }
+  return {render,project,feet,setFighters,portraits}
+}

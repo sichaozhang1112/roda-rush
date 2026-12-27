@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="-24 -8 865 584" role="img" aria-label="Roda Rush">
+  <defs>
+    <linearGradient id="rodaSun" x1="0" x2=".12" y1="0" y2="1">
+      <stop stop-color="#fffef3"/>
+      <stop offset=".44" stop-color="#fff6cc"/>
+      <stop offset=".45" stop-color="#ffdf77"/>
+      <stop offset=".76" stop-color="#ffbd20"/>
+      <stop offset="1" stop-color="#ff890a"/>
+    </linearGradient>
+    <linearGradient id="rushFire" x1="0" x2=".1" y1="0" y2="1">
+      <stop stop-color="#fff16a"/>
+      <stop offset=".24" stop-color="#ffae0b"/>
+      <stop offset=".43" stop-color="#ff8308"/>
+      <stop offset=".44" stop-color="#ff5604"/>
+      <stop offset=".75" stop-color="#ff290f"/>
+      <stop offset="1" stop-color="#d80025"/>
+    </linearGradient>
+    <pattern id="rushDots" width="11" height="11" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="2"/><circle cx="7.5" cy="7.5" r="2"/>
+    </pattern>
+    <path id="rodaWord" d="
+      M-34-17 Q28-9 99-10 Q156-10 159 39 Q163 89 111 106
+      L159 196 101 193 60 119 56 120 56 192 -7 220 -1 128 -5 135 1 12Z
+      M59 31 57 81 Q100 75 101 48 Q103 28 59 31Z
+
+      M243-5 Q322-18 315 82 L313 76 Q320 191 243 197 Q157 204 165 90 Q170 6 243-5Z
+      M244 41 Q226 42 224 95 Q221 154 239 151 Q258 148 258 90 Q259 37 244 41Z
+
+      M307 1 391-4 Q478-8 471 84 Q467 179 374 188 L320 194 327 25Z
+      M383 39 379 143 Q415 131 416 79 Q418 37 383 39Z
+
+      M448 189 518 17 507 1 619-27 612 17 632 211 564 180 563 149 518 155 507 183Z
+      M554 36 531 113 561 109Z"/>
+    <path id="rushWord" d="
+      M-58 191 63 182 Q138 177 137 236 Q136 283 91 304
+      L158 408 146 402 173 444 80 399 38 318 33 319 31 390 -42 432 -34 333 -39 338 -23 218Z
+      M39 225 35 277 Q76 272 77 244 Q78 222 39 225Z
+
+      M126 196 214 187 208 308 Q206 344 226 340 Q242 339 243 314 L249 200 238 191 311 182
+      304 315 Q303 381 224 389 Q138 395 145 318 L149 216Z
+
+      M460 230 Q401 209 385 233 Q376 247 410 258 Q470 276 453 334
+      Q434 403 295 382 L317 324 Q352 350 384 337 Q410 321 366 306
+      Q306 285 324 229 Q343 171 482 180Z
+
+      M456 194 545 176 536 251 574 242 576 192 661 156 640 185 634 313 639 304 625 432 559 387
+      566 297 533 303 527 375 461 392 475 211Z"/>
+    <g id="rushTitle" fill-rule="evenodd">
+      <use href="#rodaWord"/>
+      <use href="#rushWord"/>
+    </g>
+    <clipPath id="rodaClip"><use href="#rodaWord" clip-rule="evenodd"/></clipPath>
+    <clipPath id="rushClip"><use href="#rushWord" clip-rule="evenodd"/></clipPath>
+  </defs>
+  <g transform="matrix(1 -.09 -.2 1 151 96)" stroke-linejoin="round" fill="#100b18">
+    <path d="M-139 100 16 84 -54 77 -25 75 -112 61 43 66 67 22 559-15
+      597 24 662-9 636 11 675 4 602 37
+      581 105 670 83 646 96 696 83 621 117 669 114 586 164 609 235
+      702 211 653 232 688 227 587 255
+      632 361 530 364 482 402 491 382 234 415 299 422 182 429
+      120 402 -49 427 -35 320 -83 317 -18 302 -95 292 -43 289 -94 273 -1 276
+      -21 161 -111 173 -54 150 -91 157 -21 132 -125 147 -70 130 -130 135 82 99Z"/>
+    <path d="M-119 53 -69 60 -83 53ZM-149 104 -68 87 -107 99ZM-128 162 -84 149 -122 166ZM-47 38 -63 10 -43 25 -11 65ZM645 24 675 11 665 20ZM642 79 690 62 663 77ZM646 265 681 243 657 265ZM415 411 490 400 437 412Z"/>
+    <path fill="#e33008" d="M-128 83 -9 71 -53 86 -44 79ZM-113 122 18 99 -29 114 -15 109ZM-91 192 -8 152 -55 184 -41 171ZM-91 287 -7 297 -36 306ZM645 108 701 82 672 103 676 97ZM604 165 687 130 650 155 671 148 617 182ZM511 389 590 367 552 392Z"/>
+    <path fill="#fb6020" d="M-81 48 -40 60 -64 57ZM-105 111 -77 104 -90 111ZM-95 258 -69 263 -84 265ZM638 48 668 27 655 44ZM662 286 679 265 676 279Z"/>
+    <use href="#rushTitle" transform="translate(-9 19)" stroke="#100b18" stroke-width="28"/>
+    <use href="#rushTitle" transform="translate(-7 12)" fill="#b4201b" stroke="#b4201b" stroke-width="13"/>
+    <use href="#rodaWord" stroke="#100b18" stroke-width="24" fill-rule="evenodd"/>
+    <use href="#rodaWord" fill="url(#rodaSun)" fill-rule="evenodd"/>
+    <g clip-path="url(#rodaClip)">
+      <use href="#rodaWord" stroke="#fffde3" stroke-width="9" fill="none"/>
+      <path d="M-22 167 653 111 653 238 -22 238Z" fill="url(#rushDots)" opacity=".25"/>
+      <path fill="#fff" d="M-15 -18 64 4 18 2 8 133 6 8ZM177 94Q179-5 272 1Q198 10 177 94ZM334 111 335 8 417-1 347 17ZM521 10 616-18 539 16 497 94Z"/>
+      <path d="M-15 159 25 97 13 132 20 128 -13 202ZM180 198 191 153 198 202ZM310 180 356 169 327 186ZM565 188 577 149 577 180Z"/>
+    </g>
+    <use href="#rushWord" stroke="#100b18" stroke-width="19" fill-rule="evenodd"/>
+    <use href="#rushWord" fill="url(#rushFire)" fill-rule="evenodd"/>
+    <g clip-path="url(#rushClip)">
+      <use href="#rushWord" stroke="#ffdd46" stroke-width="9" fill="none"/>
+      <path d="M-82 340 650 292 650 445 -82 445Z" fill="url(#rushDots)" opacity=".32"/>
+      <path fill="#fff6bb" d="M-49 191 99 183 -9 203 -24 302 -19 217ZM137 198 208 189 163 205 152 315 154 212ZM255 203 301 189 267 205 248 320ZM330 252Q343 173 469 187 Q352 191 330 252ZM463 193 540 178 491 201 471 340 480 208ZM581 196 644 170 590 202 578 244Z"/>
+      <path d="M-45 394 -7 334 -17 367 -10 365 -44 422ZM121 423 99 375 163 436ZM207 401 257 364 239 387ZM302 365 352 364 296 376ZM446 392 499 340 478 373 485 365 469 395ZM627 401 603 344 628 384Z"/>
+    </g>
+    <path fill="#fffbea" d="M-56 202 120 177 13 197 38 192ZM290 191 413 166 353 185 381 176ZM145 339 163 212 159 276 159 267ZM548 282 618 251 592 270 601 260Z"/>
+    <path fill="#171022" d="M-8 71 5 20 1 62ZM79-7 140-12 108-5ZM62 209 -2 209 49 206ZM238 180 277 163 262 179ZM398 176 456 160 422 177ZM604 60 631 7 617 61ZM175 411 272 393 218 409 225 402ZM473 364 475 337 480 348ZM637 321 687 286 637 340Z"/>
+  </g>
+</svg>

@@ -1,0 +1,143 @@
+import { Vector3 } from 'three'
+import { MOVES } from './combat.js'
+
+const clips = MOTION_CLIPS
+const clamp = x => Math.max(0, Math.min(1, x))
+const ease = x => clamp(x) ** 2 * (3 - 2 * clamp(x))
+const v = (x,y,z) => new Vector3(x,y,z)
+
+// Fit the captured contact interval to this attack's active frames. Evasions
+// move into their low pose quickly, then hold it until the escape window ends.
+function sample(action, t, side) {
+  const {keys, frames} = clips[action]
+  const move = MOVES[action]
+  const a = move.start ? move.start/move.frames : .28
+  const b = (move.end || move.evade)/move.frames
+  const i = t<a ? 0 : t<b ? 1 : 2
+  const times = [0,a,b,1]
+  const u = clamp((t-times[i])/(times[i+1]-times[i]))
+  const frame = keys[i]+(keys[i+1]-keys[i])*u
+  const first = frames[Math.floor(frame)], last = frames[Math.ceil(frame)]
+  const p = []
+  // The rig already mirrors the local depth axis for player two.
+  const mirror = action==='lateral' && side>0
+  for (let j=0; j<14; j++) {
+    const k = 3*(mirror ? j^1 : j)
+    const joint = v().fromArray(first,k).lerp(v().fromArray(last,k),frame%1).multiplyScalar(.001)
+    if (mirror) joint.z *= -1
+    p.push(joint)
+  }
+  if (move.damage) {
+    // Step into contact. Tilt high kicks down towards the shorter fighters'
+    // faces around the hip, keeping the lengths of both leg segments intact.
+    const reach = ease(t/a)*ease((1-t)/(1-b))
+    for (let j=0; j<2; j++) {
+      const toe = p[12+j], hip = p[6+j]
+      const turn = -.31*reach*ease((toe.y-1.35)/.35)*ease((toe.x-.28)/.27)
+      for (let k=8; k<=12; k+=2) {
+        p[k+j].sub(hip).applyAxisAngle(v(0,0,1),turn).add(hip)
+      }
+    }
+    for (const joint of p) joint.x += .17*reach
+  }
+  return p
+}
+
+// Recover a bent limb when interpolating between two opposing poses. The
+// measured elbow/knee determines which side of the limb it bends towards.
+function bend(a, joint, b, length) {
+  const middle = a.clone().lerp(b,.5)
+  const axis = b.clone().sub(a).normalize()
+  const offset = joint.clone().sub(middle)
+  offset.addScaledVector(axis, -offset.dot(axis))
+  const radius = Math.sqrt(Math.max(0, length*length - a.distanceToSquared(b)*.25))
+  if (radius > offset.length()) joint.copy(middle).add(offset.setLength(radius))
+}
+
+// https://www.capoeirahub.cn/#action/ginga shows a 70-frame cycle at 30 Hz.
+// Each half starts in parallel, sends one leg back, plants it and returns.
+// Phase is in reference frames so changing actions never restarts the step.
+export function ginga(phase) {
+  const p = []
+  const angle = phase * Math.PI / 35
+  const sway = Math.sin(angle)
+  const beat = phase % 35
+  const back = ease(beat/14) * ease((35-beat)/13)
+  const x = .07 - .23*back
+  const y = .735 + .084*Math.sin(2*angle)**2
+  const z = -.24*sway
+
+  for (let i=0; i<2; i++) {
+    const s = i ? -1 : 1
+    const step = s*sway > 0 ? back : 0
+    const lift = 4*step*(1-step)
+    p[10+i] = v(.24-.79*step, .09+.105*lift, s*(.41-.57*step))
+    p[12+i] = p[10+i].clone().add(v(.18,0,s*.055))
+    p[6+i] = v(x-.05*s*sway, y-.014*s*sway, z+s*.113)
+    p[8+i] = p[6+i].clone().lerp(p[10+i],.5).add(v(.10,0,s*.043))
+    bend(p[6+i],p[8+i],p[10+i],.43)
+
+    // The arm on the retreating side guards the face. The other sweeps back
+    // for balance. Let the shoulders follow the weight transfer a little later.
+    const guard = ease(.5+.72*s*Math.sin(angle-.32))
+    const arc = 4*guard*(1-guard)
+    const turn = 2*guard-1
+    p[i] = v(x+.15+.11*turn, y+.422+.032*turn, z+.08*sway+s*(.205-.025*turn*turn))
+    const upper = v(-.17+.45*guard, -.23+.21*guard-.072*arc, s*(.08+.14*arc))
+    const lower = v(-.15+.29*guard+.22*arc, -.225+.35*guard, s*(.06-.27*guard+.16*arc))
+    p[2+i] = p[i].clone().add(upper.setLength(.30))
+    p[4+i] = p[2+i].clone().add(lower.setLength(.28))
+  }
+  return p
+}
+
+export function pose(f, time) {
+  const {action, t} = f
+  const phase = (time*30 + (f.face===1 ? 15 : 43))%70
+  const p = ginga(phase)
+  if (action==='idle' || action==='walk') return p
+  let strength = 1
+  if (MOVES[action]) {
+    const clip = sample(action,t,f.side)
+    // The rig blends a linked move from the actual previous pose. Inserting
+    // Ginga here would pull a cartwheel upright before Queda de Rins.
+    const entry = f.route?.includes('.') ? 1 : ease(t/.16)
+    strength = entry*ease((1-t)/.22)
+    if (!strength) return p
+    p.forEach((joint,i)=>joint.lerp(clip[i],strength))
+  } else if (action === 'hurt') {
+    const kickback = 1-ease(t)
+    p[0].lerp(v(-.29,1.25,.14),kickback)
+    p[1].lerp(v(-.11,1.28,-.22),kickback)
+    p[2].lerp(v(-.34,.96,.34),kickback)
+    p[3].lerp(v(.06,1.01,-.28),kickback)
+    p[4].lerp(v(-.08,.83,.35),kickback)
+    p[5].lerp(v(.29,1.13,-.17),kickback)
+  } else if (action === 'win') {
+    const w = ease(t*1.8)
+    p[0].lerp(v(-.12,1.33,.18),w)
+    p[1].lerp(v(.12,1.33,-.18),w)
+    p[2].lerp(v(-.3,1.63,.25),w)
+    p[4].lerp(v(-.19,1.91,.19),w)
+    p[5].lerp(v(.23,.98,-.22),w)
+  } else if (action === 'ko') {
+    const k = ease(t*1.45)
+    const end = [[-.54,.17,.18],[-.54,.19,-.18],[-.27,.1,.36],[-.8,.1,-.31],[.01,.10,.42],[-1.1,.1,-.36],
+      [-.04,.16,.1],[-.04,.16,-.1],[.34,.38,.2],[.4,.14,-.1],[.61,.09,.22],[.85,.09,-.17]]
+    for (let i=0; i<12; i++) p[i].lerp(v(...end[i]),k).y += .14*Math.sin(k*Math.PI)
+  }
+  for (let i=0; i<2; i++) {
+    const ankle = p[10+i], toe = p[12+i]
+    // A paw extends past its wrist. Lift the joint for hand plants and
+    // flatten the sole near the floor while retaining the kicking foot's arc.
+    p[4+i].y = Math.max(.14,p[4+i].y)
+    const direction = toe.clone().sub(ankle).setLength(.19)
+    const ground = strength*(1-ease((toe.y-.05)/.12))
+    ankle.y += (.09-ankle.y)*ground
+    direction.y = Math.max(.09-ankle.y,direction.y*(1-ground))
+    toe.copy(ankle).add(direction)
+    bend(p[6+i], p[8+i], ankle, .402)
+    bend(p[i], p[2+i], p[4+i], .266)
+  }
+  return p
+}
