@@ -1,4 +1,4 @@
-import { MOVES } from './combat.js'
+import { MOVES, attackWindow, opening } from './combat.js'
 
 let audio, noise
 const bursts=[]
@@ -7,10 +7,10 @@ export function clearEffects() {
 }
 
 export function impact(target,move) {
-  const height={compasso:1.12,presa:1.1,batido:.98,au:1,bananeira:1.06,macaco:1.12}
+  const height={high:1.4,mid:1.05,low:.2}
   const x=target.x+Math.cos(target.yaw)*.25
   const z=target.z+Math.sin(target.yaw)*.25
-  bursts.push({x,y:height[move]||1.35,z,power:MOVES[move].damage/13,t:0})
+  bursts.push({x,y:height[MOVES[move].height],z,power:MOVES[move].damage/13,t:0})
 }
 
 export function sound(type,move) {
@@ -26,7 +26,8 @@ export function sound(type,move) {
   const swish=type==='whiff'
   const block=type==='evade'
   const strong=MOVES[move]?.damage>=15||type==='ko'||type==='fight'
-  const duration=strong?.39:swish?.22:.16
+  const graze=type==='graze'
+  const duration=graze?.11:strong?.39:swish?.22:.16
   const source=audio.createBufferSource()
   source.buffer=noise
   const filter=audio.createBiquadFilter()
@@ -35,11 +36,11 @@ export function sound(type,move) {
   filter.frequency.exponentialRampToValueAtTime(swish?1400:190,now+duration)
   const envelope=audio.createGain()
   envelope.gain.setValueAtTime(.001,now)
-  envelope.gain.linearRampToValueAtTime(swish?.25:.69,now+(swish?.095:.003))
+  envelope.gain.linearRampToValueAtTime(graze?.14:swish?.25:.69,now+(swish?.095:.003))
   envelope.gain.exponentialRampToValueAtTime(.001,now+duration)
   source.connect(filter).connect(envelope).connect(audio.destination)
   source.start()
-  if(swish) return
+  if(swish||graze) return
   const bass=audio.createOscillator(), gain=audio.createGain()
   bass.type=block?'triangle':'sine'
   bass.frequency.setValueAtTime(block?640:strong?175:246,now)
@@ -51,17 +52,76 @@ export function sound(type,move) {
   bass.stop(now+duration)
 }
 
+function cue(c,project,game,p,i) {
+  const move=MOVES[p.action]
+  const attack=move?.damage && (!p.contact || game.freeze) && p.frame<=move.end
+  if(!attack) {
+    const other=game.players[1-i]
+    if((!i && game.mode!=='pvp') || other.duration || !opening(p)) return
+    if(Math.hypot(other.x-p.x,other.z-p.z)>MOVES.armada.reach+MOVES.armada.advance) return
+  }
+  const [x,y]=project(p.x,2.03,p.z)
+  c.save()
+  c.translate(Math.max(110,Math.min(1490,x-48*p.face)),Math.max(164,y))
+  c.transform(1,0,-.15,1,0,0)
+  c.textAlign='center'
+  c.textBaseline='middle'
+  c.font='900 26px "PingFang SC","Microsoft YaHei",sans-serif'
+  if(!attack) {
+    c.fillStyle='#120f1ce0'
+    c.fillRect(-43,-19,86,38)
+    c.fillStyle='#ffdd3f'
+    c.fillText('破绽',0,1)
+    c.restore()
+    return
+  }
+  const {start}=attackWindow(p)
+  // Aú can threaten a second time after the first leg has passed.
+  const from=p.action==='au' && start>move.start ? move.start+4 : 0
+  const progress=Math.min(1,(p.frame-from)/(start-from))
+  const active=p.frame>=start
+  const accent=i?'#ff6336':'#22f7e1'
+  c.fillStyle=active?'#ffdd3f':'#120f1c'
+  c.fillRect(-84,-26,168,52)
+  c.fillStyle=active?'#120f1c':'#fff6d8'
+  c.fillText({high:'高段',mid:'中段',low:'低段'}[move.height],-42,0)
+  c.fillStyle=active?'#120f1c':accent
+  const dir=move.sweep||1
+  c.fillRect(-84*dir,20,168*progress*dir,6)
+  // Draw in screen space so the arrow follows the sweep even after circling.
+  if(move.sweep) {
+    c.translate(39,-2)
+    c.scale(dir,1)
+  } else {
+    c.fillText('蹲',52,0)
+    c.translate(13,-2)
+    c.rotate(Math.PI/2)
+    c.scale(.55,.8)
+  }
+  const arc=move.height==='high'?-15:move.height==='low'?15:0
+  c.beginPath()
+  c.moveTo(-34,-4)
+  c.quadraticCurveTo(-14,arc-6,9,-6)
+  c.lineTo(9,-17)
+  c.lineTo(35,0)
+  c.lineTo(9,17)
+  c.lineTo(9,6)
+  c.quadraticCurveTo(-14,arc+6,-34,4)
+  c.fill()
+  c.restore()
+}
+
 export function drawEffects(c,{project,feet},game,dt) {
   c.clearRect(0,0,1600,900)
   game.players.forEach((p,i)=>{
     const {action,frame}=p
     const move=MOVES[action]
     if(!move?.damage || frame<move.start-5 || frame>move.end+5) return
-    const low=action==='compasso'||action==='presa'
+    const low=action==='compasso'||action==='presa'||action==='rasteira'
     const power=move.damage>=15
-    const leg=action==='au'?Number(frame>21):Number(['frente','compasso','presa','parafuso','bananeira','macaco'].includes(action))
+    const leg=action==='au'?Number(frame>21):Number(['frente','compasso','presa','parafuso','bananeira','macaco','rasteira'].includes(action))
     const toe=feet[i][leg]
-    const [x,y]=project(p.x,p.y+.89,p.z)
+    const [x,y]=project(p.x,p.y+(move.height==='low'?.2:.89),p.z)
     const [tx,ty]=project(toe.x,toe.y,toe.z)
     const dx=(tx-x)*p.face, dy=ty-y
     const radius=Math.hypot(dx,dy)
@@ -119,4 +179,5 @@ export function drawEffects(c,{project,feet},game,dt) {
     }
     c.restore()
   }
+  if(game.phase==='fight' && game.mode!=='training') game.players.forEach((p,i)=>cue(c,project,game,p,i))
 }

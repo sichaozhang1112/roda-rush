@@ -1,4 +1,4 @@
-import { createMatch, step, followups } from './combat.js'
+import { createMatch, step, followups, defense, MOVES } from './combat.js'
 import { stage } from './stage.js'
 import { roster, columns, nextChoice } from './roster.js'
 import { impact, drawEffects, sound, clearEffects } from './impact.js'
@@ -19,7 +19,8 @@ const titles = {
   armada:'Armada',compasso:'Meia Lua de Compasso',parafuso:'Parafuso',cocorinha:'Cocorinha',
   lateral:'Esquiva lateral',tras:'Esquiva para trás',baixa:'Esquiva baixa',au:'Aú',
   presa:'Meia Lua Presa',pulada:'Armada Pulada',batido:'Aú Batido',costas:'Aú de Costas',
-  bananeira:'Bananeira',macaco:'Macaco',rins:'Queda de Rins',ponte:'Ponte'
+  bananeira:'Bananeira',macaco:'Macaco',rins:'Queda de Rins',ponte:'Ponte',
+  negativa:'Negativa',role:'Rolê',rasteira:'Rasteira'
 }
 const nextKeys = [
   {frente:'F',armada:'W+F',compasso:'S+F',cocorinha:'G',au:'H'},
@@ -37,7 +38,7 @@ const fx=el('effects').getContext('2d')
 const choices=[0,1]
 const name=i=>roster[choices[i]].name.toUpperCase()
 const selecting=()=>game?.phase==='select'
-const practice=()=>game?.mode==='training'
+const practice=()=>!!game?.training
 
 function choose(index) {
   selection=index
@@ -81,6 +82,24 @@ function menu(next='') {
   else playMusic()
 }
 
+function setDummy() {
+  const active=game.mode==='drill'
+  const index=active ? (choices[0]===1?0:1) : -1
+  el('fight').classList.toggle('drill',active)
+  el('dummy').querySelector('span').textContent=active?'换静止假人':'让假人出招'
+  el('practice-info').querySelector('strong').textContent=active?'主动出招 · 练习反击':'静止假人 · 自由连招'
+  el('practice-info').querySelector('span').textContent=active?'看清来腿，顺势闪避后接特技':'闪避后可直接接特技'
+  picks[1].querySelector('span').textContent=sides[1].name.textContent=active?'训练假人':'DUMMY'
+  picks[1].style.setProperty('--accent','var(--yellow)')
+  sides[1].node.style.setProperty('--portrait','url('+(active?world.portraits[index]:world.dummyPortrait)+')')
+  world.setFighters([choices[0],index])
+}
+function toggleDummy() {
+  game.mode=game.mode==='training'?'drill':'training'
+  if(selecting()) return selectFighters(game.mode)
+  setDummy()
+  begin()
+}
 function setChoice(i,index) {
   choices[i]=index
   const choice=roster[choices[i]]
@@ -90,7 +109,8 @@ function setChoice(i,index) {
   picks[i].querySelectorAll('.faces button').forEach((b,j)=>b.setAttribute('aria-pressed',j===choices[i]))
   sides[i].name.textContent=name(i)
   sides[i].node.style.setProperty('--portrait','url('+world.portraits[choices[i]]+')')
-  world.setFighters(practice() ? [choices[0],-1] : choices)
+  if(practice()) setDummy()
+  else world.setFighters(choices)
 }
 function makeRoster() {
   el('select').style.setProperty('--columns',columns)
@@ -112,7 +132,7 @@ function makeRoster() {
 function selectFighters(mode) {
   game=createMatch(mode)
   game.phase='select'
-  el('fight').className=mode
+  el('fight').className=practice()?'training':mode
   el('select').classList.toggle('training',practice())
   el('select').querySelector('h2').textContent=practice()?'练习室 · 选择角色':'选择角色'
   el('battle').querySelector('span').textContent=practice()?'练习':'开战'
@@ -120,12 +140,7 @@ function selectFighters(mode) {
   game.players.forEach((f,i)=>{
     f.x=-1.45*f.face
     f.frame=30
-    if(f.dummy) {
-      picks[i].querySelector('span').textContent='DUMMY'
-      picks[i].style.setProperty('--accent','var(--yellow)')
-      sides[i].name.textContent='DUMMY'
-      sides[i].node.style.setProperty('--portrait','url('+world.dummyPortrait+')')
-    } else setChoice(i,choices[i])
+    if(!i || !practice()) setChoice(i,choices[i])
   })
   picks[1].querySelector('b').textContent=el('opponent').textContent=practice()?'LAB':mode==='cpu'?'CPU':'2P'
   fx.clearRect(0,0,1600,900)
@@ -169,6 +184,7 @@ el('help').onclick=el('moves').onclick=el('guide').onclick=guide
 el('home').onclick=el('cancel').onclick=home
 el('back').onclick=()=>menu(prior)
 el('reset').onclick=el('rematch').onclick=el('battle').onclick=begin
+el('dummy').onclick=toggleDummy
 el('reselect').onclick=()=>selectFighters(game.mode)
 el('resume').onclick=()=>menu()
 el('track').onclick=()=>{
@@ -242,6 +258,7 @@ window.addEventListener('keydown',e=>{
     }
     return
   }
+  if(practice() && k==='KeyT' && !e.repeat) return toggleDummy()
   if(selecting()) {
     if(e.repeat) return
     keys.forEach((list,i)=>{
@@ -282,6 +299,22 @@ for(const b of document.querySelectorAll('[data-key]')) {
 function label(node,value) {
   if(node.textContent!==value) node.textContent=value
 }
+function hint(p,i) {
+  if(p.contact==='graze') return '擦中'
+  if(i && game.mode!=='pvp') return ''
+  const links=Object.keys(followups(p)).map(move=>nextKeys[i][move])
+  if(p.action==='negativa' && links.length) {
+    return (p.evaded || p.practice ? (i?'J':'F')+' 扫腿　':'')+(i?'L':'H')+' Rolê'
+  }
+  if(links.length) return (p.evaded?'反击　':'可接　')+links.join('　/　')
+  const enemy=game.players[1-i], attack=MOVES[enemy.action]
+  if(!attack?.damage || enemy.contact || enemy.frame>attack.end || p.duration) return ''
+  const {dir,depth,button}=defense(attack)
+  const arrows=i?['←','→','↑','↓']:['A','D','W','S']
+  const key=dir ? arrows[dir<0?0:1] : depth ? arrows[depth<0?2:3] : ''
+  const response=button==='trick' ? (i?'L':'H') : (i?'K':'G')
+  return '闪避　'+(key?key+'+':'')+response
+}
 function display() {
   const {players,phase,ticks,winner,round,seconds}=game
   if(game.training) {
@@ -294,9 +327,8 @@ function display() {
     if(p.dummy) return
     const side=sides[i]
     for(const node of side.hp) node.style.transform='scaleX('+p.hp/100+')'
-    const links=Object.keys(followups(p)).map(move=>nextKeys[i][move])
     label(side.move,titles[p.action] || '')
-    label(side.next,links.length ? (p.evaded?'闪避成功　':'可接　')+links.join('　/　') : '')
+    label(side.next,phase==='fight'?hint(p,i):'')
     side.wins.forEach((dot,j)=>dot.classList.toggle('won',j<p.wins))
     label(side.combo,p.combo>1 && phase==='fight'?p.combo+' HITS!':'')
   })

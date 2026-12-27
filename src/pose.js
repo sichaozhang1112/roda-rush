@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { MOVES } from './combat.js'
+import { MOVES, gingaPhase } from './combat.js'
 
 const clips = MOTION_CLIPS
 const clamp = x => Math.max(0, Math.min(1, x))
@@ -20,7 +20,7 @@ function sample(action, t, side) {
   const first = frames[Math.floor(frame)], last = frames[Math.ceil(frame)]
   const p = []
   // The rig already mirrors the local depth axis for player two.
-  const mirror = action==='lateral' && side>0
+  const mirror = side>0 && (action==='lateral' || action==='negativa' || action==='role')
   for (let j=0; j<14; j++) {
     const k = 3*(mirror ? j^1 : j)
     const joint = v().fromArray(first,k).lerp(v().fromArray(last,k),frame%1).multiplyScalar(.001)
@@ -33,7 +33,8 @@ function sample(action, t, side) {
     const reach = ease(t/a)*ease((1-t)/(1-b))
     for (let j=0; j<2; j++) {
       const toe = p[12+j], hip = p[6+j]
-      const turn = -.31*reach*ease((toe.y-1.35)/.35)*ease((toe.x-.28)/.27)
+      const tilt = action==='martelo' ? .65 : .31
+      const turn = -tilt*reach*ease((toe.y-1.35)/.35)*ease((toe.x-.28)/.27)
       for (let k=8; k<=12; k+=2) {
         p[k+j].sub(hip).applyAxisAngle(v(0,0,1),turn).add(hip)
       }
@@ -93,7 +94,7 @@ export function ginga(phase) {
 
 export function pose(f, time) {
   const {action, t} = f
-  const phase = (time*30 + (f.face===1 ? 15 : 43))%70
+  const phase = f.ginga ?? gingaPhase(f.face,time)
   const p = ginga(phase)
   if (action==='idle' || action==='walk') return p
   let strength = 1

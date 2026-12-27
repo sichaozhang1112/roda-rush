@@ -44,14 +44,17 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 #pause{position:absolute;top:10cqw;right:2.5cqw;width:2.6cqw;height:2.6cqw;transform:skewX(-10deg);opacity:.9}
 #guide{position:absolute;bottom:1.55cqw;left:50%;translate:-50% 0;font:800 1.05cqw Arial}
 #guide svg{width:1.3cqw;height:1.3cqw}
-#stats,#reset,#practice-info{display:none}
-.training :is(.bar,.wins,#clock,.p2 .technique),.training .opponent :is(.faces,p){display:none}
+#stats,#practice-tools,#practice-info{display:none}
+.training :is(.bar,.wins,#clock),.training:not(.drill) .p2 .technique,.training .opponent :is(.faces,p){display:none}
+.drill .p2 .technique{top:6.4cqw;bottom:auto;left:9.7%}
 .training #stats{position:absolute;top:1.7cqw;left:50%;translate:-50% 0;display:flex;gap:.24cqw;transform:skew(-9deg);text-align:center}
 #stats div{display:grid;align-content:center;min-width:8.3cqw;height:5.65cqw;font:800 1cqw Arial;background:var(--black);color:var(--white);border-bottom:.23cqw solid var(--yellow)}
 #stats strong{font:2.5cqw/1.23 Anton;color:var(--yellow)}
 .training .name{top:3.4cqw}
 .training .p1 .name:before{content:"练习室";position:absolute;top:-2cqw;background:var(--black);padding:.25cqw .78cqw;color:var(--yellow);font:900 1.04cqw Arial;-webkit-text-stroke:0;text-shadow:none}
-.training #reset{display:flex;position:absolute;right:2.7cqw;bottom:1.6cqw;background:var(--black);font:800 1.12cqw Arial;padding:.5cqw 1.22cqw;transform:skew(-10deg)}
+.training #practice-tools{display:flex;position:absolute;right:2.7cqw;bottom:1.6cqw;gap:.3cqw;transform:skew(-10deg)}
+#practice-tools button{background:var(--black);font:800 1.12cqw Arial;padding:.5cqw 1.22cqw}
+#dummy kbd{color:var(--yellow)}
 .side{--main:var(--teal);--deep:#009b98;position:absolute;inset:0}
 .p2{transform:scaleX(-1);--main:var(--red);--deep:#cb203a}
 .bar,.portrait{position:absolute;background:var(--black);border:.28cqw solid var(--black);transform:skewX(-11deg);box-shadow:0 .22cqw 0 #ffdc94}
@@ -102,8 +105,8 @@ td:first-child,th{text-align:left}
 th{background:var(--yellow);color:var(--black)}
 td:nth-child(2){color:var(--teal);text-align:center}
 td:nth-child(3){color:#ff987e;text-align:center}
-td a{color:inherit;text-decoration:none}
-td a:hover{text-decoration:underline}
+table a{color:inherit;text-decoration:none}
+table a:hover{text-decoration:underline}
 td small{font-size:.91em;font-weight:500;color:#cdc7dc}
 td i,td sup{color:var(--yellow);font-weight:900;font-style:normal;margin:0 .23cqw}
 td kbd{padding:.05cqw .16cqw;min-width:1.38cqw;margin:0 .06cqw}

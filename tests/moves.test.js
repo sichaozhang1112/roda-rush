@@ -8,14 +8,28 @@ const { pose } = await import('../src/pose.js')
 const { fighter } = await import('../src/fighter.js')
 
 test('linking low acrobatics keeps the performer near the floor instead of standing between moves', () => {
-  const model = fighter(3)
-  const chain = [['macaco',15,16],['rins',0,15],['ponte',0,20]]
-  let route = 'cocorinha'
-  for (const [action,start,end] of chain) {
-    route += '.' + action
-    for (let frame=start; frame<end; frame++) {
-      model.update({x:0,y:0,z:0,yaw:0,face:1,frame,t:frame/MOVES[action].frames,action,route},frame/60,0)
-      assert.ok(model.head.position.y < .9, action+' frame '+frame)
+  for (let [route,...chain] of [
+    ['cocorinha',['macaco',15,16],['rins',0,15],['ponte',0,20]],
+    ['',['negativa',12,18],['role',0,27]],
+    ['',['negativa',12,18],['rasteira',0,20],['role',0,27]]
+  ]) {
+    const model = fighter(3)
+    for (const [action,start,end] of chain) {
+      route = route ? route+'.'+action : action
+      for (let frame=start; frame<end; frame++) {
+        model.update({x:0,y:0,z:0,yaw:0,face:1,side:1,frame,t:frame/MOVES[action].frames,action,route},frame/60,0)
+        assert.ok(model.head.position.y < (action==='rasteira' ? 1 : .9), route+' frame '+frame)
+      }
+    }
+  }
+})
+
+test('Negativa and Rolê share the supporting hand on the chosen side', () => {
+  for (const face of [-1,1]) for (const side of [-1,1]) {
+    for (const [action,frame] of [['negativa',20],['role',8]]) {
+      const p = pose({action,t:frame/MOVES[action].frames,face,side},0)
+      const hand = p[side>0 ? 4 : 5]
+      assert.ok(hand.y < .16 && hand.z*side > .2,action)
     }
   }
 })
@@ -40,12 +54,26 @@ test('each playable move leaves Ginga, keeps the feet above ground and rejoins t
 
 test('the kicking foot swings out during combat contact, including both cartwheel arcs', () => {
   for (const [action,m] of Object.entries(MOVES)) {
-    if (!m.damage) continue
+    if (!m.damage || m.height==='low') continue
     const frame = Math.floor((m.start+m.end)/2)
     for (const tick of action==='au' ? [m.start+1,m.end-1] : [frame]) {
       const feet = pose({action,t:tick/m.frames,face:1},0).slice(12)
       assert.ok(feet.some(v=>v.x>.76 && v.y>.68 && Math.abs(v.z)<.4),action)
     }
+  }
+})
+
+test('Rasteira sweeps along the floor in the advertised direction with a hand and foot planted', () => {
+  const m = MOVES.rasteira
+  assert.equal(m.height,'low')
+  let previous
+  for (let frame=m.start; frame<=m.end; frame++) {
+    const p = pose({action:'rasteira',t:frame/m.frames,face:1},0)
+    const toe = p[13]
+    assert.ok(p[4].y < .16 && p[12].y < .11)
+    assert.ok(toe.x > .8 && toe.y < .12)
+    if (previous) assert.ok((toe.z-previous.z)*m.sweep > .05)
+    previous = toe
   }
 })
 

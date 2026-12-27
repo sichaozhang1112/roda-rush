@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMatch, step, followups, MOVES } from '../src/combat.js'
+import { createMatch, step, followups, opening, MOVES } from '../src/combat.js'
 
 function run(m, ticks, inputs) {
   const events = []
@@ -21,67 +21,101 @@ function closeMatch() {
   return m
 }
 
-test('all 15 routes accept buffered commands for either player, including misses and dodge counters', () => {
-  for (const i of [0, 1]) {
-    const forward = i ? -1 : 1
-    const routes = [
-      [[kick, up], 'frente armada'],
-      [[kick, kick], 'frente presa'],
-      [[{...kick, dir: -forward}, kick], 'queixada presa'],
-      [[up, kick, up], 'armada frente armada'],
-      [[{depth: 1}, {...kick, dir: forward}, down], 'parafuso compasso'],
-      [[kick, trick], 'frente rins'],
-      [[up, trick], 'armada pulada'],
-      [[{...dodge, depth: 1}, trick], 'lateral batido'],
-      [[{...dodge, depth: -1}, trick], 'lateral batido'],
-      [[{...dodge, dir: -forward}, trick], 'tras costas'],
-      [[{...dodge, dir: forward}, trick], 'baixa bananeira'],
-      [[dodge, trick], 'cocorinha macaco'],
-      [[trick, dodge], 'au rins'],
-      [[dodge, trick, dodge, trick], 'cocorinha macaco rins ponte'],
-      [[{...dodge, dir: forward}, trick, dodge], 'baixa bananeira rins'],
-      [[trick, dodge, trick], 'au rins ponte'],
-    ]
-    for (const [keys, expected] of routes) {
-      const counter = keys[0].button === 'dodge'
-      const m = counter ? closeMatch() : createMatch('pvp')
-      if (!counter) run(m, 96)
-      const events = []
-      keys.forEach((key, index) => {
-        const inputs = []
-        inputs[i] = key
-        if (counter && !index) inputs[1-i] = kick
-        events.push(...step(m, inputs))
-        if (!index && key.depth && counter) assert.equal(m.players[i].side, key.depth)
-      })
-      events.push(...run(m, 150))
-      const starts = events.filter(e => e.type === 'whiff' && e.player === i)
-      assert.equal(starts.map(e => e.move).join(' '), expected)
-      if (counter) {
-        assert.ok(events.some(e => e.type === 'evade' && e.player === 1-i))
-        assert.ok(events.some(e => e.type === 'hit' && e.player === i), expected)
-        assert.equal(m.players[i].hp, 100)
-      }
-      assert.equal(m.players[i].action, 'idle')
-    }
+function waitForOpening(m, target = 1) {
+  const defender = m.players[target]
+  for (let i = 0; i < 70 && !opening(defender); i++) step(m)
+  assert.ok(opening(defender), 'switching guard should expose a gap within a half step')
+}
+
+test('the static dummy lets a player rehearse every route with buffered commands', () => {
+  const routes = [
+    [[kick, up], 'frente armada'],
+    [[kick, kick], 'frente presa'],
+    [[{...kick, dir: -1}, kick], 'queixada presa'],
+    [[up, kick, up], 'armada frente armada'],
+    [[{depth: 1}, {...kick, dir: 1}, down], 'parafuso compasso'],
+    [[kick, trick], 'frente rins'],
+    [[up, trick], 'armada pulada'],
+    [[{...dodge, depth: 1}, trick], 'lateral batido'],
+    [[{...dodge, depth: -1}, trick], 'lateral batido'],
+    [[{...dodge, dir: -1}, trick], 'tras costas'],
+    [[{...dodge, dir: 1}, trick], 'baixa bananeira'],
+    [[dodge, trick], 'cocorinha macaco'],
+    [[trick, dodge], 'au rins'],
+    [[dodge, trick, dodge, trick], 'cocorinha macaco rins ponte'],
+    [[{...dodge, dir: 1}, trick, dodge], 'baixa bananeira rins'],
+    [[trick, dodge, trick], 'au rins ponte'],
+    [[{...trick, dir: -1}, trick], 'negativa role'],
+    [[{...trick, dir: 1}, kick, trick], 'negativa rasteira role'],
+    [[{...trick, depth: 1}, trick], 'rasteira role'],
+  ]
+  for (const [keys, expected] of routes) {
+    const m = createMatch('training')
+    const events = keys.flatMap(key => step(m, [key]))
+    events.push(...run(m, 150))
+    const starts = events.filter(e => e.type === 'whiff')
+    assert.equal(starts.map(e => e.move).join(' '), expected)
+    assert.equal(m.players[0].action, 'idle')
   }
 })
 
 test('a dodge earns a counter only by avoiding a real threat during this action', () => {
   const m = closeMatch()
-  step(m, [dodge, kick])
+  step(m, [{}, trick])
+  run(m, 12)
+  step(m, [dodge])
   assert.deepEqual(followups(m.players[0]), {})
-  run(m, 10)
+  step(m, [trick])
+  assert.deepEqual(run(m, 12), [{ type: 'evade', player: 1, move: 'au' }])
   assert.equal(followups(m.players[0]).au, 'macaco')
-  run(m, 40)
+  assert.deepEqual(run(m, 60), [], 'a pre-emptive trick cannot fire after the dodge succeeds')
   step(m, [dodge])
   step(m, [trick])
   assert.deepEqual(run(m, 60), [])
   const far = createMatch('pvp')
   run(far, 96)
-  step(far, [dodge, kick])
+  step(far, [{}, trick])
+  run(far, 12)
+  step(far, [dodge])
   step(far, [trick])
   assert.deepEqual(run(far, 60), [])
+})
+
+test('waiting for the guard to switch turns a graze into a full hit and opens a follow-up', () => {
+  const m = closeMatch()
+  const [attacker, defender] = m.players
+  assert.equal(opening(defender), false)
+  step(m, [kick])
+  assert.deepEqual(run(m, 20), [{ type: 'graze', player: 0, move: 'frente' }])
+  assert.equal(defender.hp, 98)
+  assert.equal(defender.action, 'idle')
+  assert.deepEqual(followups(attacker), {})
+  step(m, [kick])
+  assert.deepEqual(run(m, 60), [])
+
+  const timed = closeMatch()
+  waitForOpening(timed)
+  step(timed, [kick])
+  assert.deepEqual(run(timed, 20), [{ type: 'hit', player: 0, move: 'frente' }])
+  assert.equal(timed.players[1].hp, 92)
+  assert.equal(followups(timed.players[0]).frente, 'presa')
+})
+
+test('a missed or evaded kick exposes recovery and cannot cancel into a mashed follow-up', () => {
+  for (const evade of [false, true]) {
+    const m = createMatch('pvp')
+    run(m, 96)
+    if (evade) run(m, 16, [{ dir: 1 }, { dir: -1 }])
+    step(m, [kick])
+    const events = run(m, 12, [kick])
+    events.push(...step(m, [kick, evade ? {...dodge, dir: 1} : {}]))
+    events.push(...run(m, 17, [kick]))
+    assert.deepEqual(events.filter(e => e.player === 0).map(e => e.type), evade ? ['evade'] : [])
+    assert.ok(opening(m.players[0]))
+    assert.deepEqual(followups(m.players[0]), {})
+    assert.deepEqual(run(m, 60), [])
+    assert.equal(m.players[0].action, 'idle')
+  }
 })
 
 test('the down-forward roll accepts a brief diagonal but expires while circling', () => {
@@ -97,29 +131,37 @@ test('the down-forward roll accepts a brief diagonal but expires while circling'
   }
 })
 
-test('hitstop preserves early follow-ups, with at most one hit per kick and no infinite Armada chain', () => {
-  const m = closeMatch()
-  step(m, [up])
-  run(m, MOVES.armada.start)
-  const time = m.remaining
-  step(m, [kick])
-  step(m, [up])
-  assert.equal(m.remaining, time)
-  const events = run(m, 46)
-  assert.deepEqual(events.filter(e => e.type === 'hit').map(e => e.move), ['frente','armada'])
-  assert.equal(m.players[0].combo, 3)
-  assert.deepEqual(followups(m.players[0]), {})
-  assert.equal(m.players[1].hp, 68)
+test('either player can confirm each Armada link in hitstop, with no infinite chain', () => {
+  for (const i of [0,1]) {
+    const m = closeMatch()
+    waitForOpening(m, 1-i)
+    step(m, {[i]: up})
+    assert.deepEqual(followups(m.players[i]), {})
+    const events = run(m, 28)
+    for (const [input, delay] of [[kick, 20], [up, 24]]) {
+      assert.ok(m.freeze > 0)
+      const time = m.remaining
+      step(m, {[i]: input})
+      assert.equal(m.remaining, time)
+      events.push(...run(m, delay - 1))
+    }
+    assert.deepEqual(events.filter(e => e.type === 'hit').map(e => e.move), ['armada','frente','armada'])
+    assert.equal(m.players[i].combo, 3)
+    assert.deepEqual(followups(m.players[i]), {})
+    assert.equal(m.players[1-i].hp, 68)
+  }
 })
 
-test('both players can buffer an ordinary attack during the impact pause without canceling recovery', () => {
+test('hitstop accepts one confirmed link and discards extra taps from either fighter', () => {
   const m = closeMatch()
-  step(m, [{ ...kick, dir: 1 }])
-  run(m, MOVES.martelo.start)
+  waitForOpening(m)
+  step(m, [up])
+  run(m, 28)
+  assert.ok(m.freeze > 0)
   step(m, [kick, kick])
-  assert.deepEqual(run(m, 15), [])
-  const events = run(m, 13)
-  assert.deepEqual(events.map(e => [e.type, e.player, e.move]), [['whiff', 1, 'frente'], ['whiff', 0, 'frente']])
+  step(m, [up, kick])
+  const events = run(m, 100)
+  assert.deepEqual(events.map(e => [e.type, e.player, e.move]), [['whiff', 0, 'frente'], ['hit', 0, 'frente']])
 })
 
 test('simultaneous kicks trade once regardless of player order', () => {
@@ -132,8 +174,9 @@ test('simultaneous kicks trade once regardless of player order', () => {
 test('approaching during the backswing of Aú is safe until the return arc', () => {
   const m = createMatch('pvp')
   run(m, 96)
+  waitForOpening(m)
   step(m, [trick])
-  assert.deepEqual(run(m, 14), [])
+  assert.deepEqual(run(m, 26), [])
   assert.deepEqual(run(m, 11, [{}, {dir:-1}]), [])
   assert.equal(run(m, 5)[0].move, 'au')
   assert.equal(m.players[1].hp, 92)
@@ -150,9 +193,46 @@ test('time-out draws give neither side a win, and the next round starts fresh', 
   assert.deepEqual(m.players.map(p => p.wins), [0, 0])
 })
 
+test('the CPU spends more time probing in Ginga than attacking a stationary opponent', () => {
+  const m = createMatch('cpu')
+  run(m, 96)
+  let probing = 0
+  for (let i = 0; i < 900; i++) {
+    step(m)
+    if (!m.players[1].duration) probing++
+  }
+  assert.ok(probing > 450)
+  assert.ok(m.players[0].hp < 100)
+})
+
+test('waiting for an opening and confirming hits beats mashing the same kick against the CPU', () => {
+  function fight(seed, timed) {
+    const m = createMatch('cpu')
+    m.seed = seed
+    const [player, cpu] = m.players
+    run(m, 96)
+    for (let i = 0; i < 4000 && m.phase === 'fight'; i++) {
+      const approach = Math.hypot(cpu.x - player.x, cpu.z - player.z) > 1.4
+      const attack = i % 6 === 0 && (!timed || opening(cpu) || followups(player).frente)
+      step(m, [approach ? { dir: 1 } : attack ? kick : {}])
+    }
+    assert.equal(m.phase, 'finish')
+    return m.winner === 0
+  }
+  // Same approach, kick and six-tick input cadence. Only the decision to
+  // hold off changes. Allow individual losses against different CPU choices.
+  let timed = 0, mashed = 0
+  const rounds = 64
+  for (let seed = 257; seed < 257 + rounds; seed++) {
+    if (fight(seed, false)) mashed++
+    if (fight(seed, true)) timed++
+  }
+  assert.ok(timed > rounds/2 && mashed < rounds/2, `timed ${timed}, mashed ${mashed}`)
+})
+
 test('CPU can close out two rounds, ignores P2 controls and stops when the match is over', () => {
   const m = createMatch('cpu')
-  run(m, 3600, [{}, dodge])
+  run(m, 8500, [{}, dodge])
   assert.equal(m.phase, 'over')
   assert.equal(m.winner, 1)
   assert.equal(m.players[1].wins, 2)
@@ -169,6 +249,7 @@ test('circling reverses world X order without losing range, and kicks push along
   run(m, 56, [{ depth: 1 }])
   assert.ok(a.x > b.x && a.z > b.z)
   assert.ok(Math.abs(distance() - start) < 1e-8)
+  waitForOpening(m)
   const z = b.z
   step(m, [kick])
   assert.equal(run(m, 30)[0].type, 'hit')
@@ -178,8 +259,10 @@ test('circling reverses world X order without losing range, and kicks push along
 test('stepping off the kick line avoids a committed strike but not a broad Compasso', () => {
   function sidestep(attack) {
     const m = closeMatch()
+    waitForOpening(m)
     step(m, [attack])
-    return run(m, 25, [{}, { depth: 1 }]).map(e => e.type)
+    assert.deepEqual(run(m, 14, [{}, { depth: 1 }]), [])
+    return run(m, 25).map(e => e.type)
   }
   assert.deepEqual(sidestep({...kick,dir:1}), [])
   assert.deepEqual(sidestep(down), ['hit'])

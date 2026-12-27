@@ -25,7 +25,11 @@ const sources = {
   bananeira:  [32, 29, [21,40,43,191]],
   macaco:     [24,-123,[22,42,45,66]],
   rins:       [26, 55, [29,49,69,94]],
-  ponte:      [31,123, [33,52,79,39]]
+  ponte:      [31,123, [33,52,79,39]],
+  // Split the same take at the hand change so Rolê starts in Negativa.
+  negativa:   [43,  0, [22,54,61,24]],
+  role:       [43,  0, [58,70,83,99]],
+  rasteira:   [22,  0, [66,71,75,98]]
 }
 
 const moves = {}
