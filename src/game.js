@@ -1,6 +1,6 @@
 import { createMatch, step, followups } from './combat.js'
 import { stage } from './stage.js'
-import { roster } from './roster.js'
+import { roster, columns, nextChoice } from './roster.js'
 import { impact, drawEffects, sound, clearEffects } from './impact.js'
 
 const el = id => document.getElementById(id)
@@ -82,9 +82,10 @@ function menu(next='') {
 }
 
 function setChoice(i,index) {
-  choices[i]=(index+roster.length)%roster.length
+  choices[i]=index
   const choice=roster[choices[i]]
   picks[i].querySelector('span').textContent=choice.name
+  picks[i].querySelector('.faces').dataset.position=(index+1)+' / '+roster.length
   picks[i].style.setProperty('--accent',choice.color)
   picks[i].querySelectorAll('.faces button').forEach((b,j)=>b.setAttribute('aria-pressed',j===choices[i]))
   sides[i].name.textContent=name(i)
@@ -92,6 +93,7 @@ function setChoice(i,index) {
   world.setFighters(practice() ? [choices[0],-1] : choices)
 }
 function makeRoster() {
+  el('select').style.setProperty('--columns',columns)
   picks.forEach((pick,i)=>{
     roster.forEach((character,j)=>{
       const button=document.createElement('button')
@@ -116,7 +118,7 @@ function selectFighters(mode) {
   el('battle').querySelector('span').textContent=practice()?'练习':'开战'
   if(!userTrack) selectTrack(practice()?1:0)
   game.players.forEach((f,i)=>{
-    f.x=-1.32*f.face
+    f.x=-1.45*f.face
     f.frame=30
     if(f.dummy) {
       picks[i].querySelector('span').textContent='DUMMY'
@@ -247,8 +249,7 @@ window.addEventListener('keydown',e=>{
       if(direction>=0 && direction<4) {
         e.preventDefault()
         if(i===1 && practice()) return
-        const stride=direction<2 ? 1 : roster.length/2
-        setChoice(i,choices[i]+(direction%2 ? stride : -stride))
+        setChoice(i,nextChoice(choices[i],direction))
       }
     })
     if((k==='Enter'||k==='Space') && !e.target.matches('#tools button,#cancel')) {

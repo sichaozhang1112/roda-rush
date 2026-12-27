@@ -2,6 +2,11 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { pose } from './pose.js'
 import { roster } from './roster.js'
+import * as birds from './heads/birds.js'
+import * as mammals from './heads/mammals.js'
+import * as wild from './heads/wild.js'
+
+const heads={...birds,...mammals,...wild}
 
 const v = (x,y,z) => new T.Vector3(x,y,z)
 const mid = (a,b) => a.clone().lerp(b,.5)
@@ -66,10 +71,14 @@ function form(rows) {
 
 export function fighter(index) {
   const root=new T.Group(), paint=celShader()
-  const {fur,muzzle,top,dark,pants,stripe}=roster[index]
+  const {fur,muzzle,top,dark,pants,stripe,animal}=roster[index]
   const panther=index===0, tiger=index===1, wolf=index===2, leopard=index===3, owl=index===4
   const lion=index===5, macaw=index===6, sloth=index===7, bear=index===8, bull=index===9
   const orca=index===10, panda=index===11, gecko=index===12, hare=index===13
+  const bird=owl||macaw||!!birds[animal]
+  const heavy=bear||bull||animal==='rhino'
+  const fluffy=animal==='poodle'||animal==='corgi'
+  const shark=animal==='shark'
   const pieces=[]
   function add(g,c,x=0,y=0,z=0,rz=0,ry=0,rx=0) {
     const color=new T.Color(c).convertLinearToSRGB()
@@ -304,7 +313,8 @@ export function fighter(index) {
         [0xfb3621,0xff7a0e,gold][i],.033+i*.041,.115-i*.019,.078,.13)
   }
 
-  if(lion) lionHead()
+  if(animal) heads[animal]({add,ball,form,eye,ink,gold,cream,fur,muzzle,top,dark,stripe})
+  else if(lion) lionHead()
   else if(macaw) macawHead()
   else if(sloth) slothHead()
   else if(bear||bull) heavyHead()
@@ -331,10 +341,16 @@ export function fighter(index) {
   const head=part()
 
   ball(fur,0,0,0,.119,.135,.13)
-  if(leopard) {
+  if(animal==='calico'||animal==='gazelle'||animal==='poodle') {
+    add(form([[-.068,.14,.166],[.011,.146,.172],[.037,.137,.16]]),dark)
+    ball(gold,.145,-.029,0,.029,.043,.04)
+  } else if(animal==='capybara') {
+    for(let j=-4;j<=4;j++)
+      ball(cream,.137*Math.cos(j*.38),-.04,.153*Math.sin(j*.38),.027,.027,.027)
+  } else if(leopard) {
     add(form([[-.079,.144,.168],[-.003,.167,.169],[.067,.135,.147]]),top)
     ball(dark,-.124,.001,.046,.074,.062,.066)
-  } else if(bull||panda||sloth) {
+  } else if(bull||panda||sloth||animal==='fox') {
     const scarf=bull?0xeb262a:panda?0x20bdae:0xffa6cc
     add(form([[-.088,.155,.17],[0,.172,.182],[.036,.154,.164]]),scarf)
     ball(scarf,-.134,-.013,.092,.059,.055,.057)
@@ -348,7 +364,7 @@ export function fighter(index) {
     ball(leopard?ink:gold,.141,.391,s*.083,.026,.14,.024,-.28,0,s*.4)
     ball(panther||tiger?gold:dark,.001,.395,s*.211,.129,.116,.037)
     ball(dark,.096,.199,s*.109,.035,.138,.032,-.32)
-    if(owl||macaw) {
+    if(bird) {
       for(let i=0;i<3;i++)
         ball(i===1?cream:macaw?gold:dark,.162,.292+i*.051,s*.081,.041,.068,.093,0,0,-s*.55)
     } else if(lion) {
@@ -358,7 +374,7 @@ export function fighter(index) {
       const accent=gecko?muzzle:gold
       ball(accent,.186,.323,s*.08,.019,.09,.021,0,s*.13,s*.94)
       ball(accent,.151,.26,s*.075,.024,.088,.022,-.36,s*.09,s*.94)
-    } else if(orca) {
+    } else if(orca||shark) {
       ball(stripe,.179,.311,s*.108,.018,.094,.019,-.2,0,-s*.6)
     } else if(bear) {
       ball(dark,.11,.32,s*.17,.042,.156,.054,0,0,s*.28)
@@ -371,8 +387,13 @@ export function fighter(index) {
   } else if(lion) {
     ball(gold,.18,.217,0,.034,.064,.063)
     ball(dark,.203,.217,0,.021,.044,.043)
-  } else if(orca) {
+  } else if(orca||shark) {
     add(form([[0,.126,.041],[.13,.072,.028,-.04],[.288,.003,.003,-.168]]),fur,-.116,.281,0,Math.PI/2)
+  } else if(animal==='rhino'||animal==='spirit') {
+    for(const s of [-1,1]) {
+      ball(stripe,.176,.315,s*.101,.025,.144,.021,0,0,s*.85)
+      ball(cream,.184,.35,s*.101,.019,.128,.012,0,0,s*.85)
+    }
   } else if(bear) {
     for(let i=0;i<3;i++)
       ball(cream,.202,.32,.042*(i-1),.013,.085,.014,0,0,.49)
@@ -380,12 +401,19 @@ export function fighter(index) {
   add(form([[.015,.142,.161],[.061,.139,.172],[.08,.143,.169]]),dark)
   add(form([[.076,.145,.174],[.102,.142,.168]]),gold)
   const chest=part()
-  if(bear||bull) chest.scale.set(bear?1.22:1.12,1,bear?1.19:1.1)
+  if(heavy) chest.scale.set(bull?1.12:1.22,1,bull?1.1:1.19)
   ball(pants,0,0,0,.15,.133,.202)
   add(form([[-.015,.163,.201],[.027,.162,.194],[.053,.154,.186]]),stripe)
   ball(gold,.139,.015,.087,.037,.045,.043)
-  if(hare) ball(cream,-.181,.001,.007,.104,.104,.104)
-  if(macaw) {
+  if(hare||fluffy) ball(cream,-.181,.001,.007,.104,.104,.104)
+  if(animal==='peacock') {
+    for(let j=-2;j<=2;j++) {
+      const z=.117*j
+      ball(fur,-.282,-.07,z,.058,.281,.064,2.07,0,-j*.21)
+      ball(gold,-.459,-.131,z*1.32,.085,.036,.051,.42)
+      ball(dark,-.467,-.119,z*1.32,.048,.027,.028,.42)
+    }
+  } else if(macaw||animal==='cardinal'||animal==='eagle') {
     for(const s of [-1,0,1])
       ball(s?fur:gold,-.29,-.053,s*.057,.046,.267,.042,2.07,0,-s*.32)
   }
@@ -406,24 +434,29 @@ export function fighter(index) {
       for(const [x,y,z] of [[0,.02,.11],[.05,.057,.096],[-.052,.079,.084],[.015,.15,.09]])
         ball(dark,x,y,s*z,.023,.027,.017)
       add(form([[.199,.096],[.243,.083]]),dark)
-    } else if(owl||macaw) {
+    } else if(bird) {
       for(let i=0;i<3;i++)
         ball(i===1?muzzle:top,-.057+i*.057,.087,s*.097,.042,(macaw?.178:.124)-i*.011,.033,-.35)
-    } else if(bear||bull) {
+    } else if(heavy) {
       ball(fur,0,.032,0,.15,.141,.145)
       ball(fur,0,.17,0,.121,.109,.121)
       add(form([[.129,.118],[.182,.123]]),bear?ink:gold)
-    } else if(panda||sloth) {
+    } else if(panda||sloth||animal==='capybara') {
       ball(top,0,.008,0,.127,.126,.125)
       add(form([[.052,.118],[.16,.11]]),top)
       add(form([[.118,.113],[.146,.112]]),sloth?cream:dark)
-    } else if(lion||hare) {
+    } else if(fluffy) {
+      ball(muzzle,0,.018,0,.137,.145,.134)
+      add(form([[.11,.108],[.145,.106]]),top)
+    } else if(lion||hare||animal==='gazelle'||animal==='spirit') {
       for(let i=0;i<2;i++)
         add(form([[.105,.103],[.127,.102]]),i?gold:top,0,i*.042)
     } else if(gecko) {
       for(let j=0;j<4;j++)
         ball(j%2?muzzle:dark,.037*(j-1.5),.04+j*.025,s*(.093-j*.006),.024,.031,.024)
-    } else if(orca) {
+    } else if(animal==='calico') {
+      ball(s>0?0xf28a26:ink,0,.015,0,.123,.126,.123)
+    } else if(orca||shark) {
       ball(muzzle,.015,.112,s*.092,.057,.108,.024,-.21)
     }
     ball(fur,0,.292,0,.071,.077,.071)
@@ -434,7 +467,7 @@ export function fighter(index) {
     for(const [y,r,c] of [[.075,.095,gold],[.123,.093,dark],[.166,.088,dark],[.217,.08,dark],[.265,.08,gold]])
       add(form([[0,r],[.012,r]]),c,0,y,0,.08)
     const forearm=part()
-    const pawColor=wolf||leopard||panda?ink:owl||macaw?gold:fur
+    const pawColor=wolf||leopard||panda||animal==='gazelle'?ink:bird?gold:fluffy?cream:fur
     ball(pawColor,0,.052,0,.085,.096,.073)
     for(let i=-1;i<3;i++) {
       ball(pawColor,.033*i-.015,.104,.022*s,.028,.052,.046,-.24)
@@ -452,7 +485,7 @@ export function fighter(index) {
     add(form([[.374,.099],[.39,.094]]),gold)
     add(form([[.39,.096],[.416,.083],[.456,.072]]),top)
     const shin=part()
-    const footColor=wolf||panda?ink:owl||macaw?gold:fur
+    const footColor=wolf||panda||animal==='gazelle'?ink:bird?gold:fluffy?cream:fur
     ball(footColor,.047,-.015,0,.126,.067,.077)
     ball(top,.071,-.01,0,.068,.071,.081)
     for(let i=-1;i<2;i++) ball(footColor,.164,-.028,.047*i,.068,.052,.036)
@@ -460,15 +493,19 @@ export function fighter(index) {
     limbs.push({arm,forearm,paw,thigh,shin,foot})
   }
   const tail=[]
-  const longTail=panther||tiger||wolf||leopard||lion||bull||panda||gecko
+  const longTail=panther||tiger||wolf||leopard||lion||bull||panda||gecko||
+    ['calico','fox','spirit'].includes(animal)
+  const brush=wolf||panda||animal==='fox'||animal==='spirit'
   for(let i=0;longTail && i<10;i++) {
-    const r=wolf||panda?.036+.059*Math.sin(i*Math.PI/10):gecko?.091-.008*i:leopard?.046:.033-i*.0009
+    const r=brush?.036+.059*Math.sin(i*Math.PI/10):gecko?.091-.008*i:leopard?.046:.033-i*.0009
     const band=(tiger && (i%2 || i===8)) || (leopard && i%3===2) || (gecko && i%3===1)
-    const color=band?ink:(wolf && i>=7)||(panda && i%2)?cream:fur
+    const lightTip=(brush && !panda && i>=7)||(panda && i%2)
+    let color=band?ink:lightTip?cream:fur
+    if(animal==='calico') color=i<4?0xf28a26:i<7?ink:fur
     add(form([[-.012,r],[.112,r-.001]]),color)
     if(i===9) {
       if(lion||bull) ball(lion?0xdce1ef:ink,0,.09,0,.058,.107,.054)
-      else ball(wolf||panda?cream:gecko?fur:ink,0,.1,0,r,r,r)
+      else ball(brush?cream:gecko?fur:animal?color:ink,0,.1,0,r,r,r)
     }
     tail.push(part())
   }

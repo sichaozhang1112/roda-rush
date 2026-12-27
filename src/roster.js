@@ -27,4 +27,43 @@ export const roster = [
     top:0x254ca7, dark:0x153855, pants:0x066864, stripe:0xb1f227 },
   { name:'Foguetinho', color:'#ff352b', fur:0xfcddbd, muzzle:0xfffcdd,
     top:0xed3529, dark:0x831735, pants:0x4d2047, stripe:0xff7a1b },
+  { name:'Tapa de gata', animal:'calico', color:'#ff679e', fur:0xfff1dc, muzzle:0xfffbef,
+    top:0xff4588, dark:0x6a1749, pants:0x342644, stripe:0xff94af },
+  { name:'Passarinho', animal:'sparrow', color:'#61b5ff', fur:0xb76130, muzzle:0xffe6b5,
+    top:0x2474e3, dark:0x132d7a, pants:0xffefd2, stripe:0x5ea3fe },
+  { name:'Facão', animal:'shark', color:'#ff702c', fur:0x537ba6, muzzle:0xf4faff,
+    top:0xe94626, dark:0x722436, pants:0x19274c, stripe:0xff7424 },
+  { name:'Ninho', animal:'chick', color:'#65e3ff', fur:0xffda38, muzzle:0xfff2bd,
+    top:0x41c9ff, dark:0x16618a, pants:0x2271b2, stripe:0xfff1be },
+  { name:'Minha Velha', animal:'capybara', color:'#db85f6', fur:0xa28874, muzzle:0xe7ceb1,
+    top:0x8c428e, dark:0x462451, pants:0xffdec6, stripe:0xa35191 },
+  { name:'Missionária', animal:'gazelle', color:'#728cff', fur:0xc2733d, muzzle:0xffeee1,
+    top:0x3f4fdb, dark:0x202572, pants:0xf2f0fa, stripe:0x4865f9 },
+  { name:'Águia', animal:'eagle', color:'#a69bff', fur:0xfffaff, muzzle:0xe1e8ff,
+    top:0x5040ad, dark:0x271458, pants:0x282340, stripe:0xa094ff },
+  { name:'Lampião', animal:'fox', color:'#ffa453', fur:0xda8c43, muzzle:0xffe4b4,
+    top:0x972437, dark:0x561730, pants:0x41273b, stripe:0xe59243 },
+  { name:'Alma', animal:'spirit', color:'#60faff', fur:0xe1f7ff, muzzle:0xffffff,
+    top:0x28dcd7, dark:0x006078, pants:0x1a3663, stripe:0x82fffa },
+  { name:'Muralha', animal:'rhino', color:'#ff9437', fur:0x82889c, muzzle:0xb6bbcd,
+    top:0xff7616, dark:0x99432a, pants:0x313447, stripe:0xff8924 },
+  { name:'Manteiga', animal:'corgi', color:'#20e5bd', fur:0xffac36, muzzle:0xfff7e1,
+    top:0x00bb99, dark:0x005754, pants:0xf5efd8, stripe:0x008773 },
+  { name:'Boneca', animal:'poodle', color:'#ff618e', fur:0xffe7dc, muzzle:0xfff6eb,
+    top:0xed3978, dark:0x811549, pants:0x561f46, stripe:0xff92b2 },
+  { name:'carnaval', animal:'peacock', color:'#ff4ad3', fur:0x059eaa, muzzle:0xf6eebb,
+    top:0xe7259e, dark:0x740e80, pants:0x3b2175, stripe:0x36ede0 },
+  { name:'Piripiri', animal:'cardinal', color:'#42ef93', fur:0xf63321, muzzle:0x411c34,
+    top:0x08bb77, dark:0x005241, pants:0x142e46, stripe:0x11db83 },
 ]
+
+export const columns = 10
+
+// Skip empty cells when wrapping vertically in the last, shorter row.
+export function nextChoice(index, direction) {
+  if(direction<2) return (index+(direction ? 1 : -1)+roster.length)%roster.length
+  const column=index%columns
+  const rows=Math.ceil((roster.length-column)/columns)
+  const row=Math.floor(index/columns)
+  return column+((row+(direction===3 ? 1 : -1)+rows)%rows)*columns
+}

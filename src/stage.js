@@ -180,7 +180,7 @@ export function stage(canvas) {
     })
   }
   // Render the actual models on transparent backgrounds for both selection and HUD.
-  const studio=new T.Scene(), lens=new T.PerspectiveCamera(31,1,.1,4)
+  const studio=new T.Scene(), lens=new T.PerspectiveCamera(33,1,.1,4)
   renderer.setSize(192,192,false)
   function portrait(model,offset=v(.4,0,1.14)) {
     studio.add(model.root)
@@ -213,8 +213,8 @@ export function stage(canvas) {
   let x=0, z=0, yaw=0, distance=5, lift=0, time=0
   function framePlayers(m,dt,shake) {
     if(m.phase==='select') {
-      camera.position.set(0,1.3,5.60)
-      camera.lookAt(0,.76,0)
+      camera.position.set(0,1.3,6.06)
+      camera.lookAt(0,.70,0)
       sky(0,.19)
       return
     }

@@ -10,7 +10,15 @@ Roda Rush 是一款 3D 卡波耶拉格斗游戏，支持单人练习、人机对
 
 在主菜单选择练习室、人机对战或双人对战。1P 用 A / D 选择角色，W / S 换行。对手可用方向键选择。也可以点击头像。按 Enter 开始。对战每回合 60 秒，先赢两回合获胜，平局加赛。
 
-14 位角色共用同一套动作。首排为 Mascote、Suave、Vizinho、Espiã、Corujinha、Sessenta、Tchua。第二排为 Cochilo、Montanha、Boiadeiro、Reverso、Luneta、Lagartixa、Foguetinho。
+28 位角色共用同一套动作和命中规则。选角区按 10、10、8 排列。左右依次切换，上下沿同一列换行，自动跳过空位。
+
+| 编号 | 角色 |
+| --- | --- |
+| 01–10 | Mascote、Suave、Vizinho、Espiã、Corujinha、Sessenta、Tchua、Cochilo、Montanha、Boiadeiro |
+| 11–20 | Reverso、Luneta、Lagartixa、Foguetinho、Tapa de gata、Passarinho、Facão、Ninho、Minha Velha、Missionária |
+| 21–28 | Águia、Lampião、Alma、Muralha、Manteiga、Boneca、carnaval、Piripiri |
+
+![Roda Rush 角色图鉴](media/roster.jpg)
 
 | 操作 | 1P | 2P |
 | --- | --- | --- |
