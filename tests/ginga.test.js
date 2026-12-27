@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 // The browser bundle supplies captured attacks. Locomotion must run on its own.
 globalThis.MOTION_CLIPS = {}
-const { ginga, pose } = await import('./pose.js')
+const { ginga, pose } = await import('../src/pose.js')
 
 test('Ginga alternates the retreating leg, guarding arm and weight-bearing side', () => {
   const parallel = ginga(0)

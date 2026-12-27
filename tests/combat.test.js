@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMatch, step, followups, MOVES } from './combat.js'
+import { createMatch, step, followups, MOVES } from '../src/combat.js'
 
 function run(m, ticks, inputs) {
   const events = []
@@ -194,4 +194,81 @@ test('two fighters pressed against the curved edge stay inside and cannot overla
     for (const p of m.players) assert.ok(Math.hypot(p.x, p.z) <= 3.4 + 1e-8)
   }
   assert.ok(a.z < -3 && b.z < -3)
+})
+
+test('training starts at kicking distance, uses real hitstop and remembers the last combo after recovery', () => {
+  const m = createMatch('training')
+  const [p, dummy] = m.players
+  assert.equal(m.phase, 'fight')
+  assert.deepEqual(m.training, { lastDamage: 0, comboDamage: 0, best: 0 })
+  step(m, [kick])
+  assert.deepEqual(run(m, MOVES.frente.start), [{ type: 'hit', player: 0, move: 'frente' }])
+  assert.equal(dummy.action, 'hurt')
+  assert.equal(dummy.duration, MOVES.frente.stun)
+  assert.equal(m.freeze, MOVES.frente.stop)
+  step(m, [kick])
+  assert.equal(dummy.frame, 0)
+  run(m, 18)
+  assert.equal(p.combo, 2)
+  assert.deepEqual(m.training, { lastDamage: 13, comboDamage: 21, best: 2 })
+  run(m, m.freeze + MOVES.presa.stun - 1)
+  assert.equal(p.combo, 2)
+  step(m)
+  assert.equal(dummy.action, 'idle')
+  assert.equal(p.combo, 0)
+  run(m, p.duration - p.frame)
+  step(m, [down])
+  run(m, MOVES.compasso.start - 1)
+  assert.equal(m.training.comboDamage, 21)
+  step(m)
+  assert.deepEqual(m.training, { lastDamage: 15, comboDamage: 15, best: 2 })
+})
+
+test('the dummy stays planted, faces a circling player and ignores player two even during hitstop', () => {
+  const m = createMatch('training')
+  const [p, dummy] = m.players
+  assert.equal(dummy.dummy, true)
+  const start = [dummy.x, dummy.z]
+  const hostile = { ...kick, dir: -1, depth: 1 }
+  assert.deepEqual(run(m, 50, [{ dir: 1 }, hostile]), [])
+  assert.equal(dummy.frame, 0)
+  assert.equal(dummy.pending.length, 0)
+  for (let i = 0; i < 100; i++) {
+    step(m, [{ depth: 1 }, hostile])
+    assert.deepEqual([dummy.x, dummy.z], start)
+    const dx = p.x - dummy.x, dz = p.z - dummy.z
+    assert.ok(Math.abs(Math.hypot(dx, dz) - 1.12) < 1e-8)
+    assert.ok(dx * Math.cos(dummy.yaw) + dz * Math.sin(dummy.yaw) > 1.11)
+  }
+  assert.ok(p.x > dummy.x)
+  run(m, 36, [{ dir: -1 }, hostile])
+  step(m, [kick])
+  assert.deepEqual(run(m, 40, [{}, hostile]), [])
+  assert.equal(m.training.lastDamage, 0)
+  run(m, 48, [{ dir: 1 }])
+  const events = run(m, 4800, [kick, hostile])
+  assert.ok(events.filter(e => e.type === 'hit').length > 50)
+  assert.ok(events.every(e => e.player === 0))
+  assert.deepEqual([dummy.x, dummy.z], start)
+  assert.deepEqual(m.players.map(f => [f.hp, f.wins]), [[100, 0], [100, 0]])
+  assert.deepEqual([m.phase, m.round, m.winner, m.remaining], ['fight', 1, null, 3600])
+})
+
+test('training opens every dodge counter at frame eight without fabricating a hit or evade', () => {
+  for (const [input, counter] of [
+    [dodge, 'macaco'], [{ ...dodge, dir: 1 }, 'bananeira'],
+    [{ ...dodge, dir: -1 }, 'costas'], [{ ...dodge, depth: 1 }, 'batido'],
+  ]) {
+    const m = createMatch('training')
+    const player = m.players[0]
+    step(m, [input])
+    assert.deepEqual(run(m, 7), [])
+    assert.deepEqual(followups(player), {})
+    assert.deepEqual(step(m), [])
+    assert.equal(followups(player).au, counter)
+    assert.equal(player.evaded, false)
+    assert.equal(m.training.lastDamage, 0)
+    assert.deepEqual(step(m, [trick]), [{ type: 'whiff', player: 0, move: counter }])
+    assert.equal(run(m, MOVES[counter].start)[0].type, 'hit')
+  }
 })

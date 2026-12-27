@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { fighter } from './fighter.js'
+import { dummy } from './dummy.js'
 import { roster } from './roster.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -164,7 +165,7 @@ export function stage(canvas) {
   const fighters=[], feet=[], cache=[new Map(),new Map()]
   function modelFor(index,i) {
     if(!cache[i].has(index)) {
-      const model=fighter(index)
+      const model=index===-1 ? dummy() : fighter(index)
       model.root.children.forEach(m=>m.castShadow=true)
       cache[i].set(index,model)
     }
@@ -181,17 +182,18 @@ export function stage(canvas) {
   // Render the actual models on transparent backgrounds for both selection and HUD.
   const studio=new T.Scene(), lens=new T.PerspectiveCamera(31,1,.1,4)
   renderer.setSize(192,192,false)
-  const portraits=roster.map((_,index)=>{
-    const model=modelFor(index,0)
+  function portrait(model,offset=v(.4,0,1.14)) {
     studio.add(model.root)
     model.update({x:0,y:0,z:0,yaw:0,face:1,frame:30,t:.5,action:'idle'},1.02,0)
     const target=model.head.getWorldPosition(v())
-    lens.position.copy(target).add(v(.4,0,1.14))
+    lens.position.copy(target).add(offset)
     lens.lookAt(target)
     renderer.render(studio,lens)
     studio.remove(model.root)
     return canvas.toDataURL()
-  })
+  }
+  const portraits=roster.map((_,index)=>portrait(modelFor(index,0)))
+  const dummyPortrait=portrait(modelFor(-1,1),v(1.04,.05,.62))
   const blob=texture(128,128,c=>{
     const g=c.createRadialGradient(64,64,0,64,64,64)
     g.addColorStop(0,'#24132fcb')
@@ -211,8 +213,8 @@ export function stage(canvas) {
   let x=0, z=0, yaw=0, distance=5, lift=0, time=0
   function framePlayers(m,dt,shake) {
     if(m.phase==='select') {
-      camera.position.set(0,1.18,4.95)
-      camera.lookAt(0,.9,0)
+      camera.position.set(0,1.3,5.60)
+      camera.lookAt(0,.76,0)
       sky(0,.19)
       return
     }
@@ -220,11 +222,12 @@ export function stage(canvas) {
     const span=Math.hypot(b.x-a.x,b.z-a.z)
     const axis=Math.atan2(b.z-a.z,b.x-a.x)
     const intro=m.phase==='intro' ? .5+.5*Math.cos(Math.PI*Math.min(1,m.ticks/90)) : 0
-    const smooth=m.phase==='intro' ? 1 : 1-Math.exp(-dt*11)
+    const snap=m.phase==='intro' || (m.training && m.ticks<=6)
+    const smooth=snap ? 1 : 1-Math.exp(-dt*11)
     // Follow the shortest turn across the +/-pi seam. Bound lag so rapid
     // opposing sidesteps cannot put one player directly behind the other.
     const lag=Math.atan2(Math.sin(yaw-axis),Math.cos(yaw-axis))*Math.exp(-dt*18)
-    yaw=m.phase==='intro' ? axis : axis+T.MathUtils.clamp(lag,-.16,.16)
+    yaw=snap ? axis : axis+T.MathUtils.clamp(lag,-.16,.16)
     const angle=yaw+view-intro*1.1
     const rightX=Math.cos(angle), rightZ=Math.sin(angle)
     const zoom=Math.max(4.62+Math.min(1,span-1.1)*.43,(span+2.36)/(camera.aspect*.62))
@@ -274,5 +277,5 @@ export function stage(canvas) {
     const p=v(x,y,z).project(camera)
     return [(p.x+1)*800,(1-p.y)*450]
   }
-  return {render,project,feet,setFighters,portraits}
+  return {render,project,feet,setFighters,portraits,dummyPortrait}
 }

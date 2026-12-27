@@ -19,11 +19,13 @@ button:active{filter:brightness(.84)}
 #tools{right:2cqw;gap:.36cqw}
 #tools button,#pause{width:3cqw;height:2.85cqw;background:var(--black);border-bottom:.18cqw solid #514559}
 #tools svg{transform:skewX(10deg)}
+#tools #track{width:auto;padding:0 .8cqw;font:1.19cqw Anton;letter-spacing:.055cqw;gap:.43cqw;text-transform:uppercase}
+#track svg{width:1.22cqw;color:var(--yellow)}
 #slash,.muted #waves{display:none}
 .muted #slash{display:block}
 nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:grid;gap:.86cqw;justify-items:center}
 .mode,.action{position:relative;width:22cqw;height:4.75cqw;transform:skewX(-11deg);font-size:2cqw;letter-spacing:.12cqw;background:var(--black);border:.23cqw solid var(--black);box-shadow:0 .34cqw 0 #811e28;transition:scale .12s}
-.mode{justify-content:space-between;padding:0 1.38cqw}
+.mode{justify-content:space-between;padding:0 1.38cqw;height:4.38cqw}
 .mode:before{content:"";position:absolute;inset:.12cqw;border:.09cqw solid #504650;pointer-events:none}
 .mode svg{width:2.16cqw;height:2.16cqw}
 .mode b{font:1.5cqw/1 Anton;letter-spacing:.04cqw;color:var(--yellow)}
@@ -34,7 +36,7 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 .mode.selected:after{position:absolute;left:-2.6cqw;content:"";width:1.8cqw;height:2.38cqw;clip-path:polygon(0 0,100% 50%,0 100%,34% 50%);background:var(--black);animation:nudge .64s alternate infinite ease-in-out}
 @keyframes nudge{to{translate:-.41cqw 0}}
 #help,#guide{font-size:1.18cqw;padding:.56cqw 1.27cqw;letter-spacing:.07cqw;background:#130f1ef5;transform:skewX(-9deg);gap:.56cqw}
-#help{margin-top:.59cqw}
+#help{margin-top:.28cqw}
 #fight{background:#88dffd}
 #sky{inset:-35% 0 auto;width:100%;height:114%;background:center bottom/100% 100% url('{{stage}}')}
 .hud{font-family:Anton;background:linear-gradient(#0e112b45,transparent 17%,transparent 81%,#190f244d);pointer-events:none}
@@ -42,6 +44,14 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 #pause{position:absolute;top:10cqw;right:2.5cqw;width:2.6cqw;height:2.6cqw;transform:skewX(-10deg);opacity:.9}
 #guide{position:absolute;bottom:1.55cqw;left:50%;translate:-50% 0;font:800 1.05cqw Arial}
 #guide svg{width:1.3cqw;height:1.3cqw}
+#stats,#reset,#practice-info{display:none}
+.training :is(.bar,.wins,#clock,.p2 .technique),.training .opponent :is(.faces,p){display:none}
+.training #stats{position:absolute;top:1.7cqw;left:50%;translate:-50% 0;display:flex;gap:.24cqw;transform:skew(-9deg);text-align:center}
+#stats div{display:grid;align-content:center;min-width:8.3cqw;height:5.65cqw;font:800 1cqw Arial;background:var(--black);color:var(--white);border-bottom:.23cqw solid var(--yellow)}
+#stats strong{font:2.5cqw/1.23 Anton;color:var(--yellow)}
+.training .name{top:3.4cqw}
+.training .p1 .name:before{content:"练习室";position:absolute;top:-2cqw;background:var(--black);padding:.25cqw .78cqw;color:var(--yellow);font:900 1.04cqw Arial;-webkit-text-stroke:0;text-shadow:none}
+.training #reset{display:flex;position:absolute;right:2.7cqw;bottom:1.6cqw;background:var(--black);font:800 1.12cqw Arial;padding:.5cqw 1.22cqw;transform:skew(-10deg)}
 .side{--main:var(--teal);--deep:#009b98;position:absolute;inset:0}
 .p2{transform:scaleX(-1);--main:var(--red);--deep:#cb203a}
 .bar,.portrait{position:absolute;background:var(--black);border:.28cqw solid var(--black);transform:skewX(-11deg);box-shadow:0 .22cqw 0 #ffdc94}
@@ -103,24 +113,27 @@ kbd{display:inline-grid;place-items:center;padding:.18em .4em;border:.094cqw sol
 #touch button{background:#1c1526bb;border:.18cqw solid;width:6.3cqw;height:6.3cqw;border-radius:50%;font-size:2cqw;pointer-events:auto}
 #touch button:active{background:#a02030}
 #error{position:absolute;top:45%;left:10%;width:80%;text-align:center;font-size:1.6cqw;background:#211930;padding:2cqw}
-@media(pointer:coarse){#fight.cpu:not(.selecting) #touch{display:flex}#pause{width:4cqw;height:4cqw}}
+@media(pointer:coarse){#fight:is(.cpu,.training):not(.selecting) #touch{display:flex}#pause{width:4cqw;height:4cqw}}
 #fight.selecting .hud{display:none}
-#select{text-align:center;background:linear-gradient(#10051da6,transparent 21%,transparent 68%,#110c23e8 83%,var(--black))}
+#select{text-align:center;background:linear-gradient(#10051da6,transparent 21%,transparent 63%,#110c23e8 80%,var(--black))}
 #select h2{position:absolute;top:2.1cqw;width:100%;color:var(--white);font-size:2.55cqw;text-shadow:.2cqw .24cqw var(--black);paint-order:stroke fill;-webkit-text-stroke:.44cqw var(--black)}
 #cancel{position:absolute;top:1.6cqw;left:2cqw;padding:.6cqw 1.1cqw;font-size:1.17cqw;transform:skew(-10deg);background:var(--black);z-index:1}
 #versus{position:absolute;top:20.4cqw;left:50%;translate:-50% 0;transform:skew(-12deg) rotate(-10deg);font:8cqw/1 Anton;color:var(--yellow);paint-order:stroke fill;-webkit-text-stroke:.94cqw var(--black);text-shadow:0 .42cqw #f03917,0 .74cqw var(--black)}
-.pick{position:absolute;left:4.5%;width:39%;height:100%}
-.pick.opponent{left:56.5%}
+.pick{position:absolute;left:3.6%;width:39%;height:100%}
+.pick.opponent{left:57.4%}
 .pick h3{position:absolute;top:6.2cqw;width:100%;font:4.16cqw/1.25 Anton;letter-spacing:.07cqw;text-transform:uppercase;transform:skew(-10deg);text-shadow:.23cqw .31cqw var(--black);margin:0;paint-order:stroke fill;-webkit-text-stroke:.58cqw var(--black)}
 .pick h3 b{font:2.45cqw Anton;color:var(--accent);margin-right:.64cqw}
-.faces{position:absolute;bottom:4.12cqw;inset-inline:0;display:flex;justify-content:center;gap:.49cqw}
-.faces button{width:6.5cqw;aspect-ratio:1;transform:skew(-8deg);background:linear-gradient(135deg,var(--color),#342338);border:.24cqw solid #100e1b;overflow:hidden;transition:scale .12s;filter:saturate(.72) brightness(.78)}
+.faces{position:absolute;bottom:3.9cqw;inset-inline:0;display:grid;grid-template-columns:repeat(7,4.95cqw);justify-content:center;gap:.42cqw}
+.faces button{width:4.95cqw;aspect-ratio:1;transform:skew(-8deg);background:linear-gradient(135deg,var(--color),#342338);border:.19cqw solid #100e1b;overflow:hidden;transition:scale .12s;filter:saturate(.83) brightness(.87)}
 .faces img{width:115%;height:115%;transform:skew(8deg);pointer-events:none}
 .opponent .faces img{transform:skew(8deg) scaleX(-1)}
 .faces button:hover{filter:brightness(1.13)}
 .faces button[aria-pressed=true]{scale:1.14;outline:.27cqw solid var(--accent);filter:none;z-index:1}
 .pick p{position:absolute;bottom:.8cqw;width:100%;font-size:.99cqw;margin:0}
-#battle{position:absolute;width:14.1cqw;left:43%;height:4.65cqw;bottom:4.91cqw;box-shadow:0 .29cqw #f23914;background:var(--yellow);color:var(--black);font-size:1.94cqw;border:.25cqw solid var(--black)}
+.training #practice-info{position:absolute;bottom:4cqw;right:5%;width:90%;height:10.1cqw;display:grid;align-content:center;gap:.64cqw;background:#100e1be8;border-left:.32cqw solid var(--yellow);transform:skew(-8deg);font-size:1.25cqw;font-weight:700}
+#practice-info strong{font-size:1.75cqw;color:var(--yellow)}
+#practice-info span:last-child{font-size:1.08cqw}
+#battle{position:absolute;width:13.8cqw;left:43.1%;height:4.65cqw;bottom:6.65cqw;box-shadow:0 .29cqw #f23914;background:var(--yellow);color:var(--black);font-size:1.94cqw;border:.25cqw solid var(--black)}
 #battle kbd{font-size:.93cqw}
 #battle:hover{scale:1.07}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

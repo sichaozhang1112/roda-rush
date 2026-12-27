@@ -41,8 +41,13 @@ function branches(f) {
   return links[f.route] || {}
 }
 
+function canCounter(f) {
+  // A stationary dummy never attacks. Allow the counter once the dodge is set.
+  return f.evaded || (f.practice && f.frame >= 8)
+}
+
 export function followups(f) {
-  if (MOVES[f.action]?.evade && f.action !== 'rins' && !f.evaded) return {}
+  if (MOVES[f.action]?.evade && f.action !== 'rins' && !canCounter(f)) return {}
   return branches(f)
 }
 
@@ -60,10 +65,17 @@ function fighter(i, wins = 0) {
 }
 
 export function createMatch(mode) {
-  return {
+  const m = {
     mode, players: [fighter(0), fighter(1)], round: 1, seconds: 60, remaining: 3600,
     phase: 'intro', ticks: 0, winner: null, freeze: 0, seed: 257, think: 0, intent: {},
   }
+  if (mode === 'training') {
+    m.phase = 'fight'
+    m.training = { lastDamage: 0, comboDamage: 0, best: 0 }
+    Object.assign(m.players[0], { x: -.65, practice: true })
+    Object.assign(m.players[1], { x: .65, dummy: true })
+  }
+  return m
 }
 
 function pose(f, action, duration = 0) {
@@ -136,6 +148,13 @@ function buffer(f, {dir = 0, depth = 0, button}, freeze) {
 }
 
 function update(f, input, player, events, axis) {
+  if (f.dummy) {
+    if (f.action === 'hurt') {
+      advance(f)
+      if (f.frame >= f.duration) pose(f, 'idle')
+    }
+    return 0
+  }
   advance(f)
   f.x += f.pushX
   f.z += f.pushZ
@@ -148,7 +167,7 @@ function update(f, input, player, events, axis) {
     const done = f.frame >= f.duration
     const current = MOVES[f.action]
     const ready = current?.damage ? f.frame >= current.start + 4 :
-      f.action === 'rins' ? f.frame >= 15 : f.evaded && f.frame >= 5
+      f.action === 'rins' ? f.frame >= 15 : canCounter(f) && f.frame >= 5
     if (linked ? ready : done) {
       const move = linked || pending.move
       const route = f.route
@@ -204,7 +223,11 @@ function position(players, steps) {
   })
 
   const axis = direction(a,b)
-  if (Math.hypot(b.x - a.x, b.z - a.z) < gap) {
+  const overlap = Math.hypot(b.x - a.x, b.z - a.z) < gap
+  if (overlap && b.dummy) {
+    a.x = b.x - Math.cos(axis) * gap
+    a.z = b.z - Math.sin(axis) * gap
+  } else if (overlap) {
     // Fit a segment of length gap inside the ring, including at a tangent.
     const x = Math.cos(axis), z = Math.sin(axis)
     const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v))
@@ -248,10 +271,16 @@ function resolve(m, { type, player, move }) {
     return
   }
   m.freeze = Math.max(m.freeze, spec.stop)
-  target.pushX = Math.cos(f.yaw) * spec.push * .2
-  target.pushZ = Math.sin(f.yaw) * spec.push * .2
-  target.hp = Math.max(0, target.hp - spec.damage)
   f.combo++
+  if (target.dummy) {
+    m.training.lastDamage = spec.damage
+    m.training.comboDamage = (f.combo === 1 ? 0 : m.training.comboDamage) + spec.damage
+    m.training.best = Math.max(m.training.best, f.combo)
+  } else {
+    target.pushX = Math.cos(f.yaw) * spec.push * .2
+    target.pushZ = Math.sin(f.yaw) * spec.push * .2
+    target.hp = Math.max(0, target.hp - spec.damage)
+  }
   target.pending.length = 0
   pose(target, 'hurt', spec.stun)
 }
@@ -301,7 +330,9 @@ export function step(m, inputs = []) {
   }
 
   const controls = [inputs[0] || {}, m.mode === 'cpu' ? (m.freeze ? {} : cpu(m)) : inputs[1] || {}]
-  m.players.forEach((f, i) => buffer(f, controls[i], m.freeze))
+  m.players.forEach((f, i) => {
+    if (!f.dummy) buffer(f, controls[i], m.freeze)
+  })
   if (m.freeze) {
     m.freeze--
     return events
@@ -317,6 +348,7 @@ export function step(m, inputs = []) {
     events.push(hit)
     resolve(m, hit)
   }
+  if (m.training) return events
   m.seconds = Math.ceil(--m.remaining / 60)
   if (!a.hp || !b.hp || !m.remaining) finish(m)
   return events

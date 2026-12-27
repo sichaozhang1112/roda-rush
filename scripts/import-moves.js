@@ -1,6 +1,6 @@
 // Rebuild from a local copy of the public 22-joint references used by
 // https://www.capoeirahub.cn/#actions (https://www.capoeirahub.cn/assets/skeleton/{id}.json).
-// Usage: node import-moves.js <directory containing the numbered JSON files>
+// Usage: node scripts/import-moves.js <directory containing the numbered JSON files>
 import { readFileSync, writeFileSync } from 'node:fs'
 import { Vector3 } from 'three'
 
@@ -65,4 +65,4 @@ for (const [name,[id,degrees,keys]] of Object.entries(sources)) {
   }
   moves[name] = {keys:keys.map(n=>n-start),frames}
 }
-writeFileSync('assets/moves.json',JSON.stringify(moves))
+writeFileSync('assets/motion/moves.json',JSON.stringify(moves))

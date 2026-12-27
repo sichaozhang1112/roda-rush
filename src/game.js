@@ -28,6 +28,8 @@ const nextKeys = [
 const held=new Set(), inputs=[[],[]]
 const modes=[...document.querySelectorAll('.mode')]
 const music=el('music')
+const tracks=[...music.querySelectorAll('source')]
+let trackIndex=0, userTrack=false
 music.volume=.44
 let game, world, panel='', prior='', selection=0, bank=0, last=0
 let shake=0, flashes=[0,0]
@@ -35,13 +37,20 @@ const fx=el('effects').getContext('2d')
 const choices=[0,1]
 const name=i=>roster[choices[i]].name.toUpperCase()
 const selecting=()=>game?.phase==='select'
+const practice=()=>game?.mode==='training'
 
 function choose(index) {
   selection=index
   modes.forEach((b,i)=>b.classList.toggle('selected',selection===i))
 }
-function playMusic() {
-  if(game && !selecting() && !panel && !music.muted) music.play().catch(()=>{})
+function playMusic(preview=false) {
+  if(!music.muted && (preview || (game && !selecting() && !panel))) music.play().catch(()=>{})
+}
+function selectTrack(index) {
+  if(trackIndex===index) return
+  trackIndex=index
+  music.src=tracks[index].src
+  el('track').querySelector('span').textContent=tracks[index].dataset.title
 }
 function menu(next='') {
   held.clear()
@@ -60,9 +69,11 @@ function menu(next='') {
     const [a,b]=game.players
     el('options').querySelector('h2').textContent=over ? name(game.winner)+' WINS!' : '暂停'
     el('options').querySelector('p').textContent=over ? name(0)+'　'+a.wins+'  :  '+b.wins+'　'+name(1) :
+      practice() ? '练习室　·　'+name(0) :
       '第 '+game.round+' 回合　·　'+(game.mode==='cpu'?'人机对战':'双人对战')
     el('resume').hidden=over
-    el('rematch').textContent=over?'再来一局':'重新对战'
+    el('resume').textContent=practice()?'继续练习':'继续对战'
+    el('rematch').textContent=over?'再来一局':practice()?'重置练习':'重新对战'
     ;(over ? el('rematch') : el('resume')).focus({preventScroll:true})
   } else if(panel==='commands') el('back').focus({preventScroll:true})
   else document.activeElement.blur()
@@ -78,7 +89,7 @@ function setChoice(i,index) {
   picks[i].querySelectorAll('.faces button').forEach((b,j)=>b.setAttribute('aria-pressed',j===choices[i]))
   sides[i].name.textContent=name(i)
   sides[i].node.style.setProperty('--portrait','url('+world.portraits[choices[i]]+')')
-  world.setFighters(choices)
+  world.setFighters(practice() ? [choices[0],-1] : choices)
 }
 function makeRoster() {
   picks.forEach((pick,i)=>{
@@ -99,20 +110,30 @@ function makeRoster() {
 function selectFighters(mode) {
   game=createMatch(mode)
   game.phase='select'
+  el('fight').className=mode
+  el('select').classList.toggle('training',practice())
+  el('select').querySelector('h2').textContent=practice()?'练习室 · 选择角色':'选择角色'
+  el('battle').querySelector('span').textContent=practice()?'练习':'开战'
+  if(!userTrack) selectTrack(practice()?1:0)
   game.players.forEach((f,i)=>{
     f.x=-1.32*f.face
     f.frame=30
-    setChoice(i,choices[i])
+    if(f.dummy) {
+      picks[i].querySelector('span').textContent='DUMMY'
+      picks[i].style.setProperty('--accent','var(--yellow)')
+      sides[i].name.textContent='DUMMY'
+      sides[i].node.style.setProperty('--portrait','url('+world.dummyPortrait+')')
+    } else setChoice(i,choices[i])
   })
-  picks[1].querySelector('b').textContent=el('opponent').textContent=mode==='cpu'?'CPU':'2P'
+  picks[1].querySelector('b').textContent=el('opponent').textContent=practice()?'LAB':mode==='cpu'?'CPU':'2P'
   fx.clearRect(0,0,1600,900)
   menu()
   world.render(game,0)
 }
 function begin() {
+  const resetting=practice() && !selecting()
   game=createMatch(game.mode)
-  el('fight').className=game.mode
-  music.currentTime=0
+  if(!resetting) music.currentTime=0
   shake=bank=0
   flashes=[0,0]
   clearEffects()
@@ -145,9 +166,15 @@ el('pause').onclick=pause
 el('help').onclick=el('moves').onclick=el('guide').onclick=guide
 el('home').onclick=el('cancel').onclick=home
 el('back').onclick=()=>menu(prior)
-el('rematch').onclick=el('battle').onclick=begin
+el('reset').onclick=el('rematch').onclick=el('battle').onclick=begin
 el('reselect').onclick=()=>selectFighters(game.mode)
 el('resume').onclick=()=>menu()
+el('track').onclick=()=>{
+  userTrack=true
+  selectTrack((trackIndex+1)%tracks.length)
+  el('track').blur()
+  playMusic(true)
+}
 el('sound').onclick=()=>{
   music.muted=!music.muted
   const label=music.muted?'开启声音':'静音'
@@ -183,6 +210,7 @@ window.addEventListener('keydown',e=>{
   const k=e.code
   if(e.altKey||e.metaKey||e.ctrlKey) return
   if(k==='KeyM' && !e.repeat) return el('sound').click()
+  if(k==='KeyN' && !e.repeat) return el('track').click()
   if(k==='Escape' && !e.repeat) return pause()
   if(k==='Tab' && game && (!panel||panel==='commands')) {
     e.preventDefault()
@@ -202,7 +230,8 @@ window.addEventListener('keydown',e=>{
     if(e.repeat) return
     if(['ArrowUp','ArrowDown','KeyW','KeyS'].includes(k)) {
       e.preventDefault()
-      choose(1-selection)
+      const delta=k==='ArrowDown'||k==='KeyS'?1:-1
+      choose((selection+delta+modes.length)%modes.length)
       modes[selection].focus()
     }
     if((k==='Enter'||k==='Space') && document.activeElement===document.body) {
@@ -214,9 +243,12 @@ window.addEventListener('keydown',e=>{
   if(selecting()) {
     if(e.repeat) return
     keys.forEach((list,i)=>{
-      if(k===list[0] || k===list[1]) {
+      const direction=list.indexOf(k)
+      if(direction>=0 && direction<4) {
         e.preventDefault()
-        setChoice(i,choices[i]+(k===list[0]?-1:1))
+        if(i===1 && practice()) return
+        const stride=direction<2 ? 1 : roster.length/2
+        setChoice(i,choices[i]+(direction%2 ? stride : -stride))
       }
     })
     if((k==='Enter'||k==='Space') && !e.target.matches('#tools button,#cancel')) {
@@ -225,6 +257,7 @@ window.addEventListener('keydown',e=>{
     }
     return
   }
+  if(practice() && k==='KeyR' && !e.repeat) return begin()
   if(keys.some(list=>list.includes(k))) {
     e.preventDefault()
     if(!e.repeat) press(k)
@@ -250,9 +283,14 @@ function label(node,value) {
 }
 function display() {
   const {players,phase,ticks,winner,round,seconds}=game
-  label(el('seconds'),String(seconds).padStart(2,'0'))
-  label(el('round'),'ROUND '+round)
+  if(game.training) {
+    for(const id of ['lastDamage','comboDamage','best']) label(el(id),String(game.training[id]))
+  } else {
+    label(el('seconds'),String(seconds).padStart(2,'0'))
+    label(el('round'),'ROUND '+round)
+  }
   players.forEach((p,i)=>{
+    if(p.dummy) return
     const side=sides[i]
     for(const node of side.hp) node.style.transform='scaleX('+p.hp/100+')'
     const links=Object.keys(followups(p)).map(move=>nextKeys[i][move])
@@ -263,7 +301,7 @@ function display() {
   })
   let title=''
   if(phase==='intro' && ticks<86) title='ROUND '+round
-  if(phase==='fight' && ticks<23) title='FIGHT!'
+  if(!game.training && phase==='fight' && ticks<23) title='FIGHT!'
   if(phase==='finish') {
     title=winner===null?'DRAW':ticks<61?(seconds?'K.O.!':'TIME!'):name(winner)+' WINS!'
   }

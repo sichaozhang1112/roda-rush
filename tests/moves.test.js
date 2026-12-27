@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import clips from './assets/moves.json' with { type: 'json' }
-import { MOVES } from './combat.js'
+import clips from '../assets/motion/moves.json' with { type: 'json' }
+import { MOVES } from '../src/combat.js'
 
 globalThis.MOTION_CLIPS = clips
-const { pose } = await import('./pose.js')
-const { fighter } = await import('./fighter.js')
+const { pose } = await import('../src/pose.js')
+const { fighter } = await import('../src/fighter.js')
 
 test('linking low acrobatics keeps the performer near the floor instead of standing between moves', () => {
   const model = fighter(3)

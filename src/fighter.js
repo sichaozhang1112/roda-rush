@@ -68,6 +68,8 @@ export function fighter(index) {
   const root=new T.Group(), paint=celShader()
   const {fur,muzzle,top,dark,pants,stripe}=roster[index]
   const panther=index===0, tiger=index===1, wolf=index===2, leopard=index===3, owl=index===4
+  const lion=index===5, macaw=index===6, sloth=index===7, bear=index===8, bull=index===9
+  const orca=index===10, panda=index===11, gecko=index===12, hare=index===13
   const pieces=[]
   function add(g,c,x=0,y=0,z=0,rz=0,ry=0,rx=0) {
     const color=new T.Color(c).convertLinearToSRGB()
@@ -146,7 +148,171 @@ export function fighter(index) {
     for(let j=0;j<3;j++) ball(ink,snout+j*.019,-.042+.008*(j%2),s*(.11-j*.004),.004,.004,.004)
   }
 
-  if(owl) owlHead()
+  function eye(s,x,y,z,iris=gold,slope=-.33) {
+    ball(ink,x,y,s*z,.057,.04,.034,slope,s*.58)
+    ball(iris,x+.017,y-.003,s*(z+.02),.04,.024,.019,slope,s*.58)
+    ball(ink,x+.031,y-.004,s*(z+.022),.012,.023,.012)
+    ball(cream,x+.034,y+.006,s*(z+.031),.006,.006,.006)
+  }
+
+  function lionHead() {
+    const silver=0xe5eaef
+    ball(0x7a859e,-.07,0,0,.18,.205,.195)
+    for(const s of [-1,1]) {
+      for(let j=0;j<8;j++) {
+        const a=j*.4-1.45
+        add(form([[-.055,.06,.027],[.018,.063,.042],[.137,.004,.004,-.039]]),
+          j%2?silver:0xb5c6df,-.042-.074*Math.cos(a),.136*Math.sin(a),s*.154,1.81-a,0,s*.26)
+      }
+      mammalSide(s)
+      ball(silver,.102,.089,s*.107,.086,.023,.026,-.54,s*.53)
+      ball(silver,.042,.151,s*.073,.16,.059,.062,-.39,s*.31)
+      ball(silver,.009,-.062,s*.154,.112,.046,.033,.40,s*.31)
+      ball(ink,-.052,.145,s*.152,.054,.052,.047)
+      ball(fur,-.029,.15,s*.158,.041,.038,.043)
+    }
+    ball(fur,.043,.024,0,.146,.148,.145)
+    ball(ink,.218,-.024,0,.041,.033,.053)
+    ball(ink,.134,-.071,0,.084,.057,.083)
+    add(form([[-.19,0],[-.123,.074,.088],[-.092,.063,.083]]),silver,.115)
+  }
+
+  function macawHead() {
+    ball(fur,-.015,.013,0,.17,.177,.16)
+    ball(muzzle,.055,-.068,0,.113,.113,.142)
+    for(const s of [-1,1]) {
+      ball(cream,.076,.03,s*.083,.105,.103,.086)
+      for(let i=0;i<3;i++)
+        ball(ink,.057,.017-i*.021,s*(.166-i*.006),.061,.005,.009,-.22)
+      eye(s,.109,.059,.14,0x6fefff)
+      ball(0x0bcca2,.056,.122,s*.092,.133,.042,.042,-.49,s*.44)
+    }
+    ball(ink,.158,-.063,0,.072,.069,.083)
+    add(form([[-.111,.004,.004,.254],[-.023,.068,.091,.214],[.049,.089,.102,.161],[.094,.04,.043,.139]]),0x282442)
+    ball(0x766e92,.229,.022,.038,.043,.01,.021,-.97)
+  }
+
+  function slothHead() {
+    ball(fur,-.022,.008,0,.172,.183,.176)
+    ball(muzzle,.056,.005,0,.14,.15,.158)
+    for(const s of [-1,1]) {
+      ball(0x492639,.075,-.013,s*.132,.122,.058,.041,.59,s*.45)
+      eye(s,.126,.036,.131,cream,0)
+      ball(0x783b39,.133,.065,s*.153,.062,.038,.03,.09,s*.48)
+      ball(ink,.174,-.059,s*.026,.034,.006,.025,-.38,s*.6)
+    }
+    ball(ink,.194,-.008,0,.032,.025,.052)
+    add(form([[.116,.166,.156],[.186,.125,.12,-.041],[.205,.09,.083,-.111],[.217,.02,.016,-.19]]),top)
+    ball(cream,-.195,.194,0,.06,.059,.061)
+    add(form([[.108,.166,.162],[.141,.161,.15]]),dark)
+  }
+
+  function heavyHead() {
+    ball(fur,0,.016,0,.196,.186,.188)
+    for(const s of [-1,1]) {
+      if(bull) {
+        add(form([[0,.052,.055,0,s*.119],[.053,.048,.041,.025,s*.219],
+          [.133,.033,.031,.08,s*.259],[.191,0,0,.133,s*.267]]),cream,-.044,.046)
+        ball(fur,-.073,.01,s*.191,.063,.03,.099,.21,0,s*.32)
+      } else {
+        ball(fur,-.064,.166,s*.131,.068,.073,.069)
+        ball(ink,-.022,.18,s*.155,.042,.039,.041)
+        for(let i=0;i<2;i++) ball(cream,.031-.04*i,-.011,s*.18,.011,.051,.008,-.51)
+      }
+      eye(s,.142,.043,.117,bull?0xff4925:gold)
+      ball(ink,.131,.087,s*.118,.098,.031,.042,-.32,s*.53)
+    }
+    ball(muzzle,.158,-.056,0,.113,.092,bull?.148:.122)
+    if(bull) {
+      for(const s of [-1,1]) ball(ink,.262,-.046,s*.051,.019,.023,.019)
+      add(new T.TorusGeometry(.038,.009,6,16),gold,.273,-.09,0,0,Math.PI/2)
+      ball(0xb55225,-.018,.151,0,.278,.028,.248,-.11)
+      add(form([[.146,.157,.156],[.205,.153,.133],[.263,.132,.107]]),0x853212,-.026)
+      add(form([[.167,.16,.155],[.193,.159,.147]]),ink,-.026)
+      ball(gold,.135,.181,0,.014,.021,.032)
+    } else {
+      ball(ink,.237,-.019,0,.051,.047,.078)
+      ball(ink,.205,-.094,0,.067,.023,.097,-.22)
+      for(const s of [-1,1])
+        add(new T.ConeGeometry(.017,.044,7),cream,.245,-.084,s*.064,.22)
+    }
+  }
+
+  function orcaHead() {
+    ball(fur,-.016,.018,0,.19,.182,.182)
+    ball(fur,.102,.003,0,.157,.128,.155)
+    ball(muzzle,.094,-.089,0,.16,.072,.14)
+    add(form([[0,.078,.034],[.081,.042,.021,-.036],[.154,0,0,-.117]]),fur,-.084,.13)
+    for(const s of [-1,1]) {
+      ball(muzzle,-.041,.059,s*.166,.082,.039,.019,-.39,-s*.12)
+      ball(ink,.149,-.062,s*.104,.117,.012,.018,-.12,s*.49)
+      eye(s,.113,.014,.137,0x46f6fd)
+    }
+  }
+
+  function pandaHead() {
+    ball(fur,0,.003,0,.18,.172,.173)
+    for(const s of [-1,1]) {
+      ball(muzzle,-.078,.141,s*.129,.067,.09,.072,.5,0,-s*.6)
+      ball(ink,-.037,.153,s*.15,.047,.055,.048,.52)
+      ball(muzzle,.08,-.061,s*.107,.112,.056,.064,.36,s*.32)
+      ball(dark,.11,-.018,s*.12,.032,.081,.035,-.56)
+      ball(dark,-.037,.049,s*.165,.137,.028,.018,.04)
+      ball(gold,.125,.046,s*.116,.069,.07,.079)
+      ball(ink,.144,.046,s*.128,.061,.058,.072)
+      ball(0x31e9ff,.155,.046,s*.137,.056,.049,.067)
+      ball(cream,.183,.061,s*.18,.008,.041,.006,-.54,s*.55)
+    }
+    ball(muzzle,.161,-.045,0,.071,.067,.095)
+    ball(ink,.218,-.026,0,.031,.024,.041)
+    ball(gold,.17,.048,0,.036,.017,.066)
+  }
+
+  function geckoHead() {
+    ball(fur,.023,.007,0,.198,.152,.182)
+    ball(muzzle,.09,-.079,0,.159,.068,.145)
+    ball(ink,.115,-.049,0,.159,.042,.152)
+    ball(fur,.104,-.018,0,.17,.059,.159)
+    for(const s of [-1,1]) {
+      ball(fur,.076,.079,s*.132,.102,.11,.091)
+      ball(dark,.105,.079,s*.166,.088,.092,.082)
+      ball(gold,.124,.077,s*.176,.077,.08,.079)
+      ball(ink,.154,.076,s*.226,.021,.063,.033,-.23,s*.4)
+      ball(cream,.169,.108,s*.231,.012,.013,.012)
+      ball(ink,.246,.008,s*.063,.014,.009,.01)
+      for(let j=0;j<3;j++) ball(0x148965,-.011-j*.05,-.018+j*.012,s*(.169-j*.017),.02,.018,.015)
+    }
+    for(let i=0;i<3;i++)
+      add(new T.ConeGeometry(.045,.091,6),0x148965,-.039-i*.043,.143-i*.028,0,.71)
+  }
+
+  function hareHead() {
+    ball(fur,-.008,.008,0,.166,.168,.158)
+    for(const s of [-1,1]) {
+      const tilt=s===1?1.05:.29
+      const x=s===1?-.123:-.044
+      ball(fur,x,.158,s*.086,.05,.167,.057,tilt,0,s*.34)
+      ball(0xf04c5e,x+.011,.168,s*.118,.034,.149,.038,tilt,0,s*.34)
+      eye(s,.131,.034,.091,0xff5020)
+      ball(0x801a27,.095,.084,s*.11,.091,.018,.024,-.46,s*.32)
+      ball(muzzle,.141,-.054,s*.053,.076,.06,.063)
+      add(new T.BoxGeometry(.027,.048,.032),cream,.189,-.108,s*.017)
+    }
+    ball(0x941924,.209,-.031,0,.019,.016,.027)
+    for(let i=0;i<3;i++)
+      add(form([[0,.071,.047],[.079,.052,.031,-.022],[.169-i*.022,0,0,-.122]]),
+        [0xfb3621,0xff7a0e,gold][i],.033+i*.041,.115-i*.019,.078,.13)
+  }
+
+  if(lion) lionHead()
+  else if(macaw) macawHead()
+  else if(sloth) slothHead()
+  else if(bear||bull) heavyHead()
+  else if(orca) orcaHead()
+  else if(panda) pandaHead()
+  else if(gecko) geckoHead()
+  else if(hare) hareHead()
+  else if(owl) owlHead()
   else {
     ball(fur,-.015,.012,0,.164,.161,.161)
     ball(fur,.066,.023,0,.112,.115,.131)
@@ -168,6 +334,12 @@ export function fighter(index) {
   if(leopard) {
     add(form([[-.079,.144,.168],[-.003,.167,.169],[.067,.135,.147]]),top)
     ball(dark,-.124,.001,.046,.074,.062,.066)
+  } else if(bull||panda||sloth) {
+    const scarf=bull?0xeb262a:panda?0x20bdae:0xffa6cc
+    add(form([[-.088,.155,.17],[0,.172,.182],[.036,.154,.164]]),scarf)
+    ball(scarf,-.134,-.013,.092,.059,.055,.057)
+    if(!sloth)
+      add(form([[-.237,.005],[-.077,.031,.135],[.005,.032,.109]]),scarf,.137,0,0,.24)
   }
   const neck=part()
   add(form([[0,.13,.165],[.10,.12,.152],[.22,.14,.2],[.33,.171,.246],[.422,.154,.24],[.49,.111,.142]]),top)
@@ -176,22 +348,47 @@ export function fighter(index) {
     ball(leopard?ink:gold,.141,.391,s*.083,.026,.14,.024,-.28,0,s*.4)
     ball(panther||tiger?gold:dark,.001,.395,s*.211,.129,.116,.037)
     ball(dark,.096,.199,s*.109,.035,.138,.032,-.32)
-    if(owl) {
+    if(owl||macaw) {
       for(let i=0;i<3;i++)
-        ball(i===1?cream:dark,.162,.292+i*.051,s*.081,.041,.068,.093,0,0,-s*.55)
+        ball(i===1?cream:macaw?gold:dark,.162,.292+i*.051,s*.081,.041,.068,.093,0,0,-s*.55)
+    } else if(lion) {
+      for(let j=0;j<5;j++)
+        ball(gold,.178-.023*j,.273+.048*j,s*(.03+.027*j),.029,.029,.029)
+    } else if(gecko||hare) {
+      const accent=gecko?muzzle:gold
+      ball(accent,.186,.323,s*.08,.019,.09,.021,0,s*.13,s*.94)
+      ball(accent,.151,.26,s*.075,.024,.088,.022,-.36,s*.09,s*.94)
+    } else if(orca) {
+      ball(stripe,.179,.311,s*.108,.018,.094,.019,-.2,0,-s*.6)
+    } else if(bear) {
+      ball(dark,.11,.32,s*.17,.042,.156,.054,0,0,s*.28)
     }
   }
   ball(tiger||owl?cream:fur,.147,.399,0,.055,.111,.097)
   if(wolf) {
     add(new T.BoxGeometry(.036,.135,.135),gold,.187,.316,0,0,0,Math.PI/4)
     ball(dark,.203,.316,0,.016,.047,.047)
+  } else if(lion) {
+    ball(gold,.18,.217,0,.034,.064,.063)
+    ball(dark,.203,.217,0,.021,.044,.043)
+  } else if(orca) {
+    add(form([[0,.126,.041],[.13,.072,.028,-.04],[.288,.003,.003,-.168]]),fur,-.116,.281,0,Math.PI/2)
+  } else if(bear) {
+    for(let i=0;i<3;i++)
+      ball(cream,.202,.32,.042*(i-1),.013,.085,.014,0,0,.49)
   }
   add(form([[.015,.142,.161],[.061,.139,.172],[.08,.143,.169]]),dark)
   add(form([[.076,.145,.174],[.102,.142,.168]]),gold)
   const chest=part()
+  if(bear||bull) chest.scale.set(bear?1.22:1.12,1,bear?1.19:1.1)
   ball(pants,0,0,0,.15,.133,.202)
   add(form([[-.015,.163,.201],[.027,.162,.194],[.053,.154,.186]]),stripe)
   ball(gold,.139,.015,.087,.037,.045,.043)
+  if(hare) ball(cream,-.181,.001,.007,.104,.104,.104)
+  if(macaw) {
+    for(const s of [-1,0,1])
+      ball(s?fur:gold,-.29,-.053,s*.057,.046,.267,.042,2.07,0,-s*.32)
+  }
   const hips=part()
 
   const limbs=[]
@@ -209,9 +406,25 @@ export function fighter(index) {
       for(const [x,y,z] of [[0,.02,.11],[.05,.057,.096],[-.052,.079,.084],[.015,.15,.09]])
         ball(dark,x,y,s*z,.023,.027,.017)
       add(form([[.199,.096],[.243,.083]]),dark)
-    } else if(owl) {
+    } else if(owl||macaw) {
       for(let i=0;i<3;i++)
-        ball(i===1?muzzle:top,-.057+i*.057,.087,s*.097,.042,.124-i*.011,.033,-.35)
+        ball(i===1?muzzle:top,-.057+i*.057,.087,s*.097,.042,(macaw?.178:.124)-i*.011,.033,-.35)
+    } else if(bear||bull) {
+      ball(fur,0,.032,0,.15,.141,.145)
+      ball(fur,0,.17,0,.121,.109,.121)
+      add(form([[.129,.118],[.182,.123]]),bear?ink:gold)
+    } else if(panda||sloth) {
+      ball(top,0,.008,0,.127,.126,.125)
+      add(form([[.052,.118],[.16,.11]]),top)
+      add(form([[.118,.113],[.146,.112]]),sloth?cream:dark)
+    } else if(lion||hare) {
+      for(let i=0;i<2;i++)
+        add(form([[.105,.103],[.127,.102]]),i?gold:top,0,i*.042)
+    } else if(gecko) {
+      for(let j=0;j<4;j++)
+        ball(j%2?muzzle:dark,.037*(j-1.5),.04+j*.025,s*(.093-j*.006),.024,.031,.024)
+    } else if(orca) {
+      ball(muzzle,.015,.112,s*.092,.057,.108,.024,-.21)
     }
     ball(fur,0,.292,0,.071,.077,.071)
     if(wolf) add(form([[.19,.103],[.3,.074]]),ink)
@@ -221,7 +434,7 @@ export function fighter(index) {
     for(const [y,r,c] of [[.075,.095,gold],[.123,.093,dark],[.166,.088,dark],[.217,.08,dark],[.265,.08,gold]])
       add(form([[0,r],[.012,r]]),c,0,y,0,.08)
     const forearm=part()
-    const pawColor=wolf||leopard?ink:owl?gold:fur
+    const pawColor=wolf||leopard||panda?ink:owl||macaw?gold:fur
     ball(pawColor,0,.052,0,.085,.096,.073)
     for(let i=-1;i<3;i++) {
       ball(pawColor,.033*i-.015,.104,.022*s,.028,.052,.046,-.24)
@@ -239,7 +452,7 @@ export function fighter(index) {
     add(form([[.374,.099],[.39,.094]]),gold)
     add(form([[.39,.096],[.416,.083],[.456,.072]]),top)
     const shin=part()
-    const footColor=wolf?ink:owl?gold:fur
+    const footColor=wolf||panda?ink:owl||macaw?gold:fur
     ball(footColor,.047,-.015,0,.126,.067,.077)
     ball(top,.071,-.01,0,.068,.071,.081)
     for(let i=-1;i<2;i++) ball(footColor,.164,-.028,.047*i,.068,.052,.036)
@@ -247,12 +460,16 @@ export function fighter(index) {
     limbs.push({arm,forearm,paw,thigh,shin,foot})
   }
   const tail=[]
-  for(let i=0;!owl && i<10;i++) {
-    const r=wolf?.036+.059*Math.sin(i*Math.PI/10):leopard?.046:.033-i*.0009
-    const band=(tiger && (i%2 || i===8)) || (leopard && i%3===2)
-    const color=band?ink:wolf && i>=7?cream:fur
+  const longTail=panther||tiger||wolf||leopard||lion||bull||panda||gecko
+  for(let i=0;longTail && i<10;i++) {
+    const r=wolf||panda?.036+.059*Math.sin(i*Math.PI/10):gecko?.091-.008*i:leopard?.046:.033-i*.0009
+    const band=(tiger && (i%2 || i===8)) || (leopard && i%3===2) || (gecko && i%3===1)
+    const color=band?ink:(wolf && i>=7)||(panda && i%2)?cream:fur
     add(form([[-.012,r],[.112,r-.001]]),color)
-    if(i===9) ball(wolf?cream:ink,0,.1,0,r,r,r)
+    if(i===9) {
+      if(lion||bull) ball(lion?0xdce1ef:ink,0,.09,0,.058,.107,.054)
+      else ball(wolf||panda?cream:gecko?fur:ink,0,.1,0,r,r,r)
+    }
     tail.push(part())
   }
   const ties=[]
