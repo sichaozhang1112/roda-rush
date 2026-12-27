@@ -530,7 +530,7 @@ export function fighter(index) {
   }
 
   const feet=[v(),v()]
-  let last, previous, sampled
+  let last, started, previous, sampled
   function update(f, time, flash) {
     root.position.set(f.x,f.y,f.z)
     root.rotation.y=-f.yaw
@@ -538,11 +538,12 @@ export function fighter(index) {
     root.updateMatrix()
     paint.uniforms.flash.value=flash
     const p=pose(f,time)
-    if(last!==f.action) {
+    if(last!==f.action || started!==f.started) {
       previous=sampled
       last=f.action
+      started=f.started
     }
-    const linked=f.route?.includes('.')
+    const linked=!!f.from
     const transition=linked ? 7 : 5
     if(previous && f.frame<transition && f.action!=='hurt') {
       const blend=linked ? .5+.5*Math.cos(Math.PI*f.frame/transition) : (4-f.frame)*.2
@@ -563,6 +564,9 @@ export function fighter(index) {
     // Let the head follow the full rotation through an inverted handstand.
     const roll=-Math.atan2(spine.x,spine.y)
     head.rotation.set(0,-.49,roll*(1-.51*Math.max(0,spine.y))+.13,'ZYX')
+    // A roll about the spine changes the facing even if its slope stays fixed.
+    if(f.action==='leao') head.quaternion.slerp(chest.quaternion,Math.min(1,f.frame/5))
+    if(f.from==='leao') head.quaternion.slerp(chest.quaternion,Math.min(1,(1-f.t)*4))
     if(f.action==='ko') head.rotation.z+=f.t*.55
     for(let i=0;i<2;i++) {
       const {arm,forearm,paw,thigh,shin,foot}=limbs[i]

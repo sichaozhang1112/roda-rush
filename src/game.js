@@ -19,12 +19,12 @@ const titles = {
   armada:'Armada',compasso:'Meia Lua de Compasso',parafuso:'Parafuso',cocorinha:'Cocorinha',
   lateral:'Esquiva lateral',tras:'Esquiva para trás',baixa:'Esquiva baixa',au:'Aú',
   presa:'Meia Lua Presa',pulada:'Armada Pulada',batido:'Aú Batido',costas:'Aú de Costas',
-  bananeira:'Bananeira',macaco:'Macaco',rins:'Queda de Rins',ponte:'Ponte',
-  negativa:'Negativa',role:'Rolê',rasteira:'Rasteira'
+  bananeira:'Bananeira',macaco:'Macaco',rins:'Queda de Rins',ponte:'Ponte · 桥',
+  negativa:'Negativa',role:'Rolê',rasteira:'Rasteira',leao:'Leão · 狮子'
 }
 const nextKeys = [
-  {frente:'F',armada:'W+F',compasso:'S+F',cocorinha:'G',au:'H'},
-  {frente:'J',armada:'↑+J',compasso:'↓+J',cocorinha:'K',au:'L'}
+  {frente:'F',armada:'W+F',compasso:'S+F',cocorinha:'G',negativa:'A/D+H',au:'H'},
+  {frente:'J',armada:'↑+J',compasso:'↓+J',cocorinha:'K',negativa:'←/→+L',au:'L'}
 ]
 const held=new Set(), inputs=[[],[]]
 const modes=[...document.querySelectorAll('.mode')]
@@ -300,13 +300,15 @@ function label(node,value) {
   if(node.textContent!==value) node.textContent=value
 }
 function hint(p,i) {
-  if(p.contact==='graze') return '擦中'
-  if(i && game.mode!=='pvp') return ''
-  const links=Object.keys(followups(p)).map(move=>nextKeys[i][move])
-  if(p.action==='negativa' && links.length) {
-    return (p.evaded || p.practice ? (i?'J':'F')+' 扫腿　':'')+(i?'L':'H')+' Rolê'
-  }
-  if(links.length) return (p.evaded?'反击　':'可接　')+links.join('　/　')
+  if(i && game.mode!=='pvp') return p.contact==='graze'?'擦中':''
+  const links=followups(p), k=nextKeys[i]
+  if(p.action==='ponte') return '转入狮子'+(links.cocorinha?'　/　'+k.cocorinha+' 肾跌':'')
+  if(p.action==='leao') return '接 Rolê'+(links.negativa?'　/　'+k.negativa+' 低姿':'')
+  if(p.action==='rins' && links.au) return k.cocorinha+' 蹲闪　'+k.negativa+' 低姿　'+k.au+' 桥'
+  if(p.action==='negativa' && links.au) return k.frente+' 扫腿　'+k.au+' Rolê　'+k.cocorinha+' 肾跌'
+  if(p.evaded && MOVES[links.au]?.damage) return '反击　'+k.au
+  const options=Object.keys(k).filter(key=>links[key] && key!=='negativa').map(key=>k[key])
+  if(options.length) return (p.contact==='graze'?'擦中　':'可接　')+options.join(' / ')
   const enemy=game.players[1-i], attack=MOVES[enemy.action]
   if(!attack?.damage || enemy.contact || enemy.frame>attack.end || p.duration) return ''
   const {dir,depth,button}=defense(attack)

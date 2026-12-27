@@ -43,13 +43,18 @@ Roda Rush 是一款 3D 卡波耶拉格斗游戏，支持单人练习、人机对
 | 中段直落，蹲闪 | G | K |
 | 低段向右，Negativa | D+H | →+L |
 
-实战中，命中或成功闪避后再按下一招。停顿时可以输入一次，提前连按不会把后续动作排好。踢空、被闪过或擦中都要收招。
+## 连续换招
+
+下一步取决于当前的支撑姿势，动作数没有上限。看下方的「可接」提示，在支撑稳住时输入下一招。踢空、擦中或没遇到来腿也能换招。实战一次只记下一步，受击会打断动作。
+
+连续动作和连续命中分开计算。踢中或闪过来腿可以更快地接下一招，踢空则要多等一拍。连续命中三次后仍可接招，下一脚恢复正常起腿速度，给对手闪避、绕出或反击的时间。
 
 - 前半月踢起手，F 后接 W+F 转回旋踢，接 F 转锁定半月踢。回旋踢起手可用 W+F → F → W+F 三连击。
 - 搓螺旋踢时，1P 先按 S，迅速转向 D 并按 F。2P 从 ↓ 转向 ← 并按 J。输入间隔约 0.23 秒以内。
 - 高段或中段闪避成功后，按 H（2P 按 L）反击。近身蹲闪成功后，1P 可用 H → G → H 接后桥翻、肾跌、桥。
-- H → G → H 是另一条不需要先闪避的路线，依次做侧手翻、肾跌、桥。
-- 1P 按 A+H 或 D+H 进入 Negativa，手撑稳后按 H 接 Rolê 绕出。成功闪过低扫后还可按 F 反扫，命中再按 H 接 Rolê。2P 用 ← / →、L、J 对应操作。直接出 Rasteira 扫腿用 S+H（2P 按 ↓+L）。
+- H → G 从侧手翻落到肾跌（Queda de Rins，QDR）。此时按 G 蹲闪，D+G 接低位闪，A+H 或 D+H 转入 Negativa，再按 G 可以回到 QDR。肾跌时不能直接出站立踢。
+- QDR 中按 H 接桥（Ponte／蜘蛛）。松手会自动翻身到胸口朝地、双手双脚支撑的狮子（Leão），再接 Rolê 转出。狮子中可以改接 Negativa，Rolê 中还可按 G 蹲闪或 S+F 接罗盘半月踢。
+- Negativa 手撑稳后按 H 接 Rolê，或按 F 接 Rasteira 扫腿，扫过再按 H 也能转出。直接出扫腿用 S+H。以上均以 1P 为例，2P 用方向键和 J、K、L 对应操作。
 
 ## 练习室
 
@@ -64,7 +69,7 @@ Roda Rush 是一款 3D 卡波耶拉格斗游戏，支持单人练习、人机对
 
 [10 秒无声对战实录](media/preview.mp4) 展示了绕行和连续派生。游戏使用 Three.js 实时渲染，角色在圆形场地的两个地面轴上移动，镜头跟随双方连线旋转。进攻起手锁定方向。按每秒 60 步计算距离、攻击宽度、命中帧和闪避窗口。判定是游戏近似，伤害、时机和按键均为本作设定。
 
-[Ginga](https://www.capoeirahub.cn/#action/ginga) 按站点三维示范的 70 帧循环和支撑脚节奏编排，移动时维持步法。其余 22 个动作由 Capoeira Hub 的公开三维骨架轨迹适配。[Negativa 和 Rolê](https://www.capoeirahub.cn/#action/negative-role) 取自同一段动作，在换手支撑时衔接。[Rasteira](https://www.capoeirahub.cn/#action/rasteira) 保留贴地扫腿的轨迹。来源编号、朝向与取帧记录在 [import-moves.js](scripts/import-moves.js)。每段取双侧肩、肘、腕、髋、膝、踝、脚尖的位置，按角色比例和游戏接触帧调整。倒地、受击与胜利是游戏反馈动画。
+[Ginga](https://www.capoeirahub.cn/#action/ginga) 按站点三维示范的 70 帧循环和支撑脚节奏编排，移动时维持步法。22 个动作由 Capoeira Hub 的公开三维骨架轨迹适配。[Negativa 和 Rolê](https://www.capoeirahub.cn/#action/negative-role) 取自同一段动作，在换手支撑时衔接。[Rasteira](https://www.capoeirahub.cn/#action/rasteira) 保留贴地扫腿的轨迹。狮子由程序根据桥式和 Rolê 编排，翻身时以同侧手脚为支点。来源编号、朝向与取帧记录在 [import-moves.js](scripts/import-moves.js)。每段取双侧肩、肘、腕、髋、膝、踝、脚尖的位置，按角色比例和游戏接触帧调整。倒地、受击与胜利是游戏反馈动画。
 
 ## 构建与发布
 

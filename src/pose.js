@@ -44,6 +44,38 @@ function sample(action, t, side) {
   return p
 }
 
+// Roll the captured bridge over one hand and foot. Their local coordinates
+// cancel the lateral travel while the free limbs swing over the body.
+function leao(t, side) {
+  const p = sample('ponte',21/MOVES.ponte.frames,side)
+  const {frames,travel,shift} = MOVES.leao
+  const u = clamp(t*frames/travel)
+  const progress = ease(u), angle = Math.PI*progress
+  const turn = Math.cos(angle), lift = Math.sin(angle)
+  for (let i=0; i<2; i++) {
+    const s = i ? -1 : 1
+    const shoulder = p[i] = v(-.36,.54-s*side*.196*lift,s*.196*turn)
+    const hip = p[6+i] = v(.08,.63-s*side*.095*lift,s*.095*turn)
+    const hand = p[4+i], ankle = p[10+i], toe = p[12+i]
+    hand.y = .14
+    ankle.y = toe.y = .09
+    if (s===side) {
+      for (const joint of [hand,ankle,toe]) joint.z -= side*shift*u
+    } else {
+      hand.lerp(v(-.47,.14,side*.24),progress)
+      hand.y += .93*lift
+      hand.z += s*.32*Math.sin(2*angle)
+      ankle.lerp(v(.38,.09,side*.31),progress)
+      ankle.x += .29*lift
+      ankle.y += .46*lift
+      toe.copy(ankle).add(v(.15,0,s*.1*turn))
+    }
+    p[2+i] = shoulder.clone().lerp(hand,.5).add(v(.07,0,s*.05*turn))
+    p[8+i] = hip.clone().lerp(ankle,.5).add(v(.06*turn,.03*turn-s*side*.06*lift,s*.03*turn+side*.12*lift))
+  }
+  return p
+}
+
 // Recover a bent limb when interpolating between two opposing poses. The
 // measured elbow/knee determines which side of the limb it bends towards.
 function bend(a, joint, b, length) {
@@ -99,10 +131,18 @@ export function pose(f, time) {
   if (action==='idle' || action==='walk') return p
   let strength = 1
   if (MOVES[action]) {
-    const clip = sample(action,t,f.side)
+    // Leão is already chest-down. Join Rolê at the two-hand plant, skipping
+    // the seated Negativa entry and easing back into the recorded timing.
+    let timeInClip = action==='role' && f.from==='leao' ? t+18/MOVES.role.frames*(1-t)**2 : t
+    if (action==='compasso' && ['role','baixa','lateral','presa'].includes(f.from)) {
+      // From low support the standing part of the entry has already happened.
+      const contact = MOVES.compasso.start/MOVES.compasso.frames
+      if (t<contact) timeInClip = (t+contact)/2
+    }
+    const clip = action==='leao' ? leao(t,f.side || 1) : sample(action,timeInClip,f.side)
     // The rig blends a linked move from the actual previous pose. Inserting
     // Ginga here would pull a cartwheel upright before Queda de Rins.
-    const entry = f.route?.includes('.') ? 1 : ease(t/.16)
+    const entry = f.from ? 1 : ease(t/.16)
     strength = entry*ease((1-t)/.22)
     if (!strength) return p
     p.forEach((joint,i)=>joint.lerp(clip[i],strength))

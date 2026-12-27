@@ -42,9 +42,9 @@ test('the static dummy lets a player rehearse every route with buffered commands
     [[{...dodge, dir: 1}, trick], 'baixa bananeira'],
     [[dodge, trick], 'cocorinha macaco'],
     [[trick, dodge], 'au rins'],
-    [[dodge, trick, dodge, trick], 'cocorinha macaco rins ponte'],
+    [[dodge, trick, dodge, trick], 'cocorinha macaco rins ponte leao role'],
     [[{...dodge, dir: 1}, trick, dodge], 'baixa bananeira rins'],
-    [[trick, dodge, trick], 'au rins ponte'],
+    [[trick, dodge, trick], 'au rins ponte leao role'],
     [[{...trick, dir: -1}, trick], 'negativa role'],
     [[{...trick, dir: 1}, kick, trick], 'negativa rasteira role'],
     [[{...trick, depth: 1}, trick], 'rasteira role'],
@@ -81,7 +81,7 @@ test('a dodge earns a counter only by avoiding a real threat during this action'
   assert.deepEqual(run(far, 60), [])
 })
 
-test('waiting for the guard to switch turns a graze into a full hit and opens a follow-up', () => {
+test('a graze can flow into another kick, but only a hit shortens the next wind-up', () => {
   const m = closeMatch()
   const [attacker, defender] = m.players
   assert.equal(opening(defender), false)
@@ -89,9 +89,10 @@ test('waiting for the guard to switch turns a graze into a full hit and opens a 
   assert.deepEqual(run(m, 20), [{ type: 'graze', player: 0, move: 'frente' }])
   assert.equal(defender.hp, 98)
   assert.equal(defender.action, 'idle')
-  assert.deepEqual(followups(attacker), {})
+  assert.equal(followups(attacker).frente, 'presa')
   step(m, [kick])
-  assert.deepEqual(run(m, 60), [])
+  assert.deepEqual(run(m, 13), [{ type: 'whiff', player: 0, move: 'presa' }])
+  assert.equal(attacker.quick, false)
 
   const timed = closeMatch()
   waitForOpening(timed)
@@ -99,9 +100,13 @@ test('waiting for the guard to switch turns a graze into a full hit and opens a 
   assert.deepEqual(run(timed, 20), [{ type: 'hit', player: 0, move: 'frente' }])
   assert.equal(timed.players[1].hp, 92)
   assert.equal(followups(timed.players[0]).frente, 'presa')
+  step(timed, [kick])
+  run(timed, 7)
+  assert.equal(timed.players[0].action, 'presa')
+  assert.equal(timed.players[0].quick, true)
 })
 
-test('a missed or evaded kick exposes recovery and cannot cancel into a mashed follow-up', () => {
+test('a missed or evaded kick remains punishable before its next movement', () => {
   for (const evade of [false, true]) {
     const m = createMatch('pvp')
     run(m, 96)
@@ -109,12 +114,12 @@ test('a missed or evaded kick exposes recovery and cannot cancel into a mashed f
     step(m, [kick])
     const events = run(m, 12, [kick])
     events.push(...step(m, [kick, evade ? {...dodge, dir: 1} : {}]))
-    events.push(...run(m, 17, [kick]))
+    events.push(...run(m, 13, [kick]))
     assert.deepEqual(events.filter(e => e.player === 0).map(e => e.type), evade ? ['evade'] : [])
     assert.ok(opening(m.players[0]))
-    assert.deepEqual(followups(m.players[0]), {})
-    assert.deepEqual(run(m, 60), [])
-    assert.equal(m.players[0].action, 'idle')
+    assert.equal(followups(m.players[0]).frente, 'presa')
+    assert.deepEqual(run(m, 9), [{ type: 'whiff', player: 0, move: 'presa' }])
+    assert.equal(m.players[0].quick, false)
   }
 })
 
@@ -131,7 +136,7 @@ test('the down-forward roll accepts a brief diagonal but expires while circling'
   }
 })
 
-test('either player can confirm each Armada link in hitstop, with no infinite chain', () => {
+test('Armada can continue past three hits but the other player can answer the fourth', () => {
   for (const i of [0,1]) {
     const m = closeMatch()
     waitForOpening(m, 1-i)
@@ -147,7 +152,14 @@ test('either player can confirm each Armada link in hitstop, with no infinite ch
     }
     assert.deepEqual(events.filter(e => e.type === 'hit').map(e => e.move), ['armada','frente','armada'])
     assert.equal(m.players[i].combo, 3)
-    assert.deepEqual(followups(m.players[i]), {})
+    assert.equal(followups(m.players[i]).frente, 'frente')
+    assert.equal(m.players[1-i].hp, 68)
+    step(m, {[i]: kick})
+    assert.deepEqual(run(m, 29), [{type: 'whiff', player: i, move: 'frente'}])
+    assert.equal(m.players[i].from, 'armada')
+    assert.equal(m.players[1-i].action, 'idle')
+    step(m, {[1-i]: {...dodge, dir: 1}})
+    assert.deepEqual(run(m, 8), [{type: 'evade', player: i, move: 'frente'}])
     assert.equal(m.players[1-i].hp, 68)
   }
 })
@@ -162,6 +174,67 @@ test('hitstop accepts one confirmed link and discards extra taps from either fig
   step(m, [up, kick])
   const events = run(m, 100)
   assert.deepEqual(events.map(e => [e.type, e.player, e.move]), [['whiff', 0, 'frente'], ['hit', 0, 'frente']])
+})
+
+test('every technique has a reachable continuation from its own posture, independent of the route in', () => {
+  const commands = {
+    frente: kick, martelo: {...kick, dir: 1}, queixada: {...kick, dir: -1},
+    armada: up, compasso: down, parafuso: {...kick, dir: 1},
+    cocorinha: dodge, baixa: {...dodge, dir: 1}, tras: {...dodge, dir: -1},
+    lateral: {...dodge, depth: 1}, negativa: {...trick, dir: -1}, rasteira: {...trick, depth: 1}, au: trick,
+  }
+  const m = createMatch('pvp')
+  run(m, 96)
+  step(m, [kick])
+  const reached = new Map([['frente', m]])
+  // Traverse real inputs, including missed openers. Every new pose must
+  // lead somewhere without an intermediate idle or walk frame.
+  for (const [action, state] of reached) {
+    const f = state.players[0]
+    for (let i = 0; i < 50 && !Object.keys(followups(f)).length; i++) step(state)
+    const exits = Object.entries(followups(f))
+    assert.ok(exits.some(([, move]) => move !== action), action)
+    for (const [command, move] of exits) {
+      const copy = structuredClone(state), actor = copy.players[0]
+      if (command === 'parafuso') step(copy, [{depth: 1}])
+      step(copy, [commands[command]])
+      for (let i = 0; i < 40 && actor.started === f.started; i++) step(copy)
+      assert.equal(actor.from, action, action+' → '+move)
+      assert.equal(actor.action, move, action+' → '+move)
+      if (!reached.has(move)) reached.set(move, copy)
+    }
+  }
+  assert.deepEqual([...reached.keys()].sort(), Object.keys(MOVES).sort())
+})
+
+test('Queda de Rins can repeatedly change low support but cannot jump straight to a standing kick', () => {
+  for (const i of [0,1]) {
+    const m = createMatch('pvp')
+    run(m, 96)
+    step(m, {[i]: kick})
+    run(m, 20)
+    step(m, {[i]: trick})
+    const f = m.players[i]
+    for (let j = 0; j < 40; j++) {
+      for (let n = 0; n < 35 && f.action !== 'rins'; n++) step(m)
+      assert.equal(f.action, 'rins')
+      run(m, 11)
+      assert.deepEqual(step(m, {[i]: kick}), [])
+      assert.equal(f.pending.length, 0)
+      step(m, {[i]: {...trick, dir: j%2 ? 1 : -1}})
+      run(m, 14)
+      assert.equal(f.action, 'negativa')
+      assert.equal(f.from, 'rins')
+      step(m, {[i]: dodge})
+      assert.equal(f.from, 'negativa')
+    }
+    run(m, 10)
+    step(m, {[i]: trick})
+    assert.deepEqual(run(m, 60).map(e => e.move), ['ponte','leao','role'])
+    assert.equal(f.from, 'leao')
+    step(m, {[i]: dodge})
+    assert.equal(f.from, 'role')
+  }
 })
 
 test('simultaneous kicks trade once regardless of player order', () => {

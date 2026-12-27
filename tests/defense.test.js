@@ -57,10 +57,11 @@ test('after circling, only matching height and sweep earns a counter, even if a 
           continue
         }
         assert.equal(target.hp, 100)
+        assert.equal(target.evaded, true)
         assert.equal(followups(target)[respond === kick ? 'frente' : 'au'], counter)
-        assert.deepEqual(followups(m.players[player]), {})
+        assert.ok(opening(m.players[player]))
         step(m, { [defender]: respond })
-        assert.deepEqual(run(m, 40), [{ type: 'hit', player: defender, move: counter }])
+        assert.deepEqual(run(m, MOVES[counter].start), [{ type: 'hit', player: defender, move: counter }])
       }
     }
   }
@@ -83,7 +84,7 @@ test('a delayed Presa reverses the first kick and lets the defender answer to th
   }
 })
 
-test('a matching dodge must still be active on contact and within reach to earn an answer', () => {
+test('a matching dodge must still be active on contact and within reach to earn a quick answer', () => {
   const { right } = replies
   for (const player of [0, 1]) {
     const defender = 1 - player
@@ -101,7 +102,10 @@ test('a matching dodge must still be active on contact and within reach to earn 
     run(far, 10)
     step(far, { [defender]: right })
     assert.deepEqual(run(far, 16), [])
-    assert.deepEqual(followups(far.players[defender]), {})
+    const f = far.players[defender]
+    assert.equal(f.evaded, false)
+    assert.equal(step(far, { [defender]: trick })[0].move, defender ? 'costas' : 'bananeira')
+    assert.equal(f.quick, false)
   }
 })
 
@@ -117,20 +121,44 @@ test('a kick cannot hit the position a defender vacated before the wind-up', () 
   }
 })
 
-test('a planted Negativa can turn out on either side, but cannot sweep without an evade', () => {
+test('a planted Negativa can turn out on either side without an incoming attack', () => {
   for (const player of [0, 1]) for (const dir of [-1, 1]) {
     const m = createMatch('pvp')
     run(m, 96)
     const f = m.players[player]
     step(m, { [player]: { ...trick, dir } })
     step(m, { [player]: trick })
-    run(m, 11)
-    assert.deepEqual(followups(f), { au: 'role' })
-    assert.deepEqual(step(m, { [player]: kick }), [])
+    assert.deepEqual(run(m, 11), [], 'a trick pressed before planting cannot start a later turn')
+    assert.equal(followups(f).au, 'role')
     assert.equal(step(m, { [player]: trick })[0].move, 'role')
     run(m, 45)
     assert.ok(f.z * dir > .8)
     assert.equal(f.action, 'idle')
+  }
+})
+
+test('Negativa can sweep freely but only a real evade earns the fast Rasteira counter', () => {
+  for (const player of [0, 1]) for (const incoming of [false, true]) {
+    const m = circle()
+    const opponent = m.players[1-player]
+    if (incoming) {
+      step(m, { [1-player]: { ...trick, depth: 1 } })
+      run(m, 13)
+    }
+    step(m, { [player]: replies.lowRight })
+    step(m, { [player]: kick })
+    assert.deepEqual(run(m, 12), incoming ? [{ type: 'evade', player: 1-player, move: 'rasteira' }] : [])
+    run(m, m.freeze)
+    // Compare the counter to a voluntary sweep against a settled guard.
+    if (!incoming) {
+      for (let i = 0; i < 19 && opening(opponent); i++) step(m)
+      assert.equal(opening(opponent), false)
+    }
+    assert.equal(step(m, { [player]: kick })[0].move, 'rasteira')
+    const ticks = incoming ? 15 : 27
+    assert.deepEqual(run(m, ticks-1), [])
+    assert.deepEqual(step(m), [{ type: incoming ? 'hit' : 'graze', player, move: 'rasteira' }])
+    assert.equal(opponent.hp, incoming ? 88 : 97)
   }
 })
 

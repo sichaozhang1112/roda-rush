@@ -16,49 +16,62 @@ export const MOVES = {
   macaco:    { height: 'mid',  sweep: 0,  frames: 41, start: 11, end: 18, reach: 1.45, width: .51, advance: .23, damage: 12, stun: 18, push: .28, stop: 5 },
   rasteira:  { height: 'low',  sweep: 1,  frames: 44, start: 15, end: 21, reach: 1.26, width: .64, advance: .25, damage: 12, stun: 22, push: .15, stop: 5 },
   cocorinha: { height: 'mid',  frames: 29, evade: 19, advance: 0 },
-  lateral:   { height: 'mid',  frames: 31, evade: 19, advance: 0 },
+  lateral:   { height: 'mid',  frames: 31, evade: 19, advance: 0, shift: .63 },
   tras:      { height: 'high', frames: 32, evade: 19, advance: -.41 },
   baixa:     { height: 'high', frames: 30, evade: 19, advance: .24 },
   rins:      { height: 'mid',  frames: 34, evade: 17, advance: -.18 },
   ponte:     { height: 'high', frames: 40, evade: 19, advance: -.46 },
-  negativa:  { height: 'low',  frames: 39, evade: 23, advance: 0 },
-  role:      { height: 'low',  frames: 44, evade: 26, advance: .12 },
+  leao:      { height: 'low',  frames: 30, evade: 21, advance: 0, shift: .46, travel: 16 },
+  negativa:  { height: 'low',  frames: 39, evade: 23, advance: 0, shift: .26 },
+  role:      { height: 'low',  frames: 44, evade: 26, advance: .12, shift: .82 },
 }
 
-// Follow-up inputs are described by the move they would start from neutral.
-// Only the listed routes can cancel recovery. Armada → Frente cannot loop.
+// Each edge is keyed by the command, independent of how we got here.
+// A planted foot can carry a turn. A hand-supported exit stays low.
+const shifts = { cocorinha: 'cocorinha', baixa: 'baixa', tras: 'tras', lateral: 'lateral', negativa: 'negativa' }
+const standing = {
+  ...shifts, frente: 'frente', armada: 'armada', compasso: 'compasso',
+  martelo: 'martelo', queixada: 'queixada', parafuso: 'parafuso', au: 'au', rasteira: 'rasteira',
+}
+const inverted = { cocorinha: 'rins', negativa: 'negativa', baixa: 'baixa', au: 'role' }
 const links = {
-  frente: { armada: 'armada', frente: 'presa', au: 'rins' },
-  queixada: { frente: 'presa' },
-  armada: { frente: 'frente', au: 'pulada' },
-  'armada.frente': { armada: 'armada' },
-  parafuso: { compasso: 'compasso' },
-  lateral: { au: 'batido' }, tras: { au: 'costas' },
-  baixa: { au: 'bananeira' }, cocorinha: { au: 'macaco' },
-  negativa: { frente: 'rasteira', au: 'role' },
-  rasteira: { au: 'role' }, 'negativa.rasteira': { au: 'role' },
-  au: { cocorinha: 'rins' },
-  'cocorinha.macaco': { cocorinha: 'rins' },
-  'baixa.bananeira': { cocorinha: 'rins' },
+  frente: { ...standing, frente: 'presa', au: 'rins' },
+  queixada: { ...standing, frente: 'presa' },
+  armada: { ...standing, au: 'pulada' },
+  martelo: standing, parafuso: standing, pulada: standing,
+  compasso: { ...inverted, frente: 'frente', armada: 'armada', rasteira: 'rasteira' },
+  presa: { ...inverted, compasso: 'compasso', armada: 'armada' },
+  au: inverted, batido: inverted, costas: inverted, bananeira: inverted, macaco: inverted,
+  lateral: { ...shifts, compasso: 'compasso', au: 'batido' },
+  tras: { ...shifts, frente: 'frente', au: 'costas' },
+  baixa: { ...shifts, compasso: 'compasso', au: 'bananeira' },
+  cocorinha: { ...shifts, au: 'macaco' },
+  rins: { ...shifts, au: 'ponte' },
+  ponte: { cocorinha: 'rins', au: 'leao' },
+  leao: { negativa: 'negativa', cocorinha: 'cocorinha', au: 'role' },
+  negativa: { cocorinha: 'rins', baixa: 'baixa', frente: 'rasteira', au: 'role' },
+  rasteira: inverted,
+  role: { ...shifts, compasso: 'compasso', au: 'au' },
 }
 
-function branches(f) {
-  if (f.action === 'rins') return { au: 'ponte' }
-  return links[f.route] || {}
-}
-
-function canCounter(f) {
-  // A stationary dummy never attacks. Allow the counter once the dodge is set.
-  return f.evaded || (f.practice && f.frame >= 8)
-}
+// End the transfer when the hand leaves the ground. Beyond that point
+// the clip is already returning to its standing guard.
+const lift = { rins: 27, negativa: 32, rasteira: 36, role: 31 }
+const plant = { negativa: 12, rins: 15, ponte: 16, leao: 16, role: 14 }
 
 export function followups(f) {
-  if (MOVES[f.action]?.damage && !f.practice && f.contact !== 'hit') return {}
-  // Leave these links behind when the supporting hand lifts off the floor.
-  if ((f.action === 'negativa' && f.frame > 32) || (f.action === 'rasteira' && f.frame > 36)) return {}
-  if (f.action === 'negativa' && !canCounter(f) && f.frame >= 12) return { au: 'role' }
-  if (MOVES[f.action]?.evade && f.action !== 'rins' && !canCounter(f)) return {}
-  return branches(f)
+  const move = MOVES[f.action]
+  if (!move || f.frame > lift[f.action]) return {}
+  if (move.damage) {
+    if (!f.practice && !f.contact && f.frame < move.start) return {}
+  } else if (!f.evaded && f.frame < (f.action === 'negativa' ? 12 : 8)) return {}
+  return links[f.action]
+}
+
+// Timing rewards clean contact, never the mere fact of chaining. After
+// three uninterrupted hits the next wind-up gives the defender a turn.
+function quickLink(f) {
+  return f.practice || f.evaded || (f.contact === 'hit' && f.combo < 3)
 }
 
 export function gingaPhase(face, time) {
@@ -96,7 +109,7 @@ function fighter(i, wins = 0) {
   return {
     face, wins, x: -face * 1.22, y: 0, z: 0, yaw: i * Math.PI, side: 0,
     pushX: 0, pushZ: 0, hp: 100, combo: 0,
-    route: '', evaded: false, pending: [], down: false, roll: 0,
+    from: '', evaded: false, pending: [], down: false, roll: 0,
     action: 'idle', frame: 0, duration: 0, t: 0, contact: '',
   }
 }
@@ -126,7 +139,7 @@ function pose(f, action, duration = 0) {
   f.action = action
   f.t = f.frame = 0
   f.duration = duration
-  f.route = action
+  f.from = ''
   f.contact = ''
   f.evaded = false
 }
@@ -136,7 +149,7 @@ function pose(f, action, duration = 0) {
 function pace(f) {
   const spec = MOVES[f.action]
   if (f.practice || !spec?.damage) return 1
-  if (!f.route.includes('.') && f.frame < Math.min(12, spec.start)) return .5
+  if (!f.quick && f.frame < Math.min(12, spec.start)) return .5
   if (f.frame > spec.end && f.contact !== 'hit') return .5
   return 1
 }
@@ -175,8 +188,8 @@ function cpu(m) {
     const next = followups(self)
     if (self.pending.length || !Object.keys(next).length) return {}
     if (self.evaded) return { button: self.action === 'negativa' ? 'kick' : 'trick' }
-    if (roll() > .23) return {}
-    if (next.cocorinha) return { button: 'dodge' }
+    if (self.contact !== 'hit' || roll() > .23) return {}
+    if (next.cocorinha === 'rins') return { button: 'dodge' }
     if (next.armada && roll() < .6) return { button: 'kick', depth: -1 }
     if (next.frente && roll() < .68) return { button: 'kick' }
     if (next.au) return { button: 'trick' }
@@ -197,7 +210,7 @@ function cpu(m) {
   if (distance > 1.74) return (m.intent = { dir: -1 })
   // Probe just inside and outside kicking range. A missed kick is a better
   // invitation than a fleeting change of guard.
-  if (!opening(enemy) || roll() > (enemy.duration ? .83 : .22)) {
+  if (!opening(enemy) || roll() > (enemy.duration ? .83 : .2)) {
     const probe = roll()
     if (distance > 1.52 && probe < .55) return (m.intent = { dir: -1 })
     if (distance < 1.4 && probe < .36) return (m.intent = { dir: 1 })
@@ -230,11 +243,15 @@ function buffer(f, {dir = 0, depth = 0, button}, freeze) {
     else move = forward > 0 ? 'martelo' : forward < 0 ? 'queixada' : 'frente'
   } else if (button === 'dodge') {
     move = forward > 0 ? 'baixa' : forward < 0 ? 'tras' : depth ? 'lateral' : 'cocorinha'
-  } else if (!f.duration) {
-    move = dir ? 'negativa' : depth > 0 ? 'rasteira' : 'au'
+  } else {
+    // Keep the direction held for an H/L counter. From a support pose,
+    // left/right + H/L explicitly plants into Negativa instead.
+    const counter = f.evaded && dir === f.side && MOVES[links[f.action]?.au]?.damage
+    if (dir && !counter && (!f.duration || links[f.action]?.negativa)) move = 'negativa'
+    else if (depth > 0 && (!f.duration || links[f.action]?.rasteira)) move = 'rasteira'
   }
   f.roll = 0
-  // In a match, commit to one answer after seeing the result, even in hitstop.
+  // A match accepts one intent at a time, including during hitstop.
   // The dummy still accepts a whole sequence for rehearsing the motions.
   if (!f.practice && (f.pending.length || (f.duration && !followups(f)[move]))) return
   const life = freeze ? Math.max(10, f.duration - f.frame) : 10
@@ -257,43 +274,49 @@ function update(m, input, player, events, axis, exposed) {
   f.pushZ *= .8
 
   const pending = f.pending[0]
-  if (pending) {
-    const linked = branches(f)[pending.move]
+  // A back bridge rolls onto hands and feet before turning out. An explicit
+  // transfer can change course while the support is still in place.
+  const exit = f.action === 'ponte' && f.frame >= 22 ? 'leao' :
+    f.action === 'leao' && f.frame >= 21 ? 'role' : ''
+  if (pending || exit) {
+    const linked = links[f.action]?.[pending?.move] || exit
     const done = f.frame >= f.duration
     const current = MOVES[f.action]
-    const ready = current?.damage ? f.frame >= current.start + 4 :
-      f.action === 'negativa' ? f.frame >= 12 :
-      f.action === 'rins' ? f.frame >= 15 : canCounter(f) && f.frame >= 5
+    const quick = quickLink(f)
+    const transfer = current?.damage ? (quick ? current.start + 4 : current.end + 3) :
+      plant[f.action] || (f.evaded ? 5 : 8)
+    const ready = f.frame >= transfer
     if (linked ? ready : done) {
       const move = linked || pending.move
-      const route = f.route
+      const from = f.action
+      const counter = f.evaded
+      const enemy = m.players[1-player]
+      const reacting = current?.evade && MOVES[enemy.action]?.damage && f.started >= enemy.started
       pose(f, move, MOVES[move].frames)
       f.started = m.ticks
-      if (linked) f.route = route + '.' + move
+      f.from = linked ? from : ''
+      f.quick = !!linked && quick
       f.yaw = axis + player * Math.PI
-      if (move === 'role') f.side = current.sweep || f.side
+      if (move === 'role' || move === 'leao') f.side = current.sweep || f.side || f.face
       else f.side = move === 'rins' ? 0 : move === 'ponte' ? -f.face : pending.side
-      f.opened = exposed || !!linked || f.practice
-      f.originX = f.x
-      f.originZ = f.z
+      f.opened = exposed || counter || f.practice
+      if (!reacting) {
+        f.originX = f.x
+        f.originZ = f.z
+      }
       f.pending.shift()
       events.push({ type: 'whiff', player, move })
-    } else if (linked && done) {
-      // An unsuccessful dodge cannot bank a counter for the next exchange.
-      f.pending.length = 0
     } else if (!linked && --pending.life <= 0) f.pending.shift()
   }
   if (f.duration && f.frame >= f.duration) pose(f, 'idle')
   const spec = MOVES[f.action]
   if (spec) {
-    const travel = spec.start || 13
+    const travel = spec.start || spec.travel || 13
     if (f.frame < travel) {
       const stride = spec.advance * pace(f) / travel
       f.x += Math.cos(f.yaw) * stride
       f.z += Math.sin(f.yaw) * stride
-      if (f.action === 'lateral') return f.side * .63 / travel
-      if (f.action === 'negativa') return f.side * .26 / travel
-      if (f.action === 'role') return f.side * .82 / travel
+      if (spec.shift) return f.side * spec.shift / travel
     }
     return 0
   }
