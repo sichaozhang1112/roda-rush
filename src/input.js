@@ -34,6 +34,9 @@ export function pressKey(code, held, inputs) {
 }
 
 export function readInput(list, held, queue, fighter) {
+  // A down press in a planted stance selects the branch. It cannot start
+  // a Parafuso roll or count as a separate step out ahead of that chord.
+  if (fighter?.hold && !queue[0]?.button && queue[1]?.button) queue.shift()
   const next = queue[0]
   if (!next) return direction(list, held)
   const command = next.button ? next : queue[1]

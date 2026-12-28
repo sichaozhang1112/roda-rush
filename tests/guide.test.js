@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { renderGuide } from '../scripts/guide.js'
-import { automatic, links, MOVES, followCost, signatureCost } from '../src/combat.js'
+import { automatic, links, MOVES, followCost, signatureCost, holdFrame, holdTicks } from '../src/combat.js'
 import { commandKeys, moveNames } from '../src/moves.js'
 import { signatures } from '../src/signatures.js'
 import { supers } from '../src/supers.js'
@@ -15,6 +15,13 @@ test('each posture has one destination, including moves reached only through oth
   assert.deepEqual([...html.matchAll(/data-view="(\w+)"/g)].map(([, id]) => id).sort(), moves)
   assert.deepEqual(chapters.map(([, source]) => source).sort(), moves)
   for (const [chapter, source] of chapters) assert.ok(chapter.includes('id="move-' + source + '"'), source)
+})
+
+test('the full guide explains the time limit and active exit only where the fighter can hold', () => {
+  for (const [chapter, source] of chapters) {
+    assert.equal(chapter.includes('可停留 '+holdTicks/60+' 秒'), !!holdFrame[source], source)
+    assert.equal(chapter.includes('连点两次同一方向回到 Ginga'), !!holdFrame[source], source)
+  }
 })
 
 test('both players see the input for the command and follow its actual outcome from this posture', () => {

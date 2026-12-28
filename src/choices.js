@@ -1,0 +1,97 @@
+import { automatic, canFeint, canSign, commandFor, defense, followups, MOVES, moveSpec } from './combat.js'
+import { commandKeys, moveLabel, signatureKeys } from './moves.js'
+import { supers, superWindow, superInput } from './supers.js'
+
+// Order the visible shortcuts without changing the full list in the guide.
+const preferred = {
+  negativa: ['frente', 'au', 'cocorinha', 'baixa'],
+  role: ['armada', 'compasso', 'au', 'cocorinha'],
+  rins: ['au', 'cocorinha', 'negativa', 'baixa'],
+  cocorinha: ['au', 'negativa', 'lateral', 'tras'],
+  lateral: ['au', 'compasso', 'negativa', 'cocorinha'],
+  tras: ['au', 'frente', 'negativa', 'cocorinha'],
+  baixa: ['au', 'compasso', 'negativa', 'cocorinha'],
+}
+const heights = { high:'高', mid:'中', low:'低' }
+const arc = move => move.damage ? heights[move.height]+' '+['←','↓','→'][move.sweep+1] : ''
+
+export function respondingTo(enemy) {
+  if (!enemy || enemy.feint || enemy.contact) return null
+  const move = moveSpec(enemy)
+  if (!move?.damage || move.kind === 'throw' || enemy.frame >= move.end) return null
+  return move
+}
+
+function directed(key, side) {
+  if (!key.includes('/')) return key
+  const [directions, button] = key.split('+')
+  return directions.split('/')[side < 0 ? 0 : 1]+'+'+button
+}
+
+export function choicesFor(f, i, enemy) {
+  if (f.pending.length) return []
+  const available = followups(f)
+  const order = preferred[f.action] || ['au', 'frente', 'armada', 'compasso']
+  const options = []
+  for (const command of new Set([...order, ...Object.keys(available)])) {
+    const target = available[command]
+    if (!target) continue
+    let key = commandKeys[command][i]
+    // Holding the successful dodge direction can still select a counter,
+    // even when the counter itself is too expensive.
+    if (command === 'negativa' && f.side && commandFor(f,{button:'trick', dir:f.side}) !== command) {
+      key = directed(key, -f.side)
+    }
+    const auto = automatic[f.action]?.move === target
+    options.push({ command, target, key, name:moveLabel(target), arc:arc(MOVES[target]), auto, highlight:false })
+  }
+
+  const first = []
+  const attack = respondingTo(enemy)
+  let best
+  if (attack) {
+    const input = defense(attack)
+    const command = commandFor(f, input)
+    const j = options.findIndex(o => o.command === command)
+    const answer = options[j]
+    // A turn out of Negativa carries its old side into Rolê.
+    const dodge = MOVES[answer?.target]
+    if (dodge?.evade && dodge.height === attack.height &&
+        (answer.target !== 'role' || f.side === attack.sweep) && !superInput(f,input)) {
+      answer.key = directed(answer.key, attack.sweep)
+      answer.arc = arc(attack)
+      best = answer
+      first.push(answer)
+      options.splice(j,1)
+      if (j >= 4) options.shift()
+    }
+  }
+  const route = supers[f.profile.name]
+  if (superWindow(f)) {
+    const key = route.keys[i].split(' › ').at(-1)
+    first.push({ command:'super', target:'super', key, name:route.name, arc:'末拍', auto:false })
+  }
+  if (canSign(f)) {
+    const key = signatureKeys(f.profile,i).split(' › ').at(-1)
+    first.push({ command:'signature', target:f.profile.to, key, name:moveLabel(f.profile.to), arc:'招牌', auto:false })
+  }
+  if (f.routeStep && f.routeStep < route.route.length) {
+    const target = route.route[f.routeStep]
+    const key = route.keys[i].split(' › ')[f.routeStep]
+    const j = options.findIndex(o => o.target === target)
+    if (j >= 0) {
+      const [next] = options.splice(j,1)
+      first.push({ ...next, key, arc:'接招' })
+    } else if (target === 'feint' && canFeint(f)) {
+      first.push({ command:'feint', target, key, name:'假收', arc:'接招', auto:false })
+    }
+  }
+  const result = first.concat(options.filter(o => !first.some(p => p.key === o.key))).slice(0,4)
+  if (!attack) {
+    const counter = f.evaded && result.find(o => MOVES[o.target]?.damage)
+    const pick = f.action === 'negativa' ? 'role' : f.action === 'role' ? 'compasso' : null
+    best = first[0] || counter || result.find(o => o.target === pick) || result[0]
+  }
+  for (const item of result) item.highlight = item === best
+  return result
+}

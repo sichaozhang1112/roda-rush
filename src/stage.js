@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { fighter } from './fighter.js'
 import { dummy } from './dummy.js'
+import { holdFrame } from './combat.js'
 import { roster } from './roster.js'
 import { victoryDetails } from './victory.js'
 import { createArena } from './terraces.js'
@@ -297,7 +298,7 @@ export function stage(canvas) {
     band.update(beat)
     crowd.update(beat,cheer)
   }
-  let x=0, z=0, yaw=0, distance=5, lift=0, time=0
+  let x=0, z=0, yaw=0, distance=5, lift=0, room=0, time=0
   function framePlayers(m,dt,shake) {
     if(m.phase==='select') {
       camera.position.set(0,1.3,6.06)
@@ -321,17 +322,21 @@ export function stage(canvas) {
     const rightX=Math.cos(angle), rightZ=Math.sin(angle)
     const winner=m.phase==='finish' && m.winner!==null ? m.players[m.winner] : null
     const special=m.players.some(f=>f.action==='super')
+    // Ease back as a human plants, keeping the supports above the choices.
+    const choosing=m.players.some((f,i)=>(!i || m.mode==='pvp') &&
+      (f.hold || (f.frame>=3 && f.frame<holdFrame[f.action] && !f.pending.length)))
+    room+=((choosing ? 1 : 0)-room)*smooth
     const zoom=winner ? 5.42 : Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+2.36)/(camera.aspect*.62))
     const diving=m.players.some(f=>f.superMove?.fighter==='Águia')
     const height=winner ? .22 : diving ? .47 : special ? .28 : Math.max(a.y,b.y)*.52
     lift+=(height-lift)*smooth
-    distance+=(zoom+lift*1.5+.95*intro-distance)*smooth
+    distance+=(zoom+lift*1.5+.95*intro+.65*room-distance)*smooth
     // Offset the focal point for perspective magnification of the nearer player.
     const bias=-span*span*Math.sin(2*(angle-axis))/(8*distance)
     x+=((winner ? winner.x+.28*Math.cos(winner.yaw) : (a.x+b.x)/2+bias*rightX)-x)*smooth
     z+=((winner ? winner.z+.28*Math.sin(winner.yaw) : (a.z+b.z)/2+bias*rightZ)-z)*smooth
     const rise=1.47+intro*1.87+.10*Math.max(0,span-2.5)-.29*profile
-    const target=.88+lift
+    const target=.88+lift-.24*room
     const kick=shake*(random()-.5)
     camera.position.set(x-distance*rightZ,target+rise,z+distance*rightX)
     camera.lookAt(x+kick*rightX,target+shake*(random()-.5),z+kick*rightZ)

@@ -72,3 +72,15 @@ test('a held single key commits after two ticks and cannot turn into a later cho
   release('KeyH')
   assert.equal(read(0).button, 'trick')
 })
+
+test('the down shortcut from Rolê is a single chord, not an exit tap or the start of a roll', () => {
+  for (const player of [0,1]) {
+    const held = new Set(), queues = [[],[]]
+    const list = keys[player]
+    for (const code of [list[3],list[4]]) pressKey(code, held, queues)
+    held.clear()
+    const f = { profile:{name:'Mascote'}, action:'role', routeStep:0, hold:1 }
+    assert.deepEqual(readInput(list, held, queues[player], f), {button:'kick', dir:0, depth:1})
+    assert.equal(queues[player].length,0)
+  }
+})

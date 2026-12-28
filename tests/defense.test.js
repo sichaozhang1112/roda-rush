@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import clips from '../assets/motion/moves.json' with { type: 'json' }
-import { createMatch, step, followups, opening, MOVES } from '../src/combat.js'
+import { createMatch, step, followups, opening, MOVES, holdTicks } from '../src/combat.js'
 
 globalThis.MOTION_CLIPS = clips
 const { fighter } = await import('../src/fighter.js')
@@ -131,8 +131,12 @@ test('a planted Negativa can turn out on either side without an incoming attack'
     assert.deepEqual(run(m, 11), [], 'a trick pressed before planting cannot start a later turn')
     assert.equal(followups(f).au, 'role')
     assert.equal(step(m, { [player]: trick })[0].move, 'role')
-    run(m, 45)
+    run(m, MOVES.role.frames)
     assert.ok(f.z * dir > .8)
+    const planted = [f.x, f.z]
+    assert.equal(f.action, 'role')
+    run(m, holdTicks)
+    assert.deepEqual([f.x, f.z], planted)
     assert.equal(f.action, 'idle')
   }
 })

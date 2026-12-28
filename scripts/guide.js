@@ -1,5 +1,5 @@
-import { links, automatic, MOVES, feintKicks, followCost, signatureCost } from '../src/combat.js'
-import { moveNames, titles, commandKeys, signatureKeys } from '../src/moves.js'
+import { links, automatic, MOVES, feintKicks, followCost, signatureCost, holdFrame, holdTicks } from '../src/combat.js'
+import { moveLabel as name, titles, commandKeys, signatureKeys } from '../src/moves.js'
 import { signatures, powerPercent, staminaLimit } from '../src/signatures.js'
 import { supers } from '../src/supers.js'
 
@@ -16,7 +16,6 @@ const demos = {
   rins:'queda-de-rins', ponte:'ponte', role:'role', rasteira:'rasteira',
 }
 const demo = (slug, label) => `<a class="demo" href="https://www.capoeirahub.cn/#action/${slug}" target="_blank" rel="noopener">${label} ↗</a>`
-const name = key => key === 'rins' ? '肾跌 QDR' : key === 'role' ? '转身 Rolê' : moveNames[key]
 const keys = pair => pair.map(k => `<kbd>${k}</kbd>`).join('')
 
 function branch(source, command, target) {
@@ -57,15 +56,18 @@ function chapter(source) {
     return next ? branch(source,key,next) : ''
   }).join('')
   const special = signatures.filter(p => p.from === source || (p.trigger === 'armada' && source === 'tras'))
+  const hold = holdFrame[source]
+  const heading = neutral ? '起手动作' : automatic[source] ? '可接动作 · 自动或手动提前' :
+    hold ? '可停留 '+holdTicks/60+' 秒 · 闪避时间不延长' : '手动派生'
   const counterNote = '闪过来腿后，沿原方向按特技会优先反击。换到另一侧再按左右＋特技可接低姿防守。'
   const note = {
     ginga:'进退改变换重心的节奏，绕步能避开已锁定的踢击线。',
     rins:'无论从哪一招进入肾跌，都能在手撑稳后换招。接桥需要按特技键。',
     ponte:'不按键会翻身到四点支撑。按特技键提前翻身，按闪避键回到肾跌。',
     leao:'不按键会转身退出。按特技键提前转身，也可以改接蹲闪或低姿防守。',
-    negativa:'撑稳后可以接扫腿。闪过低扫再出腿更快。',
+    negativa:'撑稳后可转身、扫腿、肾跌或低位闪。闪过低扫再出腿更快。',
     tras:counterNote, baixa:counterNote, lateral:counterNote,
-    role:'手离地前可继续换招。转身时按闪避键可以蹲闪。',
+    role:'转身后可接向右的回旋踢或向左的罗盘半月踢。直接按闪避键可蹲闪。',
   }[source] || (feintKicks.includes(source) ? '假踢　起腿初段松开方向，1P 按 G、2P 按 K 收腿。' : '')
   const title = neutral ? 'Ginga' : titles[source].split(' · ')[0]
   return `<div class="chapter" id="move-${source}" data-source="${source}">
@@ -73,9 +75,9 @@ function chapter(source) {
     ${neutral ? `<div class="supers" hidden>
       <h4>大招 <span>单独的方向键先走一步，跟着动作逐招接。绿色末拍限 8 帧，不额外消耗耐力。</span></h4>
       <div>${Object.values(supers).map(superCard).join('')}</div></div>` : ''}
-    <div class="row-title"><strong>${neutral?'起手动作':automatic[source]?'可接动作 · 自动或手动提前':'手动派生'}</strong><span>1P</span><span>2P</span></div>
+    <div class="row-title"><strong>${heading}</strong><span>1P</span><span>2P</span></div>
     <div class="branches">${manual}</div>
-    ${note ? `<p class="guide-note">${note}</p>` : ''}
+    ${note || hold ? `<p class="guide-note">${hold?'稳姿时按方向键移重心，连点两次同一方向回到 Ginga。':''}${note}</p>` : ''}
     ${special.length ? `<h4 hidden>角色限定 <span>招牌消耗 ${signatureCost} 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden>${special.map(p=>variant(p,source)).join('')}</div>` : ''}
     ${neutral ? `<h4>移动与防守</h4><div class="basics">

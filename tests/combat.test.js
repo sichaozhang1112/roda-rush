@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMatch, step, followups, opening, MOVES } from '../src/combat.js'
+import { createMatch, step, followups, opening, MOVES, holdTicks } from '../src/combat.js'
 
 function run(m, ticks, inputs) {
   const events = []
@@ -52,9 +52,11 @@ test('the static dummy lets a player rehearse every route with buffered commands
   for (const [keys, expected] of routes) {
     const m = createMatch('training')
     const events = keys.flatMap(key => step(m, [key]))
+    // Only the final support waits. Buffered handoffs keep their old timing.
     events.push(...run(m, 150))
     const starts = events.filter(e => e.type === 'whiff')
     assert.equal(starts.map(e => e.move).join(' '), expected)
+    assert.deepEqual(run(m, holdTicks), [])
     assert.equal(m.players[0].action, 'idle')
   }
 })

@@ -15,6 +15,8 @@ export const moveNames = {
   macaco:'后桥翻', rins:'肾跌', ponte:'桥', leao:'狮子', role:'转身', rasteira:'扫腿',
 }
 
+export const moveLabel = key => key === 'rins' ? '肾跌 QDR' : key === 'role' ? '转身 Rolê' : moveNames[key]
+
 // These are command names. Their destinations depend on the current posture.
 export const commandKeys = {
   frente:['F','J'], martelo:['D+F','←+J'], queixada:['A+F','→+J'],

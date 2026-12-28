@@ -46,7 +46,19 @@
         <button id="reset">重置练习 <kbd>R</kbd></button>
       </div>
       <button id="pause" aria-label="暂停" title="暂停 · Esc"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
-      <button id="guide"><svg><use href="#book"/></svg>招式表 <kbd>Tab</kbd></button>
+      <button id="guide"><svg><use href="#book"/></svg><span>招式表</span><kbd>Tab</kbd><b>全部派生</b></button>
+      <template id="decision">
+        <div class="decision" hidden>
+          <div class="posture"><strong></strong><span></span><small></small></div>
+          <div class="hold"><i></i></div>
+          <div class="branches">
+            <div class="branch"><kbd></kbd><span></span><em></em></div>
+            <div class="branch"><kbd></kbd><span></span><em></em></div>
+            <div class="branch"><kbd></kbd><span></span><em></em></div>
+            <div class="branch"><kbd></kbd><span></span><em></em></div>
+          </div>
+        </div>
+      </template>
       <div id="call"></div>
     </div>
     <div id="touch">
@@ -90,6 +102,18 @@
         <span></span>
         <span><kbd>T</kbd> 切换假人　<kbd>Tab</kbd> 查招　<kbd>R</kbd> 重置</span>
       </div>
+    </div>
+    <div id="difficulty" role="group" aria-label="电脑难度">
+      <b>电脑难度</b>
+      <button data-difficulty="0" aria-keyshortcuts="5" aria-pressed="true">
+        <span><kbd>5</kbd> 慢练</span><small>留出读招时间<br>减少连续进攻</small>
+      </button>
+      <button data-difficulty="1" aria-keyshortcuts="6" aria-pressed="false">
+        <span><kbd>6</kbd> 标准</span><small>会试探距离<br>也会主动抓破绽</small>
+      </button>
+      <button data-difficulty="2" aria-keyshortcuts="7" aria-pressed="false">
+        <span><kbd>7</kbd> 高手</span><small>更多假动作<br>换向和延迟反击</small>
+      </button>
     </div>
     <div id="venues" role="group" aria-label="选择场地">
       <b>场地</b>

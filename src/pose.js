@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { MOVES, gingaPhase } from './combat.js'
+import { MOVES, gingaPhase, holdFrame, holdTicks, leanRange, tiltRange } from './combat.js'
 
 import { kickPose } from './super-kicks.js'
 import { airPose } from './super-air.js'
@@ -226,6 +226,64 @@ export function ginga(phase) {
   return p
 }
 
+// Keep the weight transfer local to the rig. The captured palms and soles
+// stay on the floor, even when the player leans against a straight leg.
+function balance(p, {action, hold, lean=0, tilt=0}) {
+  const hips = p[6].clone().lerp(p[7],.5)
+  const spine = p[0].clone().lerp(p[1],.5).sub(hips)
+  const shift = v(lean*leanRange,0,tilt*tiltRange)
+  // Baixa has a nearly straight rear leg. Pivot more and travel less.
+  const travel = action==='baixa' ? .43 : .74
+  const axis = spine.clone().cross(shift).multiplyScalar((1-travel)/spine.lengthSq())
+  const angle = axis.length()
+  axis.normalize()
+  shift.multiplyScalar(travel)
+  const breath = Math.sin(Math.PI*(hold-1)/(holdTicks-1))**2
+  shift.y = .012*breath-.7*shift.lengthSq()
+
+  const supports = [], fixed = new Set()
+  for (const i of [0,1,6,7]) {
+    const root = p[i], joint = p[i+2], end = p[i+4]
+    const toe = i>=6 && p[i+6]
+    if (toe ? Math.min(end.y,toe.y)>.13 : end.y>.18) continue
+    fixed.add(end)
+    if (toe) fixed.add(toe)
+    const a = root.distanceTo(joint), b = joint.distanceTo(end)
+    const reach = root.distanceTo(end)
+    supports.push({root,joint,end,a,b,limit:reach+.68*(a+b-reach)})
+  }
+  for (const q of p) {
+    if (!fixed.has(q)) q.sub(hips).applyAxisAngle(axis,angle).add(hips)
+  }
+  // Lower the pelvis only as far as needed to retain a bend in each limb.
+  for (const {root,end,limit} of supports) {
+    const dx = root.x+shift.x-end.x, dz = root.z+shift.z-end.z
+    const rise = Math.sqrt(Math.max(0,limit*limit-dx*dx-dz*dz))
+    shift.y = Math.min(shift.y,end.y+rise-root.y)
+  }
+  for (const q of p) if (!fixed.has(q)) q.add(shift)
+  for (let i=0; i<2; i++) {
+    const root = p[6+i], joint = p[8+i], end = p[10+i], toe = p[12+i]
+    const lift = .09-Math.min(end.y,toe.y)
+    if (fixed.has(end) || lift<=0) continue
+    supports.push({root,joint,end,a:root.distanceTo(joint),b:joint.distanceTo(end)})
+    end.y += lift
+    toe.y += lift
+  }
+  // Solve for the elbow or knee on the captured side of the limb,
+  // preserving the two measured segment lengths independently.
+  for (const {root,joint,end,a,b} of supports) {
+    const line = end.clone().sub(root)
+    const distance = line.length()
+    line.normalize()
+    const along = (a*a-b*b+distance*distance)/(2*distance)
+    joint.sub(root)
+    joint.addScaledVector(line,-line.dot(joint))
+    joint.setLength(Math.sqrt(Math.max(0,a*a-along*along)))
+    joint.add(root).addScaledVector(line,along)
+  }
+}
+
 export function pose(f, time) {
   const {action, t} = f
   const phase = f.ginga ?? gingaPhase(f.face,time)
@@ -235,7 +293,11 @@ export function pose(f, time) {
   if (MOVES[action]) {
     // Leão is already chest-down. Join Rolê at the two-hand plant, skipping
     // the seated Negativa entry and easing back into the recorded timing.
-    let timeInClip = action==='role' && f.from==='leao' ? t+18/MOVES.role.frames*(1-t)**2 : t
+    let timeInClip = t
+    if (action==='role' && f.from==='leao') {
+      const turn = clamp(t*MOVES.role.frames/holdFrame.role)
+      timeInClip += 18/MOVES.role.frames*(1-turn)**1.5
+    }
     if (action==='compasso' && ['role','baixa','lateral','presa'].includes(f.from)) {
       // From low support the standing part of the entry has already happened.
       const contact = MOVES.compasso.start/MOVES.compasso.frames
@@ -295,5 +357,6 @@ export function pose(f, time) {
     bend(p[6+i], p[8+i], ankle, .402)
     bend(p[i], p[2+i], p[4+i], .266)
   }
+  if (f.hold) balance(p,f)
   return p
 }

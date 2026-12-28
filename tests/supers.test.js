@@ -66,6 +66,15 @@ function tap(m, player, chord) {
   } while (queues[player].length)
 }
 
+function stepOut(m, player, key) {
+  const f = m.players[player]
+  assert.ok(f.hold)
+  tap(m, player, key)
+  step(m)
+  tap(m, player, key)
+  assert.equal(f.action, 'walk')
+}
+
 function prefix(m, player = 0) {
   const f = m.players[player]
   const route = routes.find(row => row[0] === f.profile.name)
@@ -298,7 +307,7 @@ test('a retreat, sidestep or crouch beats Vizinho’s grab and the solo roll lea
     const distance = Math.hypot(f.x - target.x, f.z - target.z)
     assert.equal(distance > move.reach, escape === 'retreat', escape)
     if (escape === 'crouch') {
-      until(m, () => !target.duration)
+      stepOut(m, 1-player, player ? 'D' : '←')
       assert.equal(f.action, 'super')
       tap(m, 1-player, player ? 'F' : 'J')
       run(m, 19)
@@ -329,7 +338,8 @@ test('Corujinha can be ducked and punished, and can retry immediately after a hi
   start(m)
   run(m, 10)
   tap(m, 1, 'K')
-  until(m, () => !target.duration)
+  until(m, () => f.frame === 27)
+  stepOut(m, 1, '←')
   assert.equal(target.hp, 100)
   assert.equal(f.action, 'super')
   tap(m, 1, 'J')
@@ -391,8 +401,9 @@ test('both passes are evadable on the same side when the defender steps back ont
     run(m,move.start-5)
     tap(m,1-player,dodge)
     until(m,()=>target.evaded)
-    until(m,()=>f.frame===55)
-    run(m,15,{[1-player]:{depth:-1}})
+    until(m,()=>f.frame===52)
+    stepOut(m,1-player,player ? 'W' : '↑')
+    run(m,14,{[1-player]:{depth:-1}})
     until(m,()=>f.frame===77)
     tap(m,1-player,dodge)
     assert.equal(target.evaded,false)

@@ -1,3 +1,4 @@
+import { cpu } from './cpu.js'
 import { signatures, powerPercent, staminaLimit } from './signatures.js'
 import { resetRoute, trackStep, trackAction, trackFeint, superInput } from './supers.js'
 import { finisher, superStrike } from './finishers.js'
@@ -55,8 +56,14 @@ export const links = {
   leao: { negativa: 'negativa', cocorinha: 'cocorinha', au: 'role' },
   negativa: { cocorinha: 'rins', baixa: 'baixa', frente: 'rasteira', au: 'role' },
   rasteira: inverted,
-  role: { ...shifts, compasso: 'compasso', au: 'au' },
+  role: { ...shifts, armada: 'armada', compasso: 'compasso', au: 'au' },
 }
+
+// The feet or hands have finished travelling by these samples. Only the
+// captured pose waits here. Evades, counters and final chords use elapsed.
+export const holdFrame = { cocorinha:16, lateral:16, tras:16, baixa:16, negativa:18, role:30, rins:18 }
+export const holdTicks = 120
+export const leanRange = .115, tiltRange = .11
 
 // End the transfer when the hand leaves the ground. Beyond that point
 // the clip is already returning to its standing guard.
@@ -78,6 +85,7 @@ export function canFeint(f) {
 export function canSign(f) {
   const p = f.profile
   if (!p || f.signed || f.pending.length || f.stamina < signatureCost || f.frame > lift[f.action]) return false
+  if (holdFrame[f.action] && f.elapsed > lift[f.action]) return false
   if (p.trigger === 'armada') return f.action === (f.face === 1 ? 'baixa' : 'tras') && f.avoided === 'armada'
   if (f.action !== p.from) return false
   switch (p.trigger) {
@@ -111,7 +119,7 @@ function quickLink(f) {
   return f.practice || f.evaded || (f.contact === 'hit' && f.combo < 3)
 }
 
-function moveSpec(f) {
+export function moveSpec(f) {
   if (f.action === 'super') return superStrike(f)
   return f.signature ? { ...MOVES[f.action], ...f.signature } : MOVES[f.action]
 }
@@ -141,7 +149,7 @@ export function opening(f) {
   }
   const spec = MOVES[f.action]
   if (spec?.damage) return f.contact === 'evade' || (f.frame > spec.end && f.contact !== 'hit')
-  return !f.evaded && f.frame > spec?.evade
+  return !f.evaded && f.elapsed > spec?.evade
 }
 
 export const RADIUS = 3.4
@@ -154,16 +162,17 @@ function fighter(i, profile, wins = 0) {
     profile, maxStamina, stamina: maxStamina, rest: 0, signed: false, signature: null, feint: false,
     face, wins, x: -face * 1.22, y: 0, z: 0, yaw: i * Math.PI, side: 0,
     pushX: 0, pushZ: 0, hp: 100, combo: 0,
+    hold: 0, lean: 0, tilt: 0,
     from: '', evaded: false, pending: [], down: false, roll: 0,
     action: 'idle', frame: 0, duration: 0, t: 0, contact: '', elapsed: 0,
     routeStep: 0, routeDamage: 0, stepLife: 0, superMove: null, grabbed: false, countered: false,
   }
 }
 
-export function createMatch(mode, choices = [0,0]) {
+export function createMatch(mode, choices = [0,0], difficulty = 0) {
   const m = {
-    mode, players: [0,1].map(i => fighter(i, signatures[choices[i] ?? 0])), round: 1, seconds: 60, remaining: 3600,
-    phase: 'intro', ticks: 0, winner: null, freeze: 0, seed: 257, think: 0, intent: {}, grab: null,
+    mode, difficulty, cpu: null, players: [0,1].map(i => fighter(i, signatures[choices[i] ?? 0])), round: 1, seconds: 60, remaining: 3600,
+    phase: 'intro', ticks: 0, winner: null, freeze: 0, seed: 257, think: 0, grab: null,
   }
   if (mode === 'training' || mode === 'drill') {
     m.phase = 'fight'
@@ -184,7 +193,8 @@ function pose(f, action, duration = 0) {
   if (action === f.action && !duration) return
   if ((!duration && f.duration) || ['hurt','caught','ko','win'].includes(action)) resetRoute(f)
   if (MOVES[action]) f.lastMove = action
-  f.elapsed = 0
+  f.elapsed = f.hold = f.lean = f.tilt = 0
+  f.leanKey = f.tap = 0
   f.superMove = null
   f.grabbed = f.countered = false
   f.previousHit = f.contact === 'hit'
@@ -214,7 +224,7 @@ function pace(f) {
   return 1
 }
 
-function advance(f, dir = 0) {
+function advance(f, dir = 0, depth = 0) {
   f.elapsed++
   // The guard shifts faster stepping in and slower stepping out.
   f.ginga = ((f.ginga ?? gingaPhase(f.face, 0)) + .5 + (f.duration ? 0 : .1 * dir * f.face)) % 70
@@ -222,7 +232,22 @@ function advance(f, dir = 0) {
     f.t = f.frame / f.duration * (1 - ++f.retract / 14)
     return
   }
+  if (f.hold) {
+    f.hold--
+    const weight = Math.min(1, f.hold / 7) / Math.max(1, Math.hypot(dir, depth))
+    f.lean += (weight * dir * f.face - f.lean) * .32
+    f.tilt += (weight * depth - f.tilt) * .32
+    if (!f.hold) f.lean = f.tilt = 0
+    // A late transfer is still legal, but cannot bank the old dodge for
+    // a quick counter or pass it on to a later character signature.
+    if (f.elapsed > (lift[f.action] ?? f.duration - 1) && !f.pending.length) {
+      f.evaded = false
+      f.avoided = ''
+    }
+    return
+  }
   f.frame += pace(f)
+  if (f.frame === holdFrame[f.action]) f.hold = holdTicks
   f.t = f.duration ? Math.min(1, f.frame / f.duration) : (f.frame % 60) / 60
 }
 
@@ -236,66 +261,31 @@ const drills = [
 
 function drill(m) {
   const [student, trainer] = m.players
-  if (trainer.duration || student.duration) return {}
+  if (trainer.duration || (student.duration && !student.hold)) return {}
   if (Math.hypot(student.x - trainer.x, student.z - trainer.z) > 1.32) return { dir: -1 }
   if (m.think-- > 0) return {}
   m.think = 48
   return drills[m.lesson++ % drills.length]
 }
 
-function cpu(m) {
-  if (m.think-- > 0) return m.intent
-  const [enemy, self] = m.players
-  const distance = Math.hypot(self.x - enemy.x, self.z - enemy.z)
-  const roll = () => (m.seed = (m.seed * 16807) % 2147483647) / 2147483647
-  m.think = 7 + Math.floor(roll() * 6)
-  m.intent = {}
-  if (self.duration) {
-    if (canSign(self) && roll() < .55) {
-      return { button: 'signature', depth: self.profile.to === 'lateral' ? (roll() < .5 ? -1 : 1) : 0 }
-    }
-    const next = followups(self)
-    if (self.pending.length || !Object.keys(next).length) return {}
-    if (self.evaded) return { button: self.action === 'negativa' ? 'kick' : 'trick' }
-    if (self.contact !== 'hit' || roll() > .23) return {}
-    if (next.cocorinha === 'rins') return { button: 'dodge' }
-    if (next.armada && roll() < .6) return { button: 'kick', depth: -1 }
-    if (next.frente && roll() < .68) return { button: 'kick' }
-    if (next.au) return { button: 'trick' }
-    return {}
+export function commandFor(f, {dir = 0, depth = 0, button}) {
+  const forward = dir * f.face
+  let move = 'au'
+  if (button === 'kick') {
+    if (f.action === 'negativa') move = 'frente'
+    else if (forward > 0 && f.roll) move = 'parafuso'
+    else if (depth) move = depth > 0 ? 'compasso' : 'armada'
+    else move = forward > 0 ? 'martelo' : forward < 0 ? 'queixada' : 'frente'
+  } else if (button === 'dodge') {
+    move = forward > 0 ? 'baixa' : forward < 0 ? 'tras' : depth ? 'lateral' : 'cocorinha'
+  } else {
+    // Keep the direction held for an H/L counter. From a support pose,
+    // left/right + H/L explicitly plants into Negativa instead.
+    const counter = f.evaded && dir === f.side && MOVES[links[f.action]?.au]?.damage
+    if (dir && !counter && (!f.duration || links[f.action]?.negativa)) move = 'negativa'
+    else if (depth > 0 && (!f.duration || links[f.action]?.rasteira)) move = 'rasteira'
   }
-  const incoming = enemy.feint ? null : moveSpec(enemy)
-  if (enemy.action === 'super' && enemy.superMove.kind === 'throw' && enemy.frame >= 8 && enemy.frame < enemy.superMove.start) {
-    return roll() < .54 ? { button: 'dodge' } : { dir: 1 }
-  }
-  if (incoming?.damage && !enemy.contact && enemy.frame <= incoming.end) {
-    if (distance > incoming.reach + incoming.advance) return {}
-    // Read the leg after it starts moving. Make one decision per wind-up.
-    if (enemy.frame < (incoming.period ? incoming.start-18 : 6)) {
-      m.think = 3
-      return {}
-    }
-    m.think = 18
-    if (roll() < (enemy.opened ? .4 : .67)) return defense(incoming)
-    return {}
-  }
-  if (distance > 1.74) return (m.intent = { dir: -1 })
-  // Probe just inside and outside kicking range. A missed kick is a better
-  // invitation than a fleeting change of guard.
-  if (!opening(enemy) || roll() > (enemy.duration ? .83 : .2)) {
-    const probe = roll()
-    if (distance > 1.52 && probe < .55) return (m.intent = { dir: -1 })
-    if (distance < 1.4 && probe < .36) return (m.intent = { dir: 1 })
-    if (probe > .72) return (m.intent = { depth: roll() < .5 ? 1 : -1 })
-    return {}
-  }
-  const choice = roll()
-  if (distance < 1.5 && choice < .12) return { button: 'trick', depth: 1 }
-  if (choice < .2) return { button: 'trick' }
-  if (choice < .31) return { button: 'kick', depth: -1 }
-  if (choice < .65) return { button: 'kick', depth: 1 }
-  if (distance > 1.38 || choice < .8) return { button: 'kick', dir: -1 }
-  return { button: 'kick', dir: choice < .9 ? 1 : 0 }
+  return move
 }
 
 function buffer(f, input, freeze) {
@@ -308,7 +298,8 @@ function buffer(f, input, freeze) {
   const forward = dir * f.face
   // A down press starts a short window. Rolling across down-forward is valid,
   // holding down indefinitely or pressing another button first is not.
-  if (depth > 0 && !f.down && !button) f.roll = 14
+  if (f.hold) f.roll = 0
+  else if (depth > 0 && !f.down && !button) f.roll = 14
   else if (!button && f.roll) f.roll--
   if (depth < 0 || forward < 0) f.roll = 0
   f.down = depth > 0
@@ -332,25 +323,11 @@ function buffer(f, input, freeze) {
     trackFeint(f)
     return
   }
-  let move = 'au'
-  if (button === 'kick') {
-    if (f.action === 'negativa') move = 'frente'
-    else if (forward > 0 && f.roll) move = 'parafuso'
-    else if (depth) move = depth > 0 ? 'compasso' : 'armada'
-    else move = forward > 0 ? 'martelo' : forward < 0 ? 'queixada' : 'frente'
-  } else if (button === 'dodge') {
-    move = forward > 0 ? 'baixa' : forward < 0 ? 'tras' : depth ? 'lateral' : 'cocorinha'
-  } else {
-    // Keep the direction held for an H/L counter. From a support pose,
-    // left/right + H/L explicitly plants into Negativa instead.
-    const counter = f.evaded && dir === f.side && MOVES[links[f.action]?.au]?.damage
-    if (dir && !counter && (!f.duration || links[f.action]?.negativa)) move = 'negativa'
-    else if (depth > 0 && (!f.duration || links[f.action]?.rasteira)) move = 'rasteira'
-  }
+  const move = commandFor(f, input)
   f.roll = 0
   // A match accepts one intent at a time, including during hitstop.
   // The dummy still accepts a whole sequence for rehearsing the motions.
-  if (!f.practice && (f.pending.length || (f.duration && !followups(f)[move]))) return
+  if ((!f.practice || f.hold) && (f.pending.length || (f.duration && !followups(f)[move]))) return
   const life = freeze ? Math.max(10, f.duration - f.frame) : 10
   if (f.pending.length < 3) f.pending.push({ move, side: dir || depth, life, input, issued: f.started })
 }
@@ -364,8 +341,21 @@ function update(m, input, player, events, axis, exposed) {
     }
     return 0
   }
+  // A single direction leans, including when held. Two distinct taps
+  // with a release in between step out into Ginga instead.
+  if (f.hold && !f.pending.length && !input.button && !input.waiting) {
+    const key = input.dir || (input.depth || 0) * 2
+    if (key && !f.leanKey) {
+      if (f.tap === key && f.elapsed - f.tappedAt <= 12) pose(f, 'idle')
+      else {
+        f.tap = key
+        f.tappedAt = f.elapsed
+      }
+    }
+    f.leanKey = key
+  }
   const resting = !f.duration
-  advance(f, input.dir)
+  advance(f, input.dir, input.depth)
   f.x += f.pushX
   f.z += f.pushZ
   f.pushX *= .8
@@ -543,8 +533,14 @@ function contact(f, target, player, spec) {
   // Cover a wrong-way dodge off the locked line, but never reach back to a
   // position the defender had already left before the kick was launched.
   const reacting = dodge?.evade && target.started >= f.started
-  if (!inArc(target.x, target.z) && !(reacting && inArc(target.originX, target.originZ))) return
-  if (target.frame <= dodge?.evade && dodge.height === spec.height && target.side === spec.sweep) {
+  // Moving the torso can leave a high or middle arc, but a sweep still
+  // reaches a planted foot. Use the same local axes as the mirrored rig.
+  const along = spec.height === 'low' ? 0 : target.lean * leanRange
+  const across = spec.height === 'low' ? 0 : target.tilt * tiltRange * target.face
+  const dx = along*Math.cos(target.yaw) - across*Math.sin(target.yaw)
+  const dz = along*Math.sin(target.yaw) + across*Math.cos(target.yaw)
+  if (!inArc(target.x+dx, target.z+dz) && !(reacting && inArc(target.originX, target.originZ))) return
+  if (target.elapsed <= dodge?.evade && dodge.height === spec.height && target.side === spec.sweep) {
     return { type: 'evade', player, move }
   }
   if (spec.kind === 'tip' && Math.hypot(target.x-f.x,target.z-f.z) < spec.minReach) {
@@ -650,7 +646,7 @@ function resolve(m, { type, player, move }, spec) {
   if (type === 'evade') {
     target.evaded = true
     target.avoided = move
-    target.evadeFrame = target.frame
+    target.evadeFrame = target.elapsed
     m.freeze = Math.max(m.freeze, Math.min(3,spec.stop))
     return
   }
@@ -708,7 +704,7 @@ export function step(m, inputs = []) {
         m.phase = 'over'
         m.ticks = 0
       } else {
-        Object.assign(m, createMatch(m.mode), {
+        Object.assign(m, createMatch(m.mode, undefined, m.difficulty), {
           round: m.round + 1, players: [fighter(0, a.profile, a.wins), fighter(1, b.profile, b.wins)], seed: m.seed,
         })
       }

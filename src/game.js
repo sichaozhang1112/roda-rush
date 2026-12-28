@@ -3,6 +3,7 @@ import { signatures } from './signatures.js'
 import { supers, superWindow } from './supers.js'
 import { superStrike } from './finishers.js'
 import { showSignatures } from './guide.js'
+import { showDecisions } from './decision.js'
 import { moveNames, signatureKeys, titles, commandKeys } from './moves.js'
 import { stage } from './stage.js'
 import { keys, pressKey, readInput } from './input.js'
@@ -23,10 +24,11 @@ const nextKeys=keys.map((_,i)=>Object.fromEntries(
 ))
 const modes=[...document.querySelectorAll('.mode')]
 const venues=[...document.querySelectorAll('#venues button')]
+const levels=[...document.querySelectorAll('#difficulty button')]
 const music=el('music')
 const cheer=el('cheer')
 cheer.volume=.42
-let venue=0, applause=0
+let venue=0, difficulty=0, applause=0
 const tracks=[...music.querySelectorAll('source')]
 let trackIndex=0, userTrack=false
 music.volume=.44
@@ -47,6 +49,10 @@ function chooseVenue(index) {
   el('fight').dataset.venue=index
   venues.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
   world.setVenue(index)
+}
+function chooseDifficulty(index) {
+  difficulty=index
+  levels.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
 }
 function resetCheer() {
   cheer.pause()
@@ -158,7 +164,7 @@ function makeRoster() {
   })
 }
 function selectFighters(mode) {
-  game=createMatch(mode,choices)
+  game=createMatch(mode,choices,difficulty)
   game.phase='select'
   el('fight').className=practice()?'training':mode
   chooseVenue(venue)
@@ -178,7 +184,7 @@ function selectFighters(mode) {
 }
 function begin() {
   const resetting=practice() && !selecting()
-  game=createMatch(game.mode,choices)
+  game=createMatch(game.mode,choices,difficulty)
   if(!resetting) music.currentTime=0
   shake=bank=applause=0
   resetCheer()
@@ -232,6 +238,12 @@ modes.forEach((b,i)=>{
 venues.forEach((button,index)=>{
   button.onclick=()=>{
     chooseVenue(index)
+    button.blur()
+  }
+})
+levels.forEach((button,index)=>{
+  button.onclick=()=>{
+    chooseDifficulty(index)
     button.blur()
   }
 })
@@ -317,6 +329,11 @@ window.addEventListener('keydown',e=>{
     if(/^(Digit|Numpad)[1-4]$/.test(k)) {
       e.preventDefault()
       chooseVenue(Number(k.at(-1))-1)
+      return
+    }
+    if(game.mode==='cpu' && /^(Digit|Numpad)[5-7]$/.test(k)) {
+      e.preventDefault()
+      chooseDifficulty(Number(k.at(-1))-5)
       return
     }
     keys.forEach((list,i)=>{
@@ -431,6 +448,7 @@ function display() {
     title=winner===null?'DRAW':ticks<21?(seconds?'K.O.!':'TIME!'):name(winner)+' WINS!'
   }
   label(el('call'),title)
+  showDecisions(game)
 }
 
 function tick() {

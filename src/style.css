@@ -98,6 +98,28 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 .technique :empty{display:none}
 .p2 .technique{transform:scaleX(-1) skew(-10deg);flex-direction:row-reverse}
 .p2 .technique strong{border-left:0;border-right:.35cqw solid var(--main)}
+.decision{position:absolute;bottom:2cqw;left:2.4%;width:40%;padding:0 1.22cqw 1.18cqw 1cqw;border-left:.38cqw solid var(--main);background:#110f20f5;color:var(--white);font:900 1.32cqw/1 Arial,"PingFang SC",sans-serif;white-space:nowrap}
+.p2 .decision{transform:scaleX(-1);border-left:0;border-right:.38cqw solid var(--main);padding-inline:1.22cqw 1cqw}
+.decision:not([hidden])+.technique,#guide b,.hud:has(.decision:not([hidden])) #guide :is(svg,span){display:none}
+.hud:has(.decision:not([hidden])) #guide b{display:inline}
+.posture{display:flex;align-items:center;gap:.95cqw;height:3.25cqw}
+.posture strong{font:1.66cqw/1.1 Anton;min-width:9.6cqw;text-transform:uppercase}
+.posture span{color:var(--main);font-size:1.21cqw}
+.posture small{margin-left:auto;color:#d6d3e2;font:800 1.09cqw Arial;font-variant-numeric:tabular-nums}
+.hold{background:#464156;height:.25cqw}
+.hold i{display:block;height:100%;transform-origin:left;background:var(--main)}
+.p2 .hold i{transform-origin:right}
+.decision .branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.26cqw .87cqw;margin:.55cqw .25cqw 0 -.25cqw}
+.decision .branch{display:flex;align-items:center;gap:.7cqw;height:2.64cqw;padding:0 .65cqw 0 .27cqw;border:0}
+.decision kbd{min-width:4.77cqw;height:2.12cqw;padding:0 .51cqw;border:0;box-shadow:none;border-radius:0;background:#393449;font:900 1.17cqw Arial;clip-path:polygon(.37cqw 0,100% 0,calc(100% - .37cqw) 100%,0 100%)}
+.decision em{margin-left:auto;color:var(--main);font:900 1.15cqw Arial}
+.decision .highlight{background:#ffdd3f2b;color:var(--yellow)}
+.decision .highlight em{color:inherit}
+.decision .highlight kbd{background:var(--yellow);color:var(--black)}
+@media(pointer:coarse){
+  #fight:is(.cpu,.training) .decision{left:30.4%;bottom:.6cqw;width:41%}
+  #fight:is(.cpu,.training) .hud:has(.decision:not([hidden])) #guide{left:16%}
+}
 .combo{left:5%;top:14cqw;font-size:3.26cqw;color:var(--yellow);paint-order:stroke fill;-webkit-text-stroke:.54cqw var(--black);text-shadow:.18cqw .28cqw #ee3724}
 #call{position:absolute;top:31%;width:100%;transform:skew(-12deg) rotate(-5deg);font:8.4cqw/1.4 Anton;text-align:center;letter-spacing:.11cqw;color:#fff6d9;paint-order:stroke fill;-webkit-text-stroke:.95cqw var(--black);text-shadow:.04cqw .41cqw #f93724,.07cqw .68cqw var(--black)}
 #call:not(:empty){animation:stamp .16s ease-out}
@@ -152,6 +174,16 @@ kbd{display:inline-grid;place-items:center;padding:.18em .4em;border:.094cqw sol
 .faces button[aria-pressed=true]{scale:1.14;outline:.27cqw solid var(--accent);filter:none;z-index:1}
 .pick p{position:absolute;bottom:.8cqw;font-size:.99cqw;margin:0}
 .pick.opponent p{right:0}
+#difficulty{display:none;position:absolute;left:50%;translate:-50% 0;bottom:16.5cqw;width:26.2cqw;grid-template-columns:repeat(3,1fr);gap:.52cqw .4cqw;padding:.68cqw .8cqw;background:#100e1bf2;white-space:nowrap}
+#fight.cpu ~ #select #difficulty{display:grid}
+#difficulty b{grid-column:1/-1;text-align:left;color:var(--yellow);font-size:1.18cqw}
+#difficulty button{display:grid;grid-template-columns:1fr;gap:.44cqw;min-width:0}
+#difficulty span{display:flex;align-items:center;justify-content:center;gap:.53cqw;height:2.55cqw;margin-inline:.19cqw;transform:skew(-8deg);background:#3c374e;border:.12cqw solid transparent;font-size:1.35cqw}
+#difficulty kbd{font-size:1cqw;min-width:1.45cqw}
+#difficulty small{color:#e1dcec;font:700 .99cqw/1.38 Arial}
+#difficulty button:is(:hover,:focus-visible) span{border-color:var(--yellow)}
+#difficulty button[aria-pressed=true] span{background:var(--yellow);color:var(--black)}
+#difficulty button[aria-pressed=true] small{color:var(--white)}
 #venues{position:absolute;bottom:.38cqw;left:50%;transform:translateX(-50%) skewX(-8deg);display:flex;align-items:center;gap:.4cqw;white-space:nowrap}
 #venues b{font-size:1.1cqw;margin-right:.25cqw}
 #venues [data-venue="0"]{--scene:var(--bahia)}
