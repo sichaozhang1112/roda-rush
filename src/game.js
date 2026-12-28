@@ -22,7 +22,11 @@ const nextKeys=keys.map((_,i)=>Object.fromEntries(
   ['frente','armada','compasso','cocorinha','negativa','au'].map(key=>[key,commandKeys[key][i]])
 ))
 const modes=[...document.querySelectorAll('.mode')]
+const venues=[...document.querySelectorAll('#venues button')]
 const music=el('music')
+const cheer=el('cheer')
+cheer.volume=.42
+let venue=0, applause=0
 const tracks=[...music.querySelectorAll('source')]
 let trackIndex=0, userTrack=false
 music.volume=.44
@@ -37,6 +41,22 @@ const practice=()=>!!game?.training
 function choose(index) {
   selection=index
   modes.forEach((b,i)=>b.classList.toggle('selected',selection===i))
+}
+function chooseVenue(index) {
+  venue=index
+  el('fight').dataset.venue=index
+  venues.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+  world.setVenue(index)
+}
+function resetCheer() {
+  cheer.pause()
+  cheer.currentTime=0
+}
+function react(strong) {
+  applause=Math.max(applause,strong?1.28:.78)
+  if(music.muted || !cheer.paused || document.hidden) return
+  cheer.currentTime=0
+  cheer.play().catch(()=>{})
 }
 function playMusic(preview=false) {
   if(!music.muted && (preview || (game && !selecting() && !panel))) music.play().catch(()=>{})
@@ -74,6 +94,9 @@ function menu(next='') {
   else document.activeElement.blur()
   if(panel || !game || selecting()) music.pause()
   else playMusic()
+  if(!game || selecting() || panel==='over') resetCheer()
+  else if(panel) cheer.pause()
+  else if(!music.muted && cheer.currentTime>0 && !cheer.ended) cheer.play().catch(()=>{})
 }
 
 function setDummy() {
@@ -138,8 +161,9 @@ function selectFighters(mode) {
   game=createMatch(mode,choices)
   game.phase='select'
   el('fight').className=practice()?'training':mode
+  chooseVenue(venue)
   el('select').classList.toggle('training',practice())
-  el('select').querySelector('h2').textContent=practice()?'练习室 · 选择角色':'选择角色'
+  el('select').querySelector('h2').textContent=practice()?'练习室 · 选择角色和场地':'选择角色和场地'
   el('battle').querySelector('span').textContent=practice()?'练习':'开战'
   if(!userTrack) selectTrack(practice()?1:0)
   game.players.forEach((f,i)=>{
@@ -156,7 +180,8 @@ function begin() {
   const resetting=practice() && !selecting()
   game=createMatch(game.mode,choices)
   if(!resetting) music.currentTime=0
-  shake=bank=0
+  shake=bank=applause=0
+  resetCheer()
   flashes=[0,0]
   clearEffects()
   menu()
@@ -204,6 +229,12 @@ modes.forEach((b,i)=>{
   b.onpointerenter=b.onfocus=()=>choose(i)
   b.onclick=()=>selectFighters(b.dataset.mode)
 })
+venues.forEach((button,index)=>{
+  button.onclick=()=>{
+    chooseVenue(index)
+    button.blur()
+  }
+})
 el('pause').onclick=pause
 el('help').onclick=el('moves').onclick=el('guide').onclick=guide
 el('home').onclick=el('cancel').onclick=home
@@ -220,6 +251,8 @@ el('track').onclick=()=>{
 }
 el('sound').onclick=()=>{
   music.muted=!music.muted
+  cheer.muted=music.muted
+  if(music.muted) resetCheer()
   const label=music.muted?'开启声音':'静音'
   el('sound').classList.toggle('muted',music.muted)
   el('sound').title=label+' · M'
@@ -281,6 +314,11 @@ window.addEventListener('keydown',e=>{
   if(practice() && k==='KeyT' && !e.repeat) return toggleDummy()
   if(selecting()) {
     if(e.repeat) return
+    if(/^(Digit|Numpad)[1-4]$/.test(k)) {
+      e.preventDefault()
+      chooseVenue(Number(k.at(-1))-1)
+      return
+    }
     keys.forEach((list,i)=>{
       const direction=list.indexOf(k)
       if(direction>=0 && direction<4) {
@@ -398,6 +436,8 @@ function display() {
 function tick() {
   const controls=keys.map((list,i)=>readInput(list,held,inputs[i],game.players[i]))
   for(const e of step(game,controls)) {
+    if(e.type==='hit' || e.type==='evade') react(e.type==='hit')
+    if(e.type==='graze' || e.type==='grab' || e.type==='catch') applause=Math.max(applause,.78)
     if(e.type==='hit') {
       impact(game.players[1-e.player],e.move,game.players[e.player].superMove)
       const power=['pulada','parafuso','batido','super'].includes(e.move)?1.15:.7
@@ -407,7 +447,10 @@ function tick() {
     sound(e.type,e.move)
   }
   if(game.phase==='fight' && game.ticks===0) sound('fight')
-  if(game.phase==='finish' && game.ticks===0) sound('ko')
+  if(game.phase==='finish' && game.ticks===0) {
+    sound('ko')
+    if(game.winner!==null) react(true)
+  }
 }
 
 function frame(now) {
@@ -420,7 +463,8 @@ function frame(now) {
       tick()
       bank-=1/60
     }
-    world.render(game,dt,shake,flashes)
+    applause=Math.max(0,applause-1.18*dt)
+    world.render(game,dt,shake,flashes,Math.min(1,applause))
     drawEffects(fx,world,game,dt)
     shake*=Math.exp(-16*dt)
     flashes=flashes.map(v=>v*Math.exp(-20*dt))

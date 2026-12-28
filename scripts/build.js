@@ -20,10 +20,13 @@ const assets = {
   commands, guideCss,
   css: read('src/style.css'), logo: read('assets/images/logo.svg'), script: result.outputFiles[0].text.replaceAll('</script', '<\\/script'),
   title: data('assets/images/faceoff.webp', 'image/webp'), stage: data('assets/images/bahia.webp', 'image/webp'),
+  rio: data('assets/images/rio.webp', 'image/webp'), iguacu: data('assets/images/iguacu.webp', 'image/webp'),
+  olinda: data('assets/images/olinda.webp', 'image/webp'),
   font: data('node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', 'font/woff2'),
   licenses: read('node_modules/three/LICENSE') + '\n' + read('node_modules/@fontsource/anton/LICENSE'),
   mare: data('assets/audio/mare.mp3', 'audio/mpeg'),
-  volta: data('assets/audio/volta.mp3', 'audio/mpeg')
+  volta: data('assets/audio/volta.mp3', 'audio/mpeg'),
+  cheer: data('assets/audio/cheer.wav', 'audio/wav')
 }
 const page = read('src/index.html').replace('{{css}}', () => assets.css)
   .replace(/{{(\w+)}}/g, (_, key) => assets[key])

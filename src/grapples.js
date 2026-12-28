@@ -44,13 +44,23 @@ function limb(base,end,pole,length,floor) {
   return middle.add(pole)
 }
 
-function joints({hip,lean,yaw,hands,feet},release) {
+function axes(lean,yaw,bank=0) {
+  const up = v(Math.sin(lean)*Math.cos(yaw),Math.cos(lean),Math.sin(lean)*Math.sin(yaw))
+  const side = v(-Math.sin(yaw),0,Math.cos(yaw))
+  if (bank) {
+    const axis = v(1,0)
+    up.applyAxisAngle(axis,bank)
+    side.applyAxisAngle(axis,bank)
+  }
+  return {up,side}
+}
+
+function joints({hip,lean,yaw,bank,hands,feet},release) {
   // Stand back up only after the landing silhouette has read.
   hip.lerp(v(0,.76),release)
   lean = mix(lean,.24,release)
   yaw *= 1-release
-  const up = v(Math.sin(lean)*Math.cos(yaw),Math.cos(lean),Math.sin(lean)*Math.sin(yaw))
-  const side = v(-Math.sin(yaw),0,Math.cos(yaw))
+  const {up,side} = axes(lean,yaw,bank)
   const front = up.clone().cross(side)
   const p = []
   for (let i=0; i<2; i++) {
@@ -60,6 +70,8 @@ function joints({hip,lean,yaw,hands,feet},release) {
     const hand = p[4+i] = hands[i].lerp(v(.37,1.04+.19*s,.23*s),release)
     const foot = p[10+i] = feet[i].lerp(v(.2*s,.09,.32*s),release)
     const elbow = side.clone().multiplyScalar(s).addScaledVector(up,.25).addScaledVector(front,-.25)
+    // Keep the elbows outside the grip as the rolling shoulder passes under it.
+    if (bank) elbow.z += 1.5*s*Math.abs(bank)
     p[2+i] = limb(p[i],hand,elbow,.29,.14)
     p[8+i] = limb(p[6+i],foot,front.clone().addScaledVector(side,.45*s),.419,.09)
     const toe = foot.clone().sub(p[8+i]).setLength(.19)
@@ -103,25 +115,26 @@ function owl(t,d,miss,caught) {
 }
 
 // 追月: time from the grip, hip XYZ relative to the pair midpoint, forward
-// pitch, then each ankle's offset along the hip and height above the floor.
-// Both bodies face their own +X. Keep the camera and roots on the same side.
+// pitch, then each ankle's X offset and height. The wolf also banks the
+// shoulders, turns around the grip and scissors the legs on separate arcs.
 function flight(keys) {
-  return new CubicInterpolant(keys.map(k=>k[0]),keys.flatMap(k=>k.slice(1)),8)
+  return new CubicInterpolant(keys.map(k=>k[0]),keys.flatMap(k=>k.slice(1)),keys[0].length-1)
 }
 
 const wolf = flight([
-  [ 0,-.48,.74,-.08, .35,  .24,.09,-.20,.09],
-  [ 6,-.45,.82,-.12,1.18,  .21,.09,-.74,.91],
-  [10,-.41,.98,-.18,1.68, -.48,.79,-.54,1.49],
-  [14,-.32,1.11,-.24,2.32,-.39,1.79,-.54,1.70],
-  [17,-.13,1.12,-.25,3.12, .24,1.83,-.05,1.90],
-  [21, .04,.84,-.28,4.63,  .42,.78, .49,.98],
-  [26, .12,.34,-.24,5.25,  .48,.10, .24,.12],
-  [31, .04,.22,-.20,4.97,  .26,.58, .31,.27],
-  [35,-.04,.22,-.20,4.87,  .02,.87, .26,.52],
-  [39,-.05,.22,-.20,4.84,  .23,.43, .34,.16],
-  [43, .08,.22,-.24,4.81,  .43,.23, .32,.11],
-  [47, .32,.21,-.27,4.79,  .64,.09, .56,.09],
+  // Hip and pitch         Ankles X/Y          Yaw, bank, ankle Z offsets
+  [ 0,-.48,.74,-.08, .35,  .24,.09,-.20,.09,   0,   0,    .16,-.16],
+  [ 6,-.42,.74,-.30,1.18,  .18,.09,-.63,.91,  .67,-.48,  .35,-.42],
+  [10,-.32,.95,-.51,1.68, -.40,.79,-.51,1.49, .68,-.72,  .18,-.37],
+  [14,-.17,1.11,-.63,2.32,-.37,1.80,-.34,1.70,.33,-.98,  .15,-.27],
+  [17,-.01,1.12,-.68,3.12, .09,1.94,-.47,1.56,-.16,-1.02,-.16,-.37],
+  [21, .14,.84,-.58,4.28,  .28,.92, .36,1.12,-1.0,-.48, -.56,-.34],
+  [26, .12,.34,-.43,5.25,  .48,.10, .24,.21, -.42,-.34,  .05,-.25],
+  [31, .04,.22,-.23,4.97,  .26,.58, .31,.27,   0,   0,    .16,-.16],
+  [35,-.04,.22,-.20,4.87,  .02,.87, .26,.52,   0,   0,    .16,-.16],
+  [39,-.05,.22,-.20,4.84,  .23,.43, .34,.16,   0,   0,    .16,-.16],
+  [43, .08,.22,-.24,4.81,  .43,.23, .32,.11,   0,   0,    .16,-.16],
+  [47, .32,.21,-.27,4.79,  .64,.09, .56,.09,   0,   0,    .16,-.16],
 ])
 const partner = flight([
   [ 0,-.52,.78, .07, .12, .21,.09,-.18,.09],
@@ -137,9 +150,9 @@ const partner = flight([
 
 function moon(t,d,miss,caught) {
   const a = wolf.evaluate(t), b = partner.evaluate(t)
-  const [x,y,z,pitch,ax,ay,bx,by] = caught ? b : a
+  const [x,y,z,pitch,ax,ay,bx,by,yaw=0,bank=0,az=.16,bz=-.16] = caught ? b : a
   const hip = v(d/2+x,y,z)
-  const feet = [v(hip.x+ax,ay,z+.16),v(hip.x+bx,by,z-.16)]
+  const feet = [v(hip.x+ax,ay,z+az),v(hip.x+bx,by,z+bz)]
   const reach = beat(t,-19,0)
   const grip = pair(s=>v(.29,.91,.31*s).lerp(v(d/2,1.19,.196*s),reach))
   if (t<0 && !caught) {
@@ -151,6 +164,9 @@ function moon(t,d,miss,caught) {
     const roll = pitch - 2*Math.PI
     hip.x = .14+.53*u
     hip.y -= .18*beat(t,3,11)*(1-beat(t,20,26))
+    hip.z = -.08-.1*u
+    feet[0].z = hip.z+.16
+    feet[1].z = hip.z-.16
     const hands = pair(s=>grip[s>0?0:1].lerp(v(.91,.14,.26*s),beat(t,0,10)))
     return body(hip,roll,0,hands,feet)
   }
@@ -159,19 +175,21 @@ function moon(t,d,miss,caught) {
     feet[0].lerp(v(d/2-.31,.09,.32),plant)
     feet[1].lerp(v(d/2-.70,.09,0),plant)
   }
-  // Share wrist targets while the first body folds under the second.
+  // Pair the wrists between corresponding shoulders. As the wolf turns,
+  // the two grips tilt together while the standing player's feet stay put.
   const [wx,wy,wz,wa] = a
   const [px,py,pz,pa] = b
-  const hold = v(d/2+(wx-px+.456*(Math.sin(wa)-Math.sin(pa)))/2,
-    (wy+py+.456*(Math.cos(wa)+Math.cos(pa)))/2,(wz+pz)/2)
+  const {up,side} = axes(wa,a[8],a[9])
+  const shoulder = v(d/2+wx,wy,wz).addScaledVector(up,.456)
+  const other = v(d/2-px-.456*Math.sin(pa),py+.456*Math.cos(pa),pz)
   const hands = pair(s=>{
-    const h = caught ? opposite(hold,d) : hold.clone()
-    h.z += .196*s
+    const hold = shoulder.clone().addScaledVector(side,.196*s).lerp(other.clone().add(v(0,0,.196*s)),.5)
+    const h = caught ? opposite(hold,d) : hold
     return h.lerp(v(hip.x-.08,.14,z+.42*s),beat(t,39,47))
   })
   // One sole supports the other hip as the second pair of feet leaves.
   if (!caught) feet[0].lerp(v(d/2-px,py-.13,pz-.11),beat(t,26,31)*(1-beat(t,35,40)))
-  return body(hip,pitch-2*Math.PI,0,hands,feet)
+  return {hip,lean:pitch-2*Math.PI,yaw,bank,hands,feet}
 }
 
 function seated(t,d,miss,caught) {

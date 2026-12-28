@@ -42,6 +42,26 @@ test('the owl turns sideways, inverts before the partner bends and holds the cro
   }
 })
 
+test('追月 rolls around the side of the standing partner before settling into the low support', () => {
+  for (const side of [-1,1]) for (const d of [1.12,1.39]) {
+    const at = t => pair('Vizinho',t,side,d)[0]
+    const takeoff = at(14), swing = at(17), turn = at(21), low = at(26)
+    // A forward somersault would keep both shoulders level and the feet
+    // in the same depth plane as the hips throughout the descent.
+    assert.ok(Math.abs(takeoff[0].y - takeoff[1].y) > .24)
+    assert.ok(Math.abs(swing[6].y - swing[7].y) > .12)
+    assert.ok((hip(swing).z - hip(at(0)).z)*side < -.48)
+    assert.ok(Math.abs(swing[10].y - swing[11].y) > .25)
+    for (const tick of [19,20,21,22]) {
+      const p = at(tick)
+      assert.ok((middle(p,10).z-hip(p).z)*side < -.26)
+    }
+    assert.ok((shoulders(turn).z-hip(turn).z)*side > .28)
+    assert.ok(hip(low).z*side < -.32 && hip(low).y < .4)
+    assert.ok(Math.min(low[10].y,low[11].y) < .12)
+  }
+})
+
 test('追月 keeps the grip through two distinct flips and holds only the second landing', () => {
   for (const side of [-1,1]) for (const d of [1.12,1.39]) {
     const at = t => pair('Vizinho',t,side,d)

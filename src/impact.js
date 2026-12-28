@@ -62,7 +62,7 @@ export function sound(type,move) {
 function cue(c,project,game,p,i) {
   if(p.grabbed) return
   const move=superStrike(p)||p.superMove||MOVES[p.action]
-  const attack=move?.damage && !p.feint && (!p.contact || game.freeze) && p.frame<=move.end
+  const attack=move?.damage && !p.feint && (!p.contact || game.freeze || move.period) && p.frame<=move.end
   if(!attack) {
     const other=game.players[1-i]
     if((!i && game.mode!=='pvp') || other.duration || !opening(p)) return
@@ -86,7 +86,7 @@ function cue(c,project,game,p,i) {
   }
   const {start}=p.superMove?move:attackWindow(p)
   // Aú can threaten a second time after the first leg has passed.
-  const from=move.kind==='double' && move.sweep<0 ? p.superMove.start+8 :
+  const from=move.period ? start-p.superMove.start :
     p.action==='au' && start>move.start ? move.start+4 : 0
   const progress=Math.min(1,(p.frame-from)/(start-from))
   const active=p.frame>=start
@@ -133,7 +133,8 @@ function cue(c,project,game,p,i) {
 
 function superEffect(c,project,p,i) {
   const s=p.superMove
-  if(p.grabbed || s.kind==='throw' || (s.kind==='bait' && !p.countered)) return
+  // A flat vertical arc would hide the horizontal leg crossing in the flare.
+  if(p.grabbed || s.kind==='throw' || s.kind==='double' || (s.kind==='bait' && !p.countered)) return
   const t=p.frame-superStrike(p).start
   const [x,y]=project(p.x,s.height==='low'?.22:1,p.z)
   const accent=i?'#ff734a':'#6dfff3'

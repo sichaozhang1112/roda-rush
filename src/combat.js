@@ -133,7 +133,7 @@ export function defense(attack) {
 }
 
 export function opening(f) {
-  if (f.action === 'super') return !f.grabbed && f.frame > f.superMove.end && !f.contact
+  if (f.action === 'super') return !f.grabbed && f.frame > (superStrike(f) || f.superMove).end && !f.contact
   if (!f.duration) {
     // Both feet pass through parallel every half step as the guard changes arms.
     const beat = f.ginga % 35
@@ -271,7 +271,7 @@ function cpu(m) {
   if (incoming?.damage && !enemy.contact && enemy.frame <= incoming.end) {
     if (distance > incoming.reach + incoming.advance) return {}
     // Read the leg after it starts moving. Make one decision per wind-up.
-    if (enemy.frame < 6) {
+    if (enemy.frame < (incoming.period ? incoming.start-18 : 6)) {
       m.think = 3
       return {}
     }
@@ -298,7 +298,7 @@ function cpu(m) {
   return { button: 'kick', dir: choice < .9 ? 1 : 0 }
 }
 
-function buffer(f, input, freeze, opponent) {
+function buffer(f, input, freeze) {
   const {dir = 0, depth = 0, button} = input
   if (f.action === 'super' || f.action === 'caught') {
     f.down = depth > 0
@@ -330,12 +330,6 @@ function buffer(f, input, freeze, opponent) {
     f.feint = true
     if (f.from) f.stamina += followCost
     trackFeint(f)
-    return
-  }
-  // The opposite sweep calls for a new support on the other side.
-  if (opponent.superMove?.kind === 'double' && opponent.frame >= opponent.superMove.start+8 &&
-      f.action === 'negativa' && f.frame >= 8 && button === 'trick' && dir === -f.side && !f.pending.length) {
-    f.pending.push({ reverse: true, side: dir })
     return
   }
   let move = 'au'
@@ -398,7 +392,7 @@ function update(m, input, player, events, axis, exposed) {
     events.push({type:'whiff', player, move:'super'})
   } else if (pending || exit) {
     const special = pending?.signature
-    const linked = pending?.reverse ? 'negativa' : special?.to || links[f.action]?.[pending?.move] || exit
+    const linked = special?.to || links[f.action]?.[pending?.move] || exit
     const done = f.frame >= f.duration
     const current = MOVES[f.action]
     const quick = !special && quickLink(f)
@@ -452,14 +446,16 @@ function update(m, input, player, events, axis, exposed) {
   if (f.feint) return 0
   if (f.action === 'super') {
     const s = f.superMove
-    if (s.kind === 'double' && f.frame === s.start+8) f.contact = ''
+    if (f.frame === s.period) f.contact = ''
     if (f.frame < s.lock) f.yaw = axis + player * Math.PI
     const lock = s.lock || 0
-    if (f.frame >= lock && f.frame < s.start) {
-      const stride = s.advance / (s.start-lock)
+    // Finish stepping before a hand carries the body's weight.
+    const travel = s.travel || s.start
+    if (f.frame >= lock && f.frame < travel) {
+      const stride = s.advance / (travel-lock)
       f.x += Math.cos(f.yaw)*stride
       f.z += Math.sin(f.yaw)*stride
-      return f.side * (s.shift || 0) / (s.start-lock)
+      return f.side * (s.shift || 0) / (travel-lock)
     }
     return 0
   }
@@ -655,13 +651,13 @@ function resolve(m, { type, player, move }, spec) {
     target.evaded = true
     target.avoided = move
     target.evadeFrame = target.frame
-    m.freeze = Math.max(m.freeze, 3)
+    m.freeze = Math.max(m.freeze, Math.min(3,spec.stop))
     return
   }
   f.hitDistance = Math.hypot(target.x - f.x, target.z - f.z)
   f.hitFrame = f.frame
   const percent = powerPercent[f.profile.power]
-  const budget = spec.kind === 'double' ? Math.min(f.superBudget, spec.sweep > 0 ? 16 : 32) : f.superBudget
+  const budget = spec.partDamage ? Math.min(f.superBudget, spec.partDamage) : f.superBudget
   const damage = move === 'super' ? budget : Math.round(spec.damage * (type === 'graze' ? 25 : percent) / 100)
   damageTarget(m,player,damage,type)
   if (type === 'graze') return
@@ -729,7 +725,7 @@ export function step(m, inputs = []) {
   if (m.mode === 'cpu') controls[1] = m.freeze ? {} : cpu(m)
   if (m.mode === 'drill') controls[1] = m.freeze ? {} : drill(m)
   m.players.forEach((f, i) => {
-    if (!f.dummy) buffer(f, controls[i], m.freeze, m.players[1-i])
+    if (!f.dummy) buffer(f, controls[i], m.freeze)
   })
   if (m.freeze) {
     m.freeze--

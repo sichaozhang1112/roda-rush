@@ -1,5 +1,8 @@
 import { supers } from './supers.js'
 
+// The reference returns to the same two-palm support about every .93 s.
+const flarePeriod = 56
+
 // The primary strike is measured from the advancing root. Each line locks
 // at launch unless a move explicitly turns through its last planted step.
 function kick(height, sweep, reach, width, advance, start = 26) {
@@ -26,7 +29,8 @@ const moves = {
   Boiadeiro: { ...kick('mid',0,1.48,.28,.96,28), lock:12, push:.92 },
   Reverso: kick('high',-1,1.58,.72,.22),
   Luneta: { ...kick('mid',0,1.94,.24,.24,28), kind:'tip', minReach:1.58 },
-  Lagartixa: { ...kick('low',1,1.55,.80,.22), kind:'double', frames:80, push:0, stun:8, stop:3 },
+  Lagartixa: { ...kick('mid',1,1.43,.54,.22), kind:'double', period:flarePeriod, frames:2*flarePeriod+22,
+    travel:8, partDamage:16, push:0, stun:8, stop:0 },
   Foguetinho: kick('high',1,1.59,.31,.86),
   'Tapa de gata': kick('high',-1,1.43,.58,.41,24),
   Passarinho: kick('mid',1,1.52,.45,.39,24),
@@ -48,8 +52,8 @@ export function finisher(fighter) {
   return { ...supers[fighter], ...moves[fighter] }
 }
 
-// Return the live collision and telegraph together. The second low sweep
-// is a fresh threat, even if the first missed or was successfully evaded.
+// Each circuit crosses the same line in the same direction. Use its own
+// clock for the telegraph and damage, even when the first circuit misses.
 export function superStrike(f) {
   const s = f.superMove
   if (!s || f.action !== 'super' || f.grabbed) return
@@ -57,8 +61,8 @@ export function superStrike(f) {
     if (!f.countered) return
     return { ...s, start:s.start+12, end:s.start+16, sweep:s.fighter==='Tchua' ? -1 : 1 }
   }
-  if (s.kind === 'double' && f.frame >= s.start+8) {
-    return { ...s, start:s.start+24, end:s.start+28, sweep:-1, push:.44, stun:20, stop:7 }
+  if (s.period && f.frame >= s.period) {
+    return { ...s, start:s.start+s.period, end:s.end+s.period, partDamage:s.damage-s.partDamage, push:.44, stun:20 }
   }
   return s
 }

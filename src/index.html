@@ -91,6 +91,13 @@
         <span><kbd>T</kbd> 切换假人　<kbd>Tab</kbd> 查招　<kbd>R</kbd> 重置</span>
       </div>
     </div>
+    <div id="venues" role="group" aria-label="选择场地">
+      <b>场地</b>
+      <button data-venue="0" aria-keyshortcuts="1" aria-pressed="true"><kbd>1</kbd>巴伊亚海湾</button>
+      <button data-venue="1" aria-keyshortcuts="2" aria-pressed="false"><kbd>2</kbd>里约月夜</button>
+      <button data-venue="2" aria-keyshortcuts="3" aria-pressed="false"><kbd>3</kbd>伊瓜苏晨雾</button>
+      <button data-venue="3" aria-keyshortcuts="4" aria-pressed="false"><kbd>4</kbd>奥林达灯节</button>
+    </div>
     <button id="battle" class="action"><span>开战</span> <kbd>Enter</kbd></button>
   </section>
   <section id="overlay" hidden>
@@ -116,6 +123,7 @@
     <button id="full" aria-label="全屏" title="全屏"><svg viewBox="0 0 28 28" style="fill:none;stroke:currentColor;stroke-width:3"><path d="M4 11V5h7m6 0h7v6M4 17v6h7m6 0h7v-6"/></svg></button>
   </aside>
   <div id="error" role="alert" hidden></div>
+  <audio id="cheer" preload="auto" src="{{cheer}}"></audio>
   <audio id="music" loop preload="auto">
     <source src="{{mare}}" type="audio/mpeg" data-title="Maré Alta">
     <source src="{{volta}}" type="audio/mpeg" data-title="Volta do Sol">

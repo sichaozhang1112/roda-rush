@@ -26,7 +26,7 @@ const outline = new T.ShaderMaterial({
 function celShader() {
   return new T.ShaderMaterial({
     vertexColors:true,
-    uniforms:{flash:{value:0}},
+    uniforms:{flash:{value:0},fade:{value:1}},
     vertexShader:`varying vec3 col, n;
       void main(){
         col=color;
@@ -34,7 +34,7 @@ function celShader() {
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`varying vec3 col, n;
-      uniform float flash;
+      uniform float flash,fade;
       void main(){
         vec3 N=normalize(n);
         float light=dot(N,normalize(vec3(-.42,.88,.60)));
@@ -42,7 +42,7 @@ function celShader() {
         c+=vec3(.04,.03,.11)*(1.-max(light,0.));
         if(N.z<.42 && N.y>-.48) c+=vec3(.29,.14,.047);
         if(N.z<.26 && N.y>-.18) c=mix(c,vec3(1.,.8,.32),.65);
-        gl_FragColor=vec4(mix(c,vec3(1.,.93,.62),flash),1.);
+        gl_FragColor=vec4(mix(c,vec3(1.,.93,.62),flash),fade);
       }`
   })
 }
@@ -706,5 +706,10 @@ export function fighter(index) {
       part.rotation.set(.21+i*.21,0,1.79+i*.51+.21*Math.sin(time*8+i))
     })
   }
-  return {root,update,feet,head,hips}
+  function audienceParts() {
+    const skull=hat ? head.clone(false) : head
+    if(hat) skull.geometry=mergeGeometries([head.geometry,hat.geometry.clone().translate(0,hinge,0)])
+    return [skull,neck,chest,hips,...limbs.flatMap(({arm,forearm,paw,thigh,shin,foot})=>[arm,forearm,paw,thigh,shin,foot])]
+  }
+  return {root,update,feet,head,hips,audienceParts}
 }

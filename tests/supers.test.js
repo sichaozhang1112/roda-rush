@@ -358,33 +358,47 @@ test('counter poses require a committed kick at the right height during the invi
   }
 })
 
-test('Lagartixa leaves an actionable gap after the 16-point sweep before reversing for 32', () => {
-  for (const evade of [false, true]) {
-    const m = match(12)
-    const [f, target] = m.players
-    start(m)
-    until(m, () => target.hp < 100)
-    assert.equal(target.hp, 84)
-    until(m, () => !target.duration)
-    if (evade) tap(m, 1, '←+L')
-    until(m, () => f.action !== 'super', 180)
-    assert.equal(target.hp, evade ? 84 : 52)
+test('Lagartixa hits once per full circle and leaves enough time to answer the second', () => {
+  for (const player of [0,1]) for (const defense of ['none','mid','wrong side','low','retreat']) {
+    const m = match(12,player)
+    const f = m.players[player], target = m.players[1-player]
+    const move = start(m,player)
+    const hits = []
+    for (let i=0; i<160 && f.action === 'super'; i++) {
+      const next = f.frame+1
+      const response = {
+        mid: { button:'dodge', depth:1 },
+        'wrong side': { button:'dodge', depth:-1 },
+        low: { button:'trick', dir:1 },
+      }[defense]
+      const input = defense==='retreat' && next>=60 ? {dir:f.face} : next===78 ? response : {}
+      for (const e of step(m,{[1-player]: input})) if (e.type==='hit') hits.push([next,target.hp])
+      if (next===45) assert.equal(target.duration,0)
+      assert.equal(m.freeze,0,'the legs keep circling through contact')
+    }
+    assert.equal(move.period,56)
+    assert.deepEqual(hits, ['mid','retreat'].includes(defense) ? [[26,84]] : [[26,84],[82,52]], defense)
+    assert.equal(f.action,'idle')
   }
 })
 
-test('both sweeps are evadable by switching support to follow the reversed leg', () => {
-  for (const player of [0, 1]) {
-    const m = match(12, player)
-    const [f, target] = [m.players[player], m.players[1-player]]
-    const move = start(m, player)
-    run(m, move.start - 4)
-    tap(m, 1-player, player ? 'D+H' : '→+L')
-    until(m, () => target.evaded)
-    until(m, () => f.frame === move.start + 16)
-    tap(m, 1-player, player ? 'A+H' : '←+L')
-    assert.equal(target.evaded, false)
-    until(m, () => target.evaded)
-    assert.equal(target.hp, 100)
+test('both passes are evadable on the same side when the defender steps back onto the line', () => {
+  for (const player of [0,1]) {
+    const m = match(12,player)
+    const f = m.players[player], target = m.players[1-player]
+    const move = start(m,player)
+    const dodge = player ? 'S+G' : '↓+K'
+    run(m,move.start-5)
+    tap(m,1-player,dodge)
+    until(m,()=>target.evaded)
+    until(m,()=>f.frame===55)
+    run(m,15,{[1-player]:{depth:-1}})
+    until(m,()=>f.frame===77)
+    tap(m,1-player,dodge)
+    assert.equal(target.evaded,false)
+    until(m,()=>target.evaded)
+    assert.equal(f.frame,82)
+    assert.equal(target.hp,100)
   }
 })
 

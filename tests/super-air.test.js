@@ -25,12 +25,49 @@ test('the active foot crosses the advertised height and direction on either side
   }
 })
 
-test('Lagartixa changes support before reversing the second sweep; Facão only lifts on hit', () => {
-  const first = at('Lagartixa',0), transfer = at('Lagartixa',12), second = at('Lagartixa',24)
-  assert.ok(first[4].y < .16 && first[5].y > .5 && first[12].y < .11)
-  assert.ok(transfer[4].y < .16 && transfer[5].y < .16)
-  assert.ok(second[5].y < .16 && second[4].y > .5 && second[13].y < .11)
-  assert.ok(second[12].x > .9 && second[12].y < .12 && at('Lagartixa',28)[12].z < second[12].z-.5)
+test('Lagartixa keeps two straight-legged circles airborne over alternating fixed palms', () => {
+  const {start,period} = finisher('Lagartixa')
+  const frame = n => at('Lagartixa',n-start)
+  const base = frame(8), winding = [0,0]
+  let previous = base
+  for (let n=9; n<=8+2*period; n++) {
+    const p = frame(n)
+    assert.ok(Math.min(p[4].y,p[5].y) < .15 && p.slice(10).every(j=>j.y>.20))
+    for (const i of [0,1]) {
+      if (p[4+i].y===.14) assert.ok(p[4+i].distanceTo(base[4+i]) < .001)
+      assert.ok(p[6+i].y > .38 && p[6+i].distanceTo(p[10+i]) > .83)
+      const a = previous[12+i], b = p[12+i]
+      const delta = Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z)
+      assert.ok(delta>0 && delta<.4, 'continuous spin at tick '+n)
+      winding[i] += delta
+    }
+    previous = p
+  }
+  for (const turn of winding) assert.ok(Math.abs(turn-4*Math.PI) < .001)
+  for (const cycle of [0,period]) {
+    const v = frame(34+cycle), back = frame(62+cycle)
+    assert.ok(v[4].y<.15 && v[5].y<.15 && v[13].x-v[12].x>1.9)
+    assert.ok(v[12].y>.9 && v[13].y>.9 && back[12].z<-.9 && back[13].z<-.9)
+    assert.ok(back[6].y>back[0].y && v[6].y<v[0].y)
+    assert.ok(frame(20+cycle)[5].y>1 && frame(48+cycle)[4].y>1)
+  }
+})
+
+test('both flares pass the same mid-height target from left to right for either player', () => {
+  const {period} = finisher('Lagartixa')
+  for (const side of [-1,1]) for (const beat of [0,period]) {
+    let prior
+    for (let tick=0; tick<=4; tick++) {
+      const toe = at('Lagartixa',beat+tick,side)[13]
+      assert.ok(toe.x>1.1 && Math.abs(toe.y-1.05)<.18 && Math.abs(toe.z)<.2)
+      const screenX = side*toe.x*Math.cos(.41)+toe.z*Math.sin(.41)
+      if (prior!==undefined) assert.ok(screenX>prior)
+      prior = screenX
+    }
+  }
+})
+
+test('Facão only lifts on hit and Manteiga stays in the bridge', () => {
   const lift = at('Facão',14)
   assert.ok(lift[12].y > 1.35 && lift[4].y > .4 && lift[5].y > .4)
   assert.ok(at('Facão',14,1,'evade').slice(12).every(toe=>toe.y < .5))

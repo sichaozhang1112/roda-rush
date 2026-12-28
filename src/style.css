@@ -37,8 +37,12 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 @keyframes nudge{to{translate:-.41cqw 0}}
 #help,#guide{font-size:1.18cqw;padding:.56cqw 1.27cqw;letter-spacing:.07cqw;background:#130f1ef5;transform:skewX(-9deg);gap:.56cqw}
 #help{margin-top:.28cqw}
-#fight{background:#88dffd}
-#sky{inset:-35% 0 auto;width:100%;height:114%;background:center bottom/100% 100% url('{{stage}}')}
+#game{--bahia:url('{{stage}}');--rio:url('{{rio}}');--iguacu:url('{{iguacu}}');--olinda:url('{{olinda}}')}
+#fight{background:#88dffd;--panorama:var(--bahia)}
+#sky{inset:-35% 0 auto;width:100%;height:114%}
+#fight[data-venue="1"] #sky{--panorama:var(--rio);top:-16%;height:108%}
+#fight[data-venue="2"] #sky{--panorama:var(--iguacu);top:-22%;height:108%}
+#fight[data-venue="3"] #sky{--panorama:var(--olinda);top:-17%;height:108%}
 .hud{font-family:Anton;background:linear-gradient(#0e112b45,transparent 17%,transparent 81%,#190f244d);pointer-events:none}
 .hud button{pointer-events:auto}
 #pause{position:absolute;top:10cqw;right:2.5cqw;width:2.6cqw;height:2.6cqw;transform:skewX(-10deg);opacity:.9}
@@ -146,7 +150,19 @@ kbd{display:inline-grid;place-items:center;padding:.18em .4em;border:.094cqw sol
 .opponent .faces img{transform:skew(8deg) scaleX(-1)}
 .faces button:hover{filter:brightness(1.13)}
 .faces button[aria-pressed=true]{scale:1.14;outline:.27cqw solid var(--accent);filter:none;z-index:1}
-.pick p{position:absolute;bottom:.8cqw;width:100%;font-size:.99cqw;margin:0}
+.pick p{position:absolute;bottom:.8cqw;font-size:.99cqw;margin:0}
+.pick.opponent p{right:0}
+#venues{position:absolute;bottom:.38cqw;left:50%;transform:translateX(-50%) skewX(-8deg);display:flex;align-items:center;gap:.4cqw;white-space:nowrap}
+#venues b{font-size:1.1cqw;margin-right:.25cqw}
+#venues [data-venue="0"]{--scene:var(--bahia)}
+#venues [data-venue="1"]{--scene:var(--rio)}
+#venues [data-venue="2"]{--scene:var(--iguacu)}
+#venues [data-venue="3"]{--scene:var(--olinda)}
+#venues button{height:2.76cqw;padding-right:.55cqw;gap:.44cqw;font-size:1.1cqw;background:#2d263f;border:.15cqw solid #605675}
+#venues button:before{content:"";width:4.05cqw;height:100%;background:center/cover var(--scene)}
+#venues kbd{font-size:.94cqw;min-width:1.45cqw}
+#venues button:is(:hover,:focus-visible){border-color:var(--yellow)}
+#venues button[aria-pressed=true]{color:var(--black);background:var(--yellow);border-color:var(--yellow);box-shadow:0 .2cqw #ef4226}
 .training #practice-info{position:absolute;bottom:4cqw;right:5%;width:90%;height:10.1cqw;display:grid;align-content:center;gap:.64cqw;background:#100e1be8;border-left:.32cqw solid var(--yellow);transform:skew(-8deg);font-size:1.25cqw;font-weight:700}
 #practice-info strong{font-size:1.75cqw;color:var(--yellow)}
 #practice-info span:last-child{font-size:1.08cqw}

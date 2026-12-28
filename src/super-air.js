@@ -43,21 +43,44 @@ function foot(p,i,ankle,tip=v(.19,0,0),pole=v(1,.5,i ? -.28 : .28)) {
   p[12+i] = ankle.clone().add(tip.setLength(.19))
 }
 
-// The first leg brushes the floor while the folded leg carries the weight.
-// Plant the other hand before reversing the sweep and exchanging the feet.
-function sweep(t,reverse) {
-  const swap = reverse ? ease((t-7)/10) : 1
-  const p = body(.10,.42+.08*sin(PI*swap),1.48,.53*(1-2*swap))
+// Facão brushes the floor with one leg while the folded leg carries the weight.
+function sweep(t) {
+  const p = body(.10,.42,1.48,-.53)
+  const angle = -Math.max(-1.85,Math.min(1.85,(t-1)*.18))
+  hand(p,0,v(-.43,.14,.28))
+  hand(p,1,v(-.43,.69,-.49))
+  foot(p,0,arc(angle,.10,.76).add(v(.12,0,0)),arc(angle,0,.19),v(.45,.42,.36))
+  foot(p,1,v(.04,.09,-.22),v(.18,0,-.06),v(.45,.42,-.36))
+  return p
+}
+
+// One circuit passes through the open V in front, a single-hand transfer,
+// the folded-forward straddle behind the palms and the opposite hand.
+function flare(f,sample) {
+  const {start,period} = f.superMove
+  const a = 2*PI*(f.frame-start-2)/period-.66
+  const x = sin(a), z = cos(a)
+  const spine = v(.91*x,.51*z,-.83*z-.18*x*x).normalize()
+  const across = v(-1,.90*x,0).projectOnPlane(spine).normalize()
+  const center = v(.05*x,.68+.09*x*x,-.02*z)
+  const hips = center.clone().addScaledVector(spine,-.45)
+  const p = []
   for (let i=0; i<2; i++) {
     const s = i ? -1 : 1
-    const reach = i ? 1-swap : swap
-    const beat = t-1-(reverse && !i ? 24 : 0)
-    const angle = -s*Math.max(-1.85,Math.min(1.85,beat*.18))
-    const free = reverse ? ease((Math.abs(beat)-4)/7) : reach
-    hand(p,i,v(-.43,.14+.55*(1-free),s*(.28+.21*(1-free))))
-    const ankle = v(.04,.09,s*.22).lerp(arc(angle,.10,.76).add(v(.12,0,0)),reach)
-    foot(p,i,ankle,v(.18,0,s*.06).lerp(arc(angle,0,.19),reach),v(.45,.42,s*.36))
+    p[i] = center.clone().addScaledVector(across,s*.196)
+    p[6+i] = hips.clone().addScaledVector(across,s*.10)
+    const lift = ease((s*x-.32)/.55)
+    const high = p[i].clone().add(v(-s*.29,.39,-.21*z))
+    hand(p,i,v(-s*.23,.14,0).lerp(high,lift))
+    // Close the horizontal split as one straight leg vaults over the
+    // other. The low foot stays clear of the floor and both wrists.
+    const plane = a+s*(.66*z+.73-.14*(1-z)**2)
+    const pitch = .41*z+.125*z*z+.22*x**4+.62*(s*x)**7
+    const leg = arc(PI/2+plane,sin(pitch),cos(pitch))
+    foot(p,i,p[6+i].clone().addScaledVector(leg,.85),leg)
   }
+  if (f.frame<8) return mix(sample('role',.45,1),p,f.frame/8)
+  if (f.frame>8+2*period) return mix(p,sample('negativa',.52,1),(f.frame-8-2*period)/10)
   return p
 }
 
@@ -171,11 +194,9 @@ export function airPose(f,sample) {
   const {fighter:name,start} = f.superMove
   const t = f.frame-start
   switch (name) {
-    case 'Lagartixa':
-      if (t < -10) return mix(swapLimbs(sample('role',.39+.17*ease(f.frame/17),-1)),sweep(t,true),f.frame/16)
-      return mix(sweep(t,true),swapLimbs(sample('rasteira',.55+.45*ease((t-32)/20))),(t-30)/12)
+    case 'Lagartixa': return flare(f,sample)
     case 'Facão': {
-      const low = sweep(t,false)
+      const low = sweep(t)
       if (t < -9) return mix(swapLimbs(sample('compasso',.48-.21*ease(f.frame/17))),low,f.frame/17)
       if (f.contact!=='hit') return mix(low,swapLimbs(sample('rasteira',.59+.41*ease((t-9)/21))),(t-6)/13)
       const high = swapLimbs(sample('compasso',.42+.58*clamp((t-14)/24)))

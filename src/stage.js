@@ -3,6 +3,9 @@ import { fighter } from './fighter.js'
 import { dummy } from './dummy.js'
 import { roster } from './roster.js'
 import { victoryDetails } from './victory.js'
+import { createArena } from './terraces.js'
+import { createBand } from './band.js'
+import { createCrowd } from './crowd.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const tau = 2*Math.PI
@@ -123,23 +126,20 @@ function terrace(scene) {
   for(const [color,parts] of colors) {
     scene.add(new T.Mesh(mergeGeometries(parts),new T.MeshLambertMaterial({color})))
   }
-  scene.add(new T.HemisphereLight(0xfff8ef,0xe3c3ff,2.45))
 }
 
-// The original bay artwork and its reflection share a seam at each end.
-// Recycle a panel only after the entire panel has left the viewport.
+// The original bay wraps with its reflection. The three new paintings
+// keep their single moon, rainbow or church inside one panel as we turn.
 function panorama(bg) {
-  const image=getComputedStyle(bg).backgroundImage
-  bg.style.background='none'
   const panels=[1,-1].map(sign=>{
     const panel=document.createElement('div')
     Object.assign(panel.style,{position:'absolute',width:'120%',height:'100%',
-      backgroundImage:image,backgroundSize:'100% 100%',scale:sign+' 1'})
+      backgroundImage:'var(--panorama)',backgroundSize:'100% 100%',scale:sign+' 1'})
     bg.appendChild(panel)
     return panel
   })
-  return (angle,tilt)=>{
-    const offset=-1/12-angle*2/tau
+  return (angle,tilt,venue)=>{
+    const offset=-1/12-(venue ? .072*Math.sin(angle) : angle*2/tau)
     panels.forEach((panel,i)=>{
       const x=((offset+i+1)%2+2)%2-1
       panel.style.translate=(x*100)+'% 0'
@@ -148,13 +148,23 @@ function panorama(bg) {
   }
 }
 
+// Each performance has a seat on either side of the circle. Switch at
+// the tangent so a person never stands between the camera and the game.
+export function seatSide(x,z,angle) {
+  return z*Math.cos(angle)-x*Math.sin(angle)>0 ? -1 : 1
+}
+
 export function stage(canvas) {
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(35,16/9,.1,25)
-  terrace(scene)
+  const bay=new T.Group()
+  terrace(bay)
+  const arenas=[bay]
+  const skyLight=new T.HemisphereLight(0xfff8ef,0xe3c3ff,2.45)
+  scene.add(bay,skyLight)
   const sun=new T.DirectionalLight(0xffdd9b,1.65)
   sun.position.set(-2,7,-4)
   sun.castShadow=true
@@ -163,6 +173,29 @@ export function stage(canvas) {
   sun.shadow.mapSize.set(1536,1536)
   sun.shadow.bias=-.0004
   scene.add(sun)
+  const tones=[
+    [0xfff8ef,0xe3c3ff,0xffdd9b,2.45,1.65],
+    [0xcedfff,0xd2aafc,0xffe7cb,2.1,1.17],
+    [0xfff9eb,0xf5d79c,0xffefbe,2.45,1.65],
+    [0xffe7dd,0xffacca,0xffd19b,2.35,1.52],
+  ]
+  let venue=0
+  function setVenue(index) {
+    if(venue===index) return
+    if(!arenas[index]) {
+      arenas[index]=createArena(index-1)
+      scene.add(arenas[index])
+    }
+    arenas[venue].visible=false
+    venue=index
+    arenas[index].visible=true
+    const [top,low,warm,ambient,direct]=tones[index]
+    skyLight.color.setHex(top)
+    skyLight.groundColor.setHex(low)
+    skyLight.intensity=ambient
+    sun.color.setHex(warm)
+    sun.intensity=direct
+  }
   const fighters=[], feet=[], cache=[new Map(),new Map()]
   function modelFor(index,i) {
     if(!cache[i].has(index)) {
@@ -233,13 +266,44 @@ export function stage(canvas) {
   }
   const sky=panorama(document.getElementById('sky'))
   const view=.41
+  const band=createBand(), crowd=createCrowd()
+  band.root.scale.y=.85
+  crowd.root.scale.y=.87
+  scene.add(band.root,crowd.root)
+  const seats=[...band.root.children,...crowd.root.children].map(actor=>{
+    const {x,z}=actor.position.clone().applyAxisAngle(v(0,1,0),-view)
+    const paint=actor.children.find(c=>c.material.isShaderMaterial).material
+    const shade=actor.children.find(c=>c.material.isMeshBasicMaterial).material
+    return {actor,x,z,yaw:actor.rotation.y-view,fade:paint.uniforms.fade,shade}
+  })
+  const frustum=new T.Frustum(), projection=new T.Matrix4(), bounds=new T.Sphere(v(),1.45)
+  let beat=0
+  function audience(angle,dt,cheer) {
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    const nx=-Math.sin(angle), nz=Math.cos(angle)
+    for(const seat of seats) {
+      const {actor,x,z}=seat
+      const sign=seatSide(x,z,angle)
+      actor.position.set(sign*x,0,sign*z)
+      actor.rotation.y=seat.yaw+(sign<0 ? Math.PI : 0)
+      bounds.center.set(actor.position.x,1,actor.position.z)
+      // At the rim the tangent itself can be on screen. Fade the whole
+      // performer, instrument and contact shadow before changing sides.
+      const depth=Math.abs(x*nx+z*nz)
+      actor.visible=depth>.1 && frustum.intersectsSphere(bounds)
+      if(actor.visible) seat.fade.value=seat.shade.opacity=T.MathUtils.smoothstep(depth,.1,1.24)
+    }
+    beat+=dt
+    band.update(beat)
+    crowd.update(beat,cheer)
+  }
   let x=0, z=0, yaw=0, distance=5, lift=0, time=0
   function framePlayers(m,dt,shake) {
     if(m.phase==='select') {
       camera.position.set(0,1.3,6.06)
       camera.lookAt(0,.76,0)
-      sky(0,.19)
-      return
+      sky(0,venue ? .26 : .19,venue)
+      return 0
     }
     const [a,b]=m.players
     const span=Math.hypot(b.x-a.x,b.z-a.z)
@@ -271,10 +335,12 @@ export function stage(canvas) {
     const kick=shake*(random()-.5)
     camera.position.set(x-distance*rightZ,target+rise,z+distance*rightX)
     camera.lookAt(x+kick*rightX,target+shake*(random()-.5),z+kick*rightZ)
-    sky(angle-view+(x*rightX+z*rightZ)*.035,Math.atan2(rise,distance))
+    const tilt=Math.atan2(rise,distance)
+    sky(angle-view+(x*rightX+z*rightZ)*.035,venue ? .308+(tilt-.28)*.5 : tilt,venue)
+    return angle
   }
 
-  function render(m,dt,shake=0,flashes=[0,0]) {
+  function render(m,dt,shake=0,flashes=[0,0],cheer=0) {
     if(!fighters.length) setFighters([0,1])
     const width=canvas.clientWidth,height=canvas.clientHeight
     const ratio=Math.min(devicePixelRatio,1.6)
@@ -284,8 +350,9 @@ export function stage(canvas) {
       camera.updateProjectionMatrix()
     }
     if(!m.freeze) time+=dt
-    framePlayers(m,dt,shake)
+    const angle=framePlayers(m,dt,shake)
     camera.updateMatrixWorld()
+    audience(angle,dt,cheer)
     fighters.forEach((model,i)=>{
       const f=m.players[i]
       model.update(f,time,flashes[i])
@@ -311,5 +378,5 @@ export function stage(canvas) {
     const p=v(x,y,z).project(camera)
     return [(p.x+1)*800,(1-p.y)*450]
   }
-  return {render,project,feet,setFighters,portraits,dummyPortrait}
+  return {render,project,feet,setFighters,setVenue,portraits,dummyPortrait}
 }
