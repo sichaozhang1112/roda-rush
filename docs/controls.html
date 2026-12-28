@@ -57,6 +57,19 @@ footer a{color:inherit}
 .variant>div>*:not(kbd){min-width:0}
 .variant kbd{white-space:nowrap;flex-shrink:0}
 .variant small{text-align:right}
+.supers>div{display:flex;flex-wrap:wrap;gap:.8em;margin-bottom:.6em}
+.super-card{flex:1 1 22em;min-width:0;padding:.55em .72em;background:var(--shade);border-top:.22em solid var(--accent);break-inside:avoid}
+.super-card>div{display:flex;align-items:center;flex-wrap:wrap;gap:.45em}
+.super-card strong{font-size:1.1em}
+.super-card small{margin-left:auto;font-size:.94em}
+.super-card .super-keys{margin:.38em 0}
+.super-keys kbd:first-of-type,.super-keys kbd:last-of-type{margin:0;padding:0;border:0;font-size:1.04em;line-height:1.55}
+.super-keys mark{padding:.14em .42em;background:#8af4bc;color:#112b26;border-radius:.2em}
+.super-card p{font-size:.94em;line-height:1.48}
+.super-card p:last-child{color:var(--muted)}
+.super-link{font-size:.92em;white-space:nowrap}
+#commands #move-ginga:has(.supers:not([hidden])) .branch{padding-block:.29em}
+#commands #move-ginga:has(.supers:not([hidden])) h4{margin-top:.5em}
 
 .guide-players{display:flex;gap:1em;flex-wrap:wrap;margin:0 0 1.3em}
 .guide-players label{font-weight:800;color:var(--one)}
@@ -93,10 +106,97 @@ footer a{color:inherit}
   <label>1P 使用角色 <select><option value="">仅公共动作</option><option>Mascote</option><option>Suave</option><option>Vizinho</option><option>Espiã</option><option>Corujinha</option><option>Sessenta</option><option>Tchua</option><option>Cochilo</option><option>Montanha</option><option>Boiadeiro</option><option>Reverso</option><option>Luneta</option><option>Lagartixa</option><option>Foguetinho</option><option>Tapa de gata</option><option>Passarinho</option><option>Facão</option><option>Ninho</option><option>Minha Velha</option><option>Missionária</option><option>Águia</option><option>Lampião</option><option>Alma</option><option>Muralha</option><option>Manteiga</option><option>Boneca</option><option>carnaval</option><option>Piripiri</option></select></label>
   <label>2P 使用角色 <select><option value="">仅公共动作</option><option>Mascote</option><option>Suave</option><option>Vizinho</option><option>Espiã</option><option>Corujinha</option><option>Sessenta</option><option>Tchua</option><option>Cochilo</option><option>Montanha</option><option>Boiadeiro</option><option>Reverso</option><option>Luneta</option><option>Lagartixa</option><option>Foguetinho</option><option>Tapa de gata</option><option>Passarinho</option><option>Facão</option><option>Ninho</option><option>Minha Velha</option><option>Missionária</option><option>Águia</option><option>Lampião</option><option>Alma</option><option>Muralha</option><option>Manteiga</option><option>Boneca</option><option>carnaval</option><option>Piripiri</option></select></label>
 </div>
-<article class="move-guide"><div class="move-index"><h4>起手与踢击</h4><div><a href="#move-ginga" data-view="ginga">摇摆步</a><a href="#move-frente" data-view="frente">前半月踢</a><a href="#move-martelo" data-view="martelo">锤踢</a><a href="#move-queixada" data-view="queixada">下颌踢</a><a href="#move-armada" data-view="armada">回旋踢</a><a href="#move-compasso" data-view="compasso">罗盘半月踢</a><a href="#move-parafuso" data-view="parafuso">螺旋踢</a><a href="#move-presa" data-view="presa">锁定半月踢</a><a href="#move-pulada" data-view="pulada">跳跃回旋踢</a><a href="#move-rasteira" data-view="rasteira">扫腿</a></div><h4>闪避与地面</h4><div><a href="#move-cocorinha" data-view="cocorinha">蹲闪</a><a href="#move-lateral" data-view="lateral">侧闪</a><a href="#move-tras" data-view="tras">后撤闪</a><a href="#move-baixa" data-view="baixa">低位闪</a><a href="#move-negativa" data-view="negativa">低姿防守</a><a href="#move-rins" data-view="rins">肾跌 QDR</a><a href="#move-ponte" data-view="ponte">桥</a><a href="#move-leao" data-view="leao">狮子</a><a href="#move-role" data-view="role">转身 Rolê</a></div><h4>翻转与倒立</h4><div><a href="#move-au" data-view="au">侧手翻</a><a href="#move-batido" data-view="batido">击打式侧手翻</a><a href="#move-costas" data-view="costas">背向侧手翻</a><a href="#move-bananeira" data-view="bananeira">手倒立</a><a href="#move-macaco" data-view="macaco">后桥翻</a></div>
+<article class="move-guide"><div class="move-index"><h4>起手与踢击</h4><div><a href="#move-ginga" data-view="ginga">摇摆步<span hidden> · 大招</span></a><a href="#move-frente" data-view="frente">前半月踢</a><a href="#move-martelo" data-view="martelo">锤踢</a><a href="#move-queixada" data-view="queixada">下颌踢</a><a href="#move-armada" data-view="armada">回旋踢</a><a href="#move-compasso" data-view="compasso">罗盘半月踢</a><a href="#move-parafuso" data-view="parafuso">螺旋踢</a><a href="#move-presa" data-view="presa">锁定半月踢</a><a href="#move-pulada" data-view="pulada">跳跃回旋踢</a><a href="#move-rasteira" data-view="rasteira">扫腿</a></div><h4>闪避与地面</h4><div><a href="#move-cocorinha" data-view="cocorinha">蹲闪</a><a href="#move-lateral" data-view="lateral">侧闪</a><a href="#move-tras" data-view="tras">后撤闪</a><a href="#move-baixa" data-view="baixa">低位闪</a><a href="#move-negativa" data-view="negativa">低姿防守</a><a href="#move-rins" data-view="rins">肾跌 QDR</a><a href="#move-ponte" data-view="ponte">桥</a><a href="#move-leao" data-view="leao">狮子</a><a href="#move-role" data-view="role">转身 Rolê</a></div><h4>翻转与倒立</h4><div><a href="#move-au" data-view="au">侧手翻</a><a href="#move-batido" data-view="batido">击打式侧手翻</a><a href="#move-costas" data-view="costas">背向侧手翻</a><a href="#move-bananeira" data-view="bananeira">手倒立</a><a href="#move-macaco" data-view="macaco">后桥翻</a></div>
     <p>普通追击 −10　招牌 −20<br>起手、防守和低位移动免费。<br>回到 Ginga 半秒后每秒恢复 15 点。</p>
     </div><div class="move-pages"><div class="chapter" id="move-ginga" data-source="ginga">
     <h3>摇摆步 <span>Ginga</span><a class="demo" href="https://www.capoeirahub.cn/#action/ginga" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+    <div class="supers" hidden>
+      <h4>大招 <span>单独的方向键先走一步，跟着动作逐招接。绿色末拍限 8 帧，不额外消耗耐力。</span></h4>
+      <div><div class="super-card" data-fighter="Mascote" hidden>
+    <div><strong>日蚀</strong>Mascote<small>整套伤害上限 46</small></div>
+    <div class="super-keys"><kbd hidden>1P　W › F › W+F › G › <mark>S+F</mark></kbd><kbd hidden>2P　↑ › J › ↑+J › K › <mark>↓+J</mark></kbd></div>
+    <p>绕远、前半月踢、回旋踢假收、反扫</p><p>时机　回旋踢抬腿时假收，换脚前反向扫出。</p><p>反制　等收腿后向左闪高扫，或直退。</p></div><div class="super-card" data-fighter="Suave" hidden>
+    <div><strong>虎尾回马</strong>Suave<small>整套伤害上限 48</small></div>
+    <div class="super-keys"><kbd hidden>1P　S › W+G › A+G › <mark>A+F</mark></kbd><kbd hidden>2P　↓ › ↑+K › →+K › <mark>→+J</mark></kbd></div>
+    <p>绕近、远侧闪、后撤闪、背蹬</p><p>时机　侧闪后退，等后脚着地再蹬。</p><p>反制　别追后撤，等背蹬落空再从侧面进场。</p></div><div class="super-card" data-fighter="Vizinho" hidden>
+    <div><strong>追月</strong>Vizinho<small>整套伤害上限 47</small></div>
+    <div class="super-keys"><kbd hidden>1P　D › D+F › D+G › <mark>D+F</mark></kbd><kbd hidden>2P　← › ←+J › ←+K › <mark>←+J</mark></kbd></div>
+    <p>进步、锤踢、低位追步、连踢</p><p>时机　压低身体跟进，趁重心还在前脚时蹬起。</p><p>反制　压低时横移，蹬地后它就不会转向。</p></div><div class="super-card" data-fighter="Espiã" hidden>
+    <div><strong>盲侧</strong>Espiã<small>整套伤害上限 51</small></div>
+    <div class="super-keys"><kbd hidden>1P　W › D+F › G › <mark>W+G</mark></kbd><kbd hidden>2P　↑ › ←+J › K › <mark>↑+K</mark></kbd></div>
+    <p>绕远、锤踢抬膝、假收、侧摔</p><p>时机　抬膝假收时横切到对手肩旁，摔中后换位。</p><p>反制　看到收膝，向另一侧绕开或压低身位。</p></div><div class="super-card" data-fighter="Corujinha" hidden>
+    <div><strong>飞身十字固</strong>Corujinha<small>整套伤害上限 55</small></div>
+    <div class="super-keys"><kbd hidden>1P　D › D+F › G › <mark>W+H</mark></kbd><kbd hidden>2P　← › ←+J › K › <mark>↑+L</mark></kbd></div>
+    <p>进步、锤踢抬膝、假收、腾空横转</p><p>时机　松开方向假收，趁膝盖未落抓正前方 1.4 米内站立的对手。</p><p>反制　看到收膝就退开、压低或侧绕，扑空后可反击。</p></div><div class="super-card" data-fighter="Sessenta" hidden>
+    <div><strong>第六十拍</strong>Sessenta<small>整套伤害上限 52</small></div>
+    <div class="super-keys"><kbd hidden>1P　A › A+F › G › <mark>W+F</mark></kbd><kbd hidden>2P　→ › →+J › K › <mark>↑+J</mark></kbd></div>
+    <p>退步、下颌踢、假收停拍、转髋重扫</p><p>时机　等到收腿后半段再转髋，过早按只会收腿。</p><p>反制　停顿时抢攻，或等支撑脚转动再闪。</p></div><div class="super-card" data-fighter="Tchua" hidden>
+    <div><strong>回声</strong>Tchua<small>整套伤害上限 50</small></div>
+    <div class="super-keys"><kbd hidden>1P　A+G › W+G › <mark>A+F</mark></kbd><kbd hidden>2P　→+K › ↑+K › <mark>→+J</mark></kbd></div>
+    <p>后撤闪、远侧闪、回勾邀招</p><p>时机　摆开后张臂等高踢，接到才模仿回击。</p><p>反制　假踢骗出张臂，改出中低段或抓投。</p></div><div class="super-card" data-fighter="Cochilo" hidden>
+    <div><strong>再睡五分钟</strong>Cochilo<small>整套伤害上限 54</small></div>
+    <div class="super-keys"><kbd hidden>1P　G › A+H › G › H › <mark>A+F</mark></kbd><kbd hidden>2P　K › →+L › K › L › <mark>→+J</mark></kbd></div>
+    <p>蹲闪、后侧低姿、肘撑、桥、蝎尾反踢</p><p>时机　桥翻到狮子之前向后递脚，等中段来招。</p><p>反制　桥刚撑起先别踢中段，绕到侧面等翻身。</p></div><div class="super-card" data-fighter="Montanha" hidden>
+    <div><strong>山崩</strong>Montanha<small>整套伤害上限 58</small></div>
+    <div class="super-keys"><kbd hidden>1P　D › S+F › G › <mark>D+H</mark></kbd><kbd hidden>2P　← › ↓+J › K › <mark>←+L</mark></kbd></div>
+    <p>进步、罗盘半月踢、假收、挺髋撞入</p><p>时机　俯身收腿，重心回到双脚时撞入。</p><p>反制　看它俯身又站起就直退，髋撞落空收势慢。</p></div><div class="super-card" data-fighter="Boiadeiro" hidden>
+    <div><strong>一线破阵</strong>Boiadeiro<small>整套伤害上限 51</small></div>
+    <div class="super-keys"><kbd hidden>1P　D › G › D+G › <mark>D+F</mark></kbd><kbd hidden>2P　← › K › ←+K › <mark>←+J</mark></kbd></div>
+    <p>进步、蹲闪、低位前压、冲撞</p><p>时机　两次压低身体，等前脚蹬出再冲。</p><p>反制　压到最低时横移，绕出冲撞线。</p></div><div class="super-card" data-fighter="Reverso" hidden>
+    <div><strong>逆潮</strong>Reverso<small>整套伤害上限 50</small></div>
+    <div class="super-keys"><kbd hidden>1P　S › W+F › G › <mark>S+H</mark></kbd><kbd hidden>2P　↓ › ↑+J › K › <mark>↓+L</mark></kbd></div>
+    <p>绕近、回旋踢、假收、反向旋翻</p><p>时机　抬膝收回，趁支撑脚未转正翻身踢回。</p><p>反制　等它翻回来，再向左闪高扫。</p></div><div class="super-card" data-fighter="Luneta" hidden>
+    <div><strong>一寸穿云</strong>Luneta<small>整套伤害上限 56</small></div>
+    <div class="super-keys"><kbd hidden>1P　A › A+G › G › <mark>F</mark></kbd><kbd hidden>2P　→ › →+K › K › <mark>J</mark></kbd></div>
+    <p>退步、后撤闪、蹲低瞄准、前踢</p><p>时机　蹲低后起身时出脚，远端才有满伤，近处只推开。</p><p>反制　看到退步蹲下就贴近或横移，离开脚尖距离。</p></div><div class="super-card" data-fighter="Lagartixa" hidden>
+    <div><strong>贴地风车</strong>Lagartixa<small>整套伤害上限 48</small></div>
+    <div class="super-keys"><kbd hidden>1P　S › D+H › H › <mark>F</mark></kbd><kbd hidden>2P　↓ › ←+L › L › <mark>J</mark></kbd></div>
+    <p>绕近、前侧低姿、贴地转身、双扫</p><p>时机　转身换手时踢出双扫，首扫 16 点，反扫 32 点。</p><p>反制　先向右防低扫，再向左防反扫，或绕开。</p></div><div class="super-card" data-fighter="Foguetinho" hidden>
+    <div><strong>三级点火</strong>Foguetinho<small>整套伤害上限 49</small></div>
+    <div class="super-keys"><kbd hidden>1P　S › D+F › D+G › <mark>W+F</mark></kbd><kbd hidden>2P　↓ › ←+J › ←+K › <mark>↑+J</mark></kbd></div>
+    <p>螺旋踢、低位再蹬、跃起换腿</p><p>时机　下转前踢要快，落地后压低重心，第二次蹬地时跃起。</p><p>反制　第一跳后侧绕，等第二跳落空再抢落点。</p></div><div class="super-card" data-fighter="Tapa de gata" hidden>
+    <div><strong>猫爪回勾</strong>Tapa de gata<small>整套伤害上限 46</small></div>
+    <div class="super-keys"><kbd hidden>1P　F › A+G › <mark>A+F</mark></kbd><kbd hidden>2P　J › →+K › <mark>→+J</mark></kbd></div>
+    <p>前半月踢、后撤闪、弹回勾踢</p><p>时机　先探一脚，弹开后趁后脚点地回勾。</p><p>反制　它退你就停，等勾踢落空再抢攻。</p></div><div class="super-card" data-fighter="Passarinho" hidden>
+    <div><strong>三点水</strong>Passarinho<small>整套伤害上限 44</small></div>
+    <div class="super-keys"><kbd hidden>1P　H › H › H › <mark>D+F</mark></kbd><kbd hidden>2P　L › L › L › <mark>←+J</mark></kbd></div>
+    <p>侧手翻、转身、再侧手翻、点地追踢</p><p>时机　第二次侧翻双脚过顶后，借落地反弹追踢。</p><p>反制　两次侧翻都会踢人，趁中间转身时撤开。</p></div><div class="super-card" data-fighter="Facão" hidden>
+    <div><strong>背鳍破浪</strong>Facão<small>整套伤害上限 50</small></div>
+    <div class="super-keys"><kbd hidden>1P　W › W+G › S+F › <mark>A+F</mark></kbd><kbd hidden>2P　↑ › ↑+K › ↓+J › <mark>→+J</mark></kbd></div>
+    <p>绕远、远侧闪、罗盘半月踢、背向低扫</p><p>时机　沿圆弧侧移，手撑地时改背向低扫。</p><p>反制　后退让开短扫外沿，别跟着它绕。</p></div><div class="super-card" data-fighter="Ninho" hidden>
+    <div><strong>破壳</strong>Ninho<small>整套伤害上限 52</small></div>
+    <div class="super-keys"><kbd hidden>1P　G › D+H › G › <mark>D+F</mark></kbd><kbd hidden>2P　K › ←+L › K › <mark>←+J</mark></kbd></div>
+    <p>蹲闪、前侧低姿、肘撑收身、弹起头击</p><p>时机　双腿收拢，趁支撑肘还没抬起向前弹出。</p><p>反制　等它落肘就退半步，腾起后它追不上。</p></div><div class="super-card" data-fighter="Minha Velha" hidden>
+    <div><strong>请坐</strong>Minha Velha<small>整套伤害上限 55</small></div>
+    <div class="super-keys"><kbd hidden>1P　A › D+G › G › <mark>A+F</mark></kbd><kbd hidden>2P　→ › ←+K › K › <mark>→+J</mark></kbd></div>
+    <p>退步、低位闪、蹲闪、借势坐摔</p><p>时机　钻回近身蹲下摊手，等对方追踢中段。</p><p>反制　摊手时改用低扫，或等它坐空。</p></div><div class="super-card" data-fighter="Missionária" hidden>
+    <div><strong>长弓</strong>Missionária<small>整套伤害上限 48</small></div>
+    <div class="super-keys"><kbd hidden>1P　W › A+G › <mark>D+F</mark></kbd><kbd hidden>2P　↑ › →+K › <mark>←+J</mark></kbd></div>
+    <p>绕远、后撤闪、跨步正蹬</p><p>时机　横移斜退，后脚点地就沿追击线弹回。</p><p>反制　看后脚点地再横移，别沿直线追。</p></div><div class="super-card" data-fighter="Águia" hidden>
+    <div><strong>鹰落</strong>Águia<small>整套伤害上限 54</small></div>
+    <div class="super-keys"><kbd hidden>1P　S › D+F › H › <mark>S+F</mark></kbd><kbd hidden>2P　↓ › ←+J › L › <mark>↓+J</mark></kbd></div>
+    <p>螺旋踢、侧手翻、俯冲劈落</p><p>时机　下转前踢带起侧翻，双脚过顶时折转升空。</p><p>反制　影子停住再绕开，等俯冲扑空抢落点。</p></div><div class="super-card" data-fighter="Lampião" hidden>
+    <div><strong>空帽计</strong>Lampião<small>整套伤害上限 52</small></div>
+    <div class="super-keys"><kbd hidden>1P　A+F › G › <mark>D+H</mark></kbd><kbd hidden>2P　→+J › K › <mark>←+L</mark></kbd></div>
+    <p>下颌踢、假收、穿步摔</p><p>时机　抬膝假收时压帽穿步，只摔正面站立的对手。</p><p>反制　看到收膝压帽再斜退或进入低姿。</p></div><div class="super-card" data-fighter="Alma" hidden>
+    <div><strong>月下换影</strong>Alma<small>整套伤害上限 46</small></div>
+    <div class="super-keys"><kbd hidden>1P　A+H › H › H › <mark>W+F</mark></kbd><kbd hidden>2P　→+L › L › L › <mark>↑+J</mark></kbd></div>
+    <p>后侧低姿、转身、侧手翻、横旋</p><p>时机　向后侧撑地，借侧翻绕到外弧再旋回正面。</p><p>反制　趁沉身走向圆心，避开侧翻，残影无伤。</p></div><div class="super-card" data-fighter="Muralha" hidden>
+    <div><strong>城门落闩</strong>Muralha<small>整套伤害上限 56</small></div>
+    <div class="super-keys"><kbd hidden>1P　G › A+G › G › <mark>D+F</mark></kbd><kbd hidden>2P　K › →+K › K › <mark>←+J</mark></kbd></div>
+    <p>蹲闪、后撤闪、再蹲闪、合臂抓投</p><p>时机　后撤引人进圈，第二次蹲稳时张臂抓人。</p><p>反制　假进身骗出合臂，再从侧面上。</p></div><div class="super-card" data-fighter="Manteiga" hidden>
+    <div><strong>黄油溜冰场</strong>Manteiga<small>整套伤害上限 45</small></div>
+    <div class="super-keys"><kbd hidden>1P　S+H › G › H › <mark>A+G</mark></kbd><kbd hidden>2P　↓+L › K › L › <mark>→+K</mark></kbd></div>
+    <p>扫腿、肘撑、桥、后滑反蹬</p><p>时机　落肘起桥，自动翻身前把重心向后送出。</p><p>反制　先防低扫，转入桥后留在斜侧。</p></div><div class="super-card" data-fighter="Boneca" hidden>
+    <div><strong>八音盒</strong>Boneca<small>整套伤害上限 48</small></div>
+    <div class="super-keys"><kbd hidden>1P　D+G › H › <mark>W+F</mark></kbd><kbd hidden>2P　←+K › L › <mark>↑+J</mark></kbd></div>
+    <p>低位闪、手倒立、换手旋劈</p><p>时机　倒立并腿时转髋，换单手支撑交替劈下。</p><p>反制　双腿打开才蹲闪，或离开旋转半径。</p></div><div class="super-card" data-fighter="carnaval" hidden>
+    <div><strong>压轴大巡游</strong>carnaval<small>整套伤害上限 49</small></div>
+    <div class="super-keys"><kbd hidden>1P　H › G › G › H › <mark>W+F</mark></kbd><kbd hidden>2P　L › K › K › L › <mark>↑+J</mark></kbd></div>
+    <p>侧手翻、肘撑、蹲闪、后桥翻、旋踢</p><p>时机　肘撑后收脚蹲下，再翻起腾空旋踢。</p><p>反制　肘撑后又蹲下时拉开，尾羽没有判定。</p></div><div class="super-card" data-fighter="Piripiri" hidden>
+    <div><strong>辣椒三响</strong>Piripiri<small>整套伤害上限 44</small></div>
+    <div class="super-keys"><kbd hidden>1P　D › F › F › <mark>D+F</mark></kbd><kbd hidden>2P　← › J › J › <mark>←+J</mark></kbd></div>
+    <p>进步、前半月踢、锁定半月踢、换腿重踢</p><p>时机　前两脚快接，第二脚收住时停一拍再蹬地。</p><p>反制　第二脚中段向左，看到最后蹬地再横移。</p></div></div></div>
     <div class="row-title"><strong>起手动作</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
     <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
@@ -120,6 +220,7 @@ footer a{color:inherit}
     <p>高扫顺着箭头左右闪。中扫向左用 W 或 ↑、向右用 S 或 ↓，同时按闪避。直落蹲闪，低扫用低姿防守。</p></div>
   </div><div class="chapter" id="move-frente" data-source="frente">
     <h3>前半月踢 <span>Meia Lua de Frente</span><a class="demo" href="https://www.capoeirahub.cn/#action/meia-lua-frente" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="presa" href="#move-presa">
     <span>锁定半月踢</span><small>中←</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
@@ -140,19 +241,20 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Mascote" hidden>
     <div><strong>Mascote</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="queixada" href="#move-queixada">命中 · 下颌踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>向外高踢，收脚时稍退</p><p>应对　退半步，让脚尖落空</p></div><div class="variant" data-fighter="Vizinho" hidden>
+    <p>向外高踢，收脚时稍退</p><p>应对　退半步，让脚尖落空　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Vizinho" hidden>
     <div><strong>Vizinho</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="martelo" href="#move-martelo">命中 · 锤踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>追近一步，锤踢击退更小</p><p>应对　横移绕出直线追踢</p></div><div class="variant" data-fighter="Tapa de gata" hidden>
+    <p>追近一步，锤踢击退更小</p><p>应对　横移绕出直线追踢　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Tapa de gata" hidden>
     <div><strong>Tapa de gata</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="tras" href="#move-tras">命中 · 后撤闪 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>收腿后大步撤出踢击范围</p><p>应对　进步占住圆心</p></div><div class="variant" data-fighter="Piripiri" hidden>
+    <p>收腿后大步撤出踢击范围</p><p>应对　进步占住圆心　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Piripiri" hidden>
     <div><strong>Piripiri</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="rasteira" href="#move-rasteira">命中 · 扫腿 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>落脚滑进，改用贴地短扫</p><p>应对　看手撑地，向右做低姿防守</p></div></div>
+    <p>落脚滑进，改用贴地短扫</p><p>应对　看手撑地，向右做低姿防守　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-martelo" data-source="martelo">
     <h3>锤踢 <span>Martelo</span><a class="demo" href="https://www.capoeirahub.cn/#action/martelo" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
     <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
@@ -173,13 +275,14 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Boiadeiro" hidden>
     <div><strong>Boiadeiro</strong><small>力量 5 · 112%　耐力 1 · 60</small></div>
     <div><a data-next="parafuso" href="#move-parafuso">命中 · 螺旋踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>螺旋踢冲得更远，击退更大</p><p>应对　绕到外侧，截落点</p></div><div class="variant" data-fighter="Foguetinho" hidden>
+    <p>螺旋踢冲得更远，击退更大</p><p>应对　绕到外侧，截落点　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Foguetinho" hidden>
     <div><strong>Foguetinho</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="pulada" href="#move-pulada">命中 · 跳跃回旋踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>低跳追远，落空后收势慢</p><p>应对　等离地再绕步，抢落点</p></div></div>
+    <p>低跳追远，落空后收势慢</p><p>应对　等离地再绕步，抢落点　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-queixada" data-source="queixada">
     <h3>下颌踢 <span>Queixada</span><a class="demo" href="https://www.capoeirahub.cn/#action/queixada" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="presa" href="#move-presa">
     <span>锁定半月踢</span><small>中←</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
@@ -200,19 +303,20 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Sessenta" hidden>
     <div><strong>Sessenta</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
     <div><a data-next="armada" href="#move-armada">命中 · 回旋踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>站稳再转身，高扫更宽</p><p>应对　等转髋再向右闪</p></div><div class="variant" data-fighter="Cochilo" hidden>
+    <p>站稳再转身，高扫更宽</p><p>应对　等转髋再向右闪　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Cochilo" hidden>
     <div><strong>Cochilo</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="cocorinha" href="#move-cocorinha">命中 · 蹲闪 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>晚半拍蹲闪，保护时长不变</p><p>应对　用低扫抓起身</p></div><div class="variant" data-fighter="Luneta" hidden>
+    <p>晚半拍蹲闪，保护时长不变</p><p>应对　用低扫抓起身　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Luneta" hidden>
     <div><strong>Luneta</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="martelo" href="#move-martelo">远端 ¼ 命中 · 锤踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>原地转脚，直踢伸得更远</p><p>应对　贴身封住起手，远处横移</p></div><div class="variant" data-fighter="Lampião" hidden>
+    <p>原地转脚，直踢伸得更远</p><p>应对　贴身封住起手，远处横移　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Lampião" hidden>
     <div><strong>Lampião</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="negativa" href="#move-negativa">假踢收膝时 · 低姿防守 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>收膝时向侧面落入低姿</p><p>应对　斜进跟步，等手离地再踢</p></div></div>
+    <p>收膝时向侧面落入低姿</p><p>应对　斜进跟步，等手离地再踢　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-armada" data-source="armada">
     <h3>回旋踢 <span>Armada</span><a class="demo" href="https://www.capoeirahub.cn/#action/armada" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
     <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
@@ -233,13 +337,14 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Suave" hidden>
     <div><strong>Suave</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
     <div><a data-next="lateral" href="#move-lateral">命中 · 侧闪 ›</a><kbd>W/S+F+H</kbd><kbd>↑/↓+J+L</kbd></div>
-    <p>落脚时向选定一侧多移半步</p><p>应对　用宽幅高扫截住绕步</p></div><div class="variant" data-fighter="Reverso" hidden>
+    <p>落脚时向选定一侧多移半步</p><p>应对　用宽幅高扫截住绕步　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Reverso" hidden>
     <div><strong>Reverso</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
     <div><a data-next="compasso" href="#move-compasso">命中 · 罗盘半月踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>收紧步幅，贴身向左扫回</p><p>应对　第二脚改向左闪</p></div></div>
+    <p>收紧步幅，贴身向左扫回</p><p>应对　第二脚改向左闪　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-compasso" data-source="compasso">
     <h3>罗盘半月踢 <span>Meia Lua de Compasso</span><a class="demo" href="https://www.capoeirahub.cn/#action/meia-lua-compasso" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
     <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
@@ -254,10 +359,11 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Montanha" hidden>
     <div><strong>Montanha</strong><small>力量 5 · 112%　耐力 1 · 60</small></div>
     <div><a data-next="presa" href="#move-presa">命中 · 锁定半月踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>前压重踢，击退远、落空收腿慢</p><p>应对　改闪左向中段，抢收腿</p></div></div>
+    <p>前压重踢，击退远、落空收腿慢</p><p>应对　改闪左向中段，抢收腿　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-parafuso" data-source="parafuso">
     <h3>螺旋踢 <span>Parafuso</span><a class="demo" href="https://www.capoeirahub.cn/#action/parafuso" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
     <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
@@ -278,10 +384,11 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Águia" hidden>
     <div><strong>Águia</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
     <div><a data-next="pulada" href="#move-pulada">命中 · 跳跃回旋踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>屈膝再高跳，前移更短</p><p>应对　第一跳落地后退开</p></div></div>
+    <p>屈膝再高跳，前移更短</p><p>应对　第一跳落地后退开　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-presa" data-source="presa">
     <h3>锁定半月踢 <span>Meia Lua Presa</span><a class="demo" href="https://www.capoeirahub.cn/#action/meia-lua-presa" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
     <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
@@ -295,6 +402,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-pulada" data-source="pulada">
     <h3>跳跃回旋踢 <span>Armada Pulada</span><a class="demo" href="https://www.capoeirahub.cn/#action/armada-pulada" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
     <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
@@ -315,6 +423,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-rasteira" data-source="rasteira">
     <h3>扫腿 <span>Rasteira</span><a class="demo" href="https://www.capoeirahub.cn/#action/rasteira" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
@@ -326,10 +435,11 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Manteiga" hidden>
     <div><strong>Manteiga</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="ponte" href="#move-ponte">命中 · 桥 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>扫中后向后起桥，多退半步</p><p>应对　跟进等落脚，再踢中段</p></div></div>
+    <p>扫中后向后起桥，多退半步</p><p>应对　跟进等落脚，再踢中段　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-cocorinha" data-source="cocorinha">
     <h3>蹲闪 <span>Cocorinha</span><a class="demo" href="https://www.capoeirahub.cn/#action/cocorinha" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
@@ -343,16 +453,17 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Corujinha" hidden>
     <div><strong>Corujinha</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="batido" href="#move-batido">最后 3 帧蹲闪 · 击打式侧手翻 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>蹲闪后单手撑地直劈</p><p>应对　改用横向中段逼它侧闪</p></div><div class="variant" data-fighter="Ninho" hidden>
+    <p>蹲闪后单手撑地直劈</p><p>应对　改用横向中段逼它侧闪　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Ninho" hidden>
     <div><strong>Ninho</strong><small>力量 1 · 88%　耐力 5 · 100</small></div>
     <div><a data-next="rasteira" href="#move-rasteira">闪避成功 · 扫腿 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>蹲姿扫近脚，扫腿距离最短</p><p>应对　侧手翻落地后立即退开</p></div><div class="variant" data-fighter="Muralha" hidden>
+    <p>蹲姿扫近脚，扫腿距离最短</p><p>应对　侧手翻落地后立即退开　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Muralha" hidden>
     <div><strong>Muralha</strong><small>力量 5 · 112%　耐力 1 · 60</small></div>
     <div><a data-next="queixada" href="#move-queixada">闪避成功 · 下颌踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>原地起脚，短弧重踢推远</p><p>应对　用低扫或横踢逼它挪步</p></div></div>
+    <p>原地起脚，短弧重踢推远</p><p>应对　用低扫或横踢逼它挪步　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-lateral" data-source="lateral">
     <h3>侧闪 <span>Esquiva lateral</span><a class="demo" href="https://www.capoeirahub.cn/#action/esquiva" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
     <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
@@ -367,13 +478,14 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Espiã" hidden>
     <div><strong>Espiã</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="martelo" href="#move-martelo">闪避成功 · 锤踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>再向外跨步，斜踢中段</p><p>应对　用短招试探，等它转身</p></div><div class="variant" data-fighter="Facão" hidden>
+    <p>再向外跨步，斜踢中段</p><p>应对　用短招试探，等它转身　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Facão" hidden>
     <div><strong>Facão</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
     <div><a data-next="compasso" href="#move-compasso">闪避成功 · 罗盘半月踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>向左扫得更宽，前伸更短</p><p>应对　直退一步，避开扫弧</p></div></div>
+    <p>向左扫得更宽，前伸更短</p><p>应对　直退一步，避开扫弧　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-tras" data-source="tras">
     <h3>后撤闪 <span>Esquiva para trás</span><a class="demo" href="https://www.capoeirahub.cn/#action/baixa" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
     <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
@@ -388,13 +500,14 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Tchua" hidden>
     <div><strong>Tchua</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="armada" href="#move-armada">2P 右闪回旋踢 · 回旋踢 ›</a><kbd>—</kbd><kbd>J+L</kbd></div>
-    <p>转身回踢，落脚更近</p><p>应对　换前半月踢试探</p></div><div class="variant" data-fighter="Missionária" hidden>
+    <p>转身回踢，落脚更近</p><p>应对　换前半月踢试探　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Missionária" hidden>
     <div><strong>Missionária</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="queixada" href="#move-queixada">闪避成功 · 下颌踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>斜退半步，伸腿截住追击</p><p>应对　在外沿停步，别直追</p></div></div>
+    <p>斜退半步，伸腿截住追击</p><p>应对　在外沿停步，别直追　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-baixa" data-source="baixa">
     <h3>低位闪 <span>Esquiva baixa</span><a class="demo" href="https://www.capoeirahub.cn/#action/baixa-de-frente" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
     <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
@@ -409,13 +522,14 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Tchua" hidden>
     <div><strong>Tchua</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="armada" href="#move-armada">1P 右闪回旋踢 · 回旋踢 ›</a><kbd>F+H</kbd><kbd>—</kbd></div>
-    <p>转身回踢，落脚更近</p><p>应对　换前半月踢试探</p></div><div class="variant" data-fighter="Minha Velha" hidden>
+    <p>转身回踢，落脚更近</p><p>应对　换前半月踢试探　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Minha Velha" hidden>
     <div><strong>Minha Velha</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="rasteira" href="#move-rasteira">闪避成功 · 扫腿 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>停一拍再扫，保护时长不变</p><p>应对　保持距离，等落手再防低扫</p></div></div>
+    <p>停一拍再扫，保护时长不变</p><p>应对　保持距离，等落手再防低扫　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-negativa" data-source="negativa">
     <h3>低姿防守 <span>Negativa</span><a class="demo" href="https://www.capoeirahub.cn/#action/negative-role" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="rasteira" href="#move-rasteira">
     <span>扫腿</span><small>低→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
@@ -427,6 +541,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-rins" data-source="rins">
     <h3>肾跌 QDR <span>Queda de Rins</span><a class="demo" href="https://www.capoeirahub.cn/#action/queda-de-rins" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
@@ -440,10 +555,11 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="carnaval" hidden>
     <div><strong>carnaval</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
     <div><a data-next="macaco" href="#move-macaco">侧手翻命中 · 后桥翻 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>肘撑后翻起，直劈中段</p><p>应对　看脚离地再蹲闪</p></div></div>
+    <p>肘撑后翻起，直劈中段</p><p>应对　看脚离地再蹲闪　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-ponte" data-source="ponte">
     <h3>桥 <span>Ponte</span><a class="demo" href="https://www.capoeirahub.cn/#action/ponte" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>可接动作 · 自动或手动提前</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="au" data-next="leao" href="#move-leao">
@@ -453,6 +569,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-leao" data-source="leao">
     <h3>狮子 <span>Leão</span></h3>
+
     <div class="row-title"><strong>可接动作 · 自动或手动提前</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
@@ -463,6 +580,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-role" data-source="role">
     <h3>转身 Rolê <span>Rolê</span><a class="demo" href="https://www.capoeirahub.cn/#action/role" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
     <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
@@ -477,13 +595,14 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Lagartixa" hidden>
     <div><strong>Lagartixa</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="rasteira" href="#move-rasteira">低姿接转身闪过低扫 · 扫腿 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>借转势贴地回扫，覆盖更宽</p><p>应对　等转完再截起身</p></div><div class="variant" data-fighter="Alma" hidden>
+    <p>借转势贴地回扫，覆盖更宽</p><p>应对　等转完再截起身　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div><div class="variant" data-fighter="Alma" hidden>
     <div><strong>Alma</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="au" href="#move-au">低姿闪过低扫 · 侧手翻 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>转身后从侧面翻起直劈</p><p>应对　守住圆心，蹲闪直落中段</p></div></div>
+    <p>转身后从侧面翻起直劈</p><p>应对　守住圆心，蹲闪直落中段　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-au" data-source="au">
     <h3>侧手翻 <span>Aú</span><a class="demo" href="https://www.capoeirahub.cn/#action/au" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
@@ -495,10 +614,11 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Passarinho" hidden>
     <div><strong>Passarinho</strong><small>力量 1 · 88%　耐力 5 · 100</small></div>
     <div><a data-next="frente" href="#move-frente">第二腿命中 · 前半月踢 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>落脚贴近，补踢击退更小</p><p>应对　等第二腿扫过再接近</p></div></div>
+    <p>落脚贴近，补踢击退更小</p><p>应对　等第二腿扫过再接近　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-batido" data-source="batido">
     <h3>击打式侧手翻 <span>Aú Batido</span><a class="demo" href="https://www.capoeirahub.cn/#action/au-batido" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
@@ -510,6 +630,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-costas" data-source="costas">
     <h3>背向侧手翻 <span>Aú de Costas</span><a class="demo" href="https://www.capoeirahub.cn/#action/au-de-costas" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
@@ -521,6 +642,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-bananeira" data-source="bananeira">
     <h3>手倒立 <span>Bananeira</span><a class="demo" href="https://www.capoeirahub.cn/#action/bananeira" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
@@ -532,10 +654,11 @@ footer a{color:inherit}
     <div class="variants" hidden><div class="variant" data-fighter="Boneca" hidden>
     <div><strong>Boneca</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
     <div><a data-next="batido" href="#move-batido">低闪后倒立命中 · 击打式侧手翻 ›</a><kbd>F+H</kbd><kbd>J+L</kbd></div>
-    <p>换单手再下劈，落地仍贴身</p><p>应对　看换手，再蹲闪一次</p></div></div>
+    <p>换单手再下劈，落地仍贴身</p><p>应对　看换手，再蹲闪一次　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div></div>
 
   </div><div class="chapter" id="move-macaco" data-source="macaco">
     <h3>后桥翻 <span>Macaco</span><a class="demo" href="https://www.capoeirahub.cn/#action/macaco" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
@@ -547,5 +670,5 @@ footer a{color:inherit}
 
   </div></div></article>
 <footer><span>练习室按 T 切换假人，R 重置。N 切换配乐，M 静音。</span><a href="https://www.capoeirahub.cn/#actions">Capoeira Hub 动作库 ↗</a></footer>
-</main><script>(()=>{function u(e){for(let n of document.querySelectorAll(".variants")){let t=n.closest(".chapter").dataset.source,r=new Set;for(let o of n.children){let a=o.dataset.fighter,c=[];o.querySelectorAll("kbd").forEach((l,s)=>{l.hidden=e[s]!==a||l.textContent==="\u2014",l.hidden||(r.add(s),c.push(s+1+"P"))}),o.hidden=!c.length,o.querySelector("strong").textContent=c.join(" / ")+" "+a}n.hidden=n.previousElementSibling.hidden=!r.size;let i=document.querySelector(`[data-view="${t}"]`);i.dataset.players=[...r].sort().map(o=>o+1+"P").join("/")}}var d=[...document.querySelectorAll(".guide-players select")];for(let e of d)e.onchange=()=>{if(u(d.map(t=>t.value)),!e.value)return;[...document.querySelectorAll(".variant:not([hidden])")].find(t=>t.dataset.fighter===e.value&&!t.querySelectorAll("kbd")[d.indexOf(e)].hidden)?.closest(".chapter").scrollIntoView({block:"nearest"})};})();
+</main><script>(()=>{function h(t){let c=document.querySelector(".supers");c.hidden=document.querySelector('[data-view="ginga"] span').hidden=!t.some(Boolean);for(let e of c.querySelectorAll(".super-card")){let n=e.dataset.fighter;e.hidden=!t.includes(n),e.style.order=t.indexOf(n),e.querySelectorAll("kbd").forEach((r,d)=>r.hidden=t[d]!==n)}for(let e of document.querySelectorAll(".variants")){let n=e.closest(".chapter").dataset.source,r=new Set;for(let o of e.children){let u=o.dataset.fighter,s=[];o.querySelectorAll("kbd").forEach((l,i)=>{l.hidden=t[i]!==u||l.textContent==="\u2014",l.hidden||(r.add(i),s.push(i+1+"P"))}),o.hidden=!s.length,o.querySelector("strong").textContent=s.join(" / ")+" "+u}e.hidden=e.previousElementSibling.hidden=!r.size;let d=document.querySelector(`[data-view="${n}"]`);d.dataset.players=[...r].sort().map(o=>o+1+"P").join("/")}}var a=[...document.querySelectorAll(".guide-players select")];for(let t of a)t.onchange=()=>{if(h(a.map(e=>e.value)),!t.value)return;[...document.querySelectorAll(".variant:not([hidden])")].find(e=>e.dataset.fighter===t.value&&!e.querySelectorAll("kbd")[a.indexOf(t)].hidden)?.closest(".chapter").scrollIntoView({block:"nearest"})};})();
 </script></html>

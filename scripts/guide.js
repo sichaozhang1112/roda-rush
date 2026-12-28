@@ -1,6 +1,7 @@
 import { links, automatic, MOVES, feintKicks, followCost, signatureCost } from '../src/combat.js'
 import { moveNames, titles, commandKeys, signatureKeys } from '../src/moves.js'
 import { signatures, powerPercent, staminaLimit } from '../src/signatures.js'
+import { supers } from '../src/supers.js'
 
 const groups = [
   ['起手与踢击', ['ginga','frente','martelo','queixada','armada','compasso','parafuso','presa','pulada','rasteira']],
@@ -34,7 +35,19 @@ function variant(p, source) {
   return `<div class="variant" data-fighter="${p.name}" hidden>
     <div><strong>${p.name}</strong><small>力量 ${p.power} · ${powerPercent[p.power]}%　耐力 ${p.stamina} · ${staminaLimit(p.stamina)}</small></div>
     <div><a data-next="${p.to}" href="#move-${p.to}">${condition} · ${name(p.to)} ›</a>${keys(chord)}</div>
-    <p>${p.effect}</p><p>应对　${p.answer}</p></div>`
+    <p>${p.effect}</p><p>应对　${p.answer}　<a class="super-link" href="#move-ginga" data-next="ginga">查大招 ›</a></p></div>`
+}
+
+function superCard(move) {
+  const routes = move.keys.map((sequence,i) => {
+    const steps = sequence.split(' › ')
+    const last = steps.pop()
+    return `<kbd hidden>${i+1}P　${steps.join(' › ')} › <mark>${last}</mark></kbd>`
+  })
+  return `<div class="super-card" data-fighter="${move.fighter}" hidden>
+    <div><strong>${move.name}</strong>${move.fighter}<small>整套伤害上限 ${move.damage}</small></div>
+    <div class="super-keys">${routes.join('')}</div>
+    <p>${move.setup}</p><p>时机　${move.timing}</p><p>反制　${move.counter}</p></div>`
 }
 
 function chapter(source) {
@@ -57,6 +70,9 @@ function chapter(source) {
   const title = neutral ? 'Ginga' : titles[source].split(' · ')[0]
   return `<div class="chapter" id="move-${source}" data-source="${source}">
     <h3>${name(source)} <span>${title}</span>${demos[source] ? demo(demos[source], '动作示范') : ''}</h3>
+    ${neutral ? `<div class="supers" hidden>
+      <h4>大招 <span>单独的方向键先走一步，跟着动作逐招接。绿色末拍限 8 帧，不额外消耗耐力。</span></h4>
+      <div>${Object.values(supers).map(superCard).join('')}</div></div>` : ''}
     <div class="row-title"><strong>${neutral?'起手动作':automatic[source]?'可接动作 · 自动或手动提前':'手动派生'}</strong><span>1P</span><span>2P</span></div>
     <div class="branches">${manual}</div>
     ${note ? `<p class="guide-note">${note}</p>` : ''}
@@ -71,7 +87,7 @@ function chapter(source) {
 
 export function renderGuide() {
   const index = groups.map(([group,moves]) => `<h4>${group}</h4><div>${moves.map(m=>
-    `<a href="#move-${m}" data-view="${m}">${name(m)}</a>`).join('')}</div>`).join('')
+    `<a href="#move-${m}" data-view="${m}">${name(m)}${m==='ginga'?'<span hidden> · 大招</span>':''}</a>`).join('')}</div>`).join('')
   return `<article class="move-guide"><div class="move-index">${index}
     <p>普通追击 −${followCost}　招牌 −${signatureCost}<br>起手、防守和低位移动免费。<br>回到 Ginga 半秒后每秒恢复 15 点。</p>
     </div><div class="move-pages">${groups.flatMap(([,moves])=>moves).map(chapter).join('')}</div></article>`.replace(/^ +$/gm,'')

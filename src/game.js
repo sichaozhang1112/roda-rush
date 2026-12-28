@@ -1,5 +1,7 @@
 import { createMatch, step, followups, defense, canSign, MOVES } from './combat.js'
 import { signatures } from './signatures.js'
+import { supers, superWindow } from './supers.js'
+import { superStrike } from './finishers.js'
 import { showSignatures } from './guide.js'
 import { moveNames, signatureKeys, titles, commandKeys } from './moves.js'
 import { stage } from './stage.js'
@@ -318,8 +320,22 @@ function label(node,value) {
   if(node.textContent!==value) node.textContent=value
 }
 function hint(p,i,ready) {
+  if(p.action==='super') {
+    if(p.grabbed) return '抓取成功'
+    if(p.superMove.kind==='bait') return p.countered?'反击':'等来招'
+    return p.contact==='evade'?'被闪过':'大招'
+  }
   if(i && game.mode!=='pvp') return p.contact==='graze'?'擦中':''
-  if(ready) return '招牌　'+signatureKeys(p.profile,i).split(' › ').at(-1)+'　'+moveNames[p.profile.to]
+  const route=supers[p.profile.name]
+  const signatureKey=ready ? signatureKeys(p.profile,i).split(' › ').at(-1) : ''
+  if(superWindow(p)) return '末拍 '+route.keys[i].split(' › ').at(-1)+(ready?'　/　招牌 '+signatureKey:'')
+  if(ready) return '招牌　'+signatureKey+'　'+moveNames[p.profile.to]
+  if(p.duration && p.routeStep && !p.pending.length) {
+    const next=route.keys[i].split(' › ')[p.routeStep]
+    if(p.routeStep<route.route.length) return route.name+'　'+next
+    const frame=p.feint?p.retract:p.frame
+    if(frame<route.window) return '准备　'+next
+  }
   if(p.feint) return '收膝'
   const links=followups(p), k=nextKeys[i]
   if(p.action==='ponte') return '转入狮子'+(links.cocorinha?'　/　'+k.cocorinha+' 肾跌':'')
@@ -329,7 +345,12 @@ function hint(p,i,ready) {
   if(p.evaded && MOVES[links.au]?.damage) return '反击　'+k.au
   const options=Object.keys(k).filter(key=>links[key] && key!=='negativa').map(key=>k[key])
   if(options.length) return (p.contact==='graze'?'擦中　':'可接　')+options.join(' / ')
-  const enemy=game.players[1-i], attack=MOVES[enemy.action]
+  const enemy=game.players[1-i], attack=enemy.superMove?superStrike(enemy):MOVES[enemy.action]
+  if(enemy.action==='super' && !p.duration && !enemy.contact) {
+    if(enemy.superMove.kind==='bait' && !enemy.countered) return '等诱招结束'
+    if(attack?.kind==='throw' && enemy.frame<=attack.start) return '后退或蹲闪　'+(i?'K':'G')
+    if(attack?.kind==='tip') return '贴近或绕步'
+  }
   if(!attack?.damage || enemy.feint || enemy.contact || enemy.frame>attack.end || p.duration) return ''
   const {dir,depth,button}=defense(attack)
   const arrows=i?['←','→','↑','↓']:['A','D','W','S']
@@ -355,9 +376,11 @@ function display() {
       label(side.amount,'耐力 '+Math.floor(p.stamina)+' / '+p.maxStamina)
       label(side.signature,p.profile.title)
     }
+    const lastBeat=phase==='fight' && (!i || game.mode==='pvp') && superWindow(p)
     side.node.classList.toggle('ready',ready)
-    side.node.classList.toggle('special',!!p.signature)
-    label(side.move,p.feint?'假动作':titles[p.action] || '')
+    side.node.classList.toggle('last-beat',lastBeat)
+    side.node.classList.toggle('special',!!p.signature || p.action==='super')
+    label(side.move,p.action==='super'?p.superMove.name:p.action==='caught'?'被抓取':p.feint?'假动作':titles[p.action] || '')
     label(side.next,phase==='fight'?hint(p,i,ready):'')
     side.wins.forEach((dot,j)=>dot.classList.toggle('won',j<p.wins))
     label(side.combo,p.combo>1 && phase==='fight'?p.combo+' HITS!':'')
@@ -365,18 +388,19 @@ function display() {
   let title=''
   if(phase==='intro' && ticks<86) title='ROUND '+round
   if(!game.training && phase==='fight' && ticks<23) title='FIGHT!'
+  el('fight').classList.toggle('result',phase==='finish' || phase==='over')
   if(phase==='finish') {
-    title=winner===null?'DRAW':ticks<61?(seconds?'K.O.!':'TIME!'):name(winner)+' WINS!'
+    title=winner===null?'DRAW':ticks<21?(seconds?'K.O.!':'TIME!'):name(winner)+' WINS!'
   }
   label(el('call'),title)
 }
 
 function tick() {
-  const controls=keys.map((list,i)=>readInput(list,held,inputs[i]))
+  const controls=keys.map((list,i)=>readInput(list,held,inputs[i],game.players[i]))
   for(const e of step(game,controls)) {
     if(e.type==='hit') {
-      impact(game.players[1-e.player],e.move)
-      const power=['pulada','parafuso','batido'].includes(e.move)?1.15:.7
+      impact(game.players[1-e.player],e.move,game.players[e.player].superMove)
+      const power=['pulada','parafuso','batido','super'].includes(e.move)?1.15:.7
       shake=.115*power
       flashes[1-e.player]=.62*power
     }

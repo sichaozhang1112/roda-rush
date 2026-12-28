@@ -1,4 +1,5 @@
 import { MOVES, attackWindow, opening } from './combat.js'
+import { superStrike } from './finishers.js'
 
 let audio, noise
 const bursts=[]
@@ -6,11 +7,12 @@ export function clearEffects() {
   bursts.length=0
 }
 
-export function impact(target,move) {
+export function impact(target,move,superMove) {
   const height={high:1.4,mid:1.05,low:.2}
   const x=target.x+Math.cos(target.yaw)*.25
   const z=target.z+Math.sin(target.yaw)*.25
-  bursts.push({x,y:height[MOVES[move].height],z,power:MOVES[move].damage/13,t:0})
+  const spec=MOVES[move] || superMove
+  bursts.push({x,y:target.grabbed?.32:height[spec?.height] || 1,z,power:move==='super'?1.6:spec.damage/13,t:0})
 }
 
 export function sound(type,move) {
@@ -25,7 +27,7 @@ export function sound(type,move) {
   const now=audio.currentTime
   const swish=type==='whiff'
   const block=type==='evade'
-  const strong=MOVES[move]?.damage>=15||type==='ko'||type==='fight'
+  const strong=move==='super'||MOVES[move]?.damage>=15||type==='ko'||type==='fight'
   const graze=type==='graze'
   const duration=graze?.11:strong?.39:swish?.22:.16
   const source=audio.createBufferSource()
@@ -53,16 +55,18 @@ export function sound(type,move) {
 }
 
 function cue(c,project,game,p,i) {
-  const move=MOVES[p.action]
+  if(p.grabbed) return
+  const move=superStrike(p)||p.superMove||MOVES[p.action]
   const attack=move?.damage && !p.feint && (!p.contact || game.freeze) && p.frame<=move.end
   if(!attack) {
     const other=game.players[1-i]
     if((!i && game.mode!=='pvp') || other.duration || !opening(p)) return
     if(Math.hypot(other.x-p.x,other.z-p.z)>MOVES.armada.reach+MOVES.armada.advance) return
   }
-  const [x,y]=project(p.x,2.03,p.z)
+  const [x,y]=project(p.x,p.superMove?2.56:2.03,p.z)
   c.save()
-  c.translate(Math.max(110,Math.min(1490,x-48*p.face)),Math.max(164,y))
+  const offset=move?.fighter==='Águia'?185:48
+  c.translate(Math.max(110,Math.min(1490,x-offset*p.face)),Math.max(164,y))
   c.transform(1,0,-.15,1,0,0)
   c.textAlign='center'
   c.textBaseline='middle'
@@ -75,12 +79,23 @@ function cue(c,project,game,p,i) {
     c.restore()
     return
   }
-  const {start}=attackWindow(p)
+  const {start}=p.superMove?move:attackWindow(p)
   // Aú can threaten a second time after the first leg has passed.
-  const from=p.action==='au' && start>move.start ? move.start+4 : 0
+  const from=move.kind==='double' && move.sweep<0 ? p.superMove.start+8 :
+    p.action==='au' && start>move.start ? move.start+4 : 0
   const progress=Math.min(1,(p.frame-from)/(start-from))
   const active=p.frame>=start
   const accent=i?'#ff6336':'#22f7e1'
+  if(move.kind==='throw' || (move.kind==='bait' && !p.countered)) {
+    c.fillStyle=active?'#ffdd3f':'#120f1c'
+    c.fillRect(-100,-26,200,52)
+    c.fillStyle=active?'#120f1c':'#fff6d8'
+    c.fillText(move.kind==='throw'?'抓投 · 蹲闪':move.height==='high'?'诱招 · 等高踢':'诱招 · 等中踢',0,0)
+    c.fillStyle=accent
+    c.fillRect(-100,20,200*progress,6)
+    c.restore()
+    return
+  }
   c.fillStyle=active?'#ffdd3f':'#120f1c'
   c.fillRect(-84,-26,168,52)
   c.fillStyle=active?'#120f1c':'#fff6d8'
@@ -111,10 +126,62 @@ function cue(c,project,game,p,i) {
   c.restore()
 }
 
+function superEffect(c,project,p,i) {
+  const s=p.superMove
+  if(p.grabbed || s.kind==='throw' || (s.kind==='bait' && !p.countered)) return
+  const t=p.frame-superStrike(p).start
+  const [x,y]=project(p.x,s.height==='low'?.22:1,p.z)
+  const accent=i?'#ff734a':'#6dfff3'
+  c.save()
+  c.translate(x,y)
+  if(s.fighter==='Águia' && p.frame>=s.lock && t<1) {
+    const d=1+s.advance*Math.max(0,-t)/(s.start-s.lock)
+    const [u,v]=project(p.x+Math.cos(p.yaw)*d,.03,p.z+Math.sin(p.yaw)*d)
+    c.strokeStyle='#ffdd3f'
+    c.lineWidth=5
+    c.beginPath()
+    c.ellipse(u-x,v-y,113,34,0,0,Math.PI*2)
+    c.stroke()
+  }
+  if(Math.abs(t)<13) {
+    c.globalAlpha=.7*(1-Math.abs(t)/13)
+    c.scale(p.face,s.height==='low'?.22:1)
+    const eclipse=s.fighter==='Mascote'
+    const fan=s.fighter==='carnaval'
+    for(let j=0;j<(fan?7:2);j++) {
+      const angle=t*.09+(eclipse?Math.PI:fan?.32:.18)*j
+      c.beginPath()
+      c.arc(0,0,221-9*j,angle-(eclipse?Math.PI:fan?1:1.45),angle)
+      c.strokeStyle=j%2?accent:'#ffeb98'
+      c.lineWidth=fan?6:10-j*4
+      c.stroke()
+    }
+  }
+  c.restore()
+}
+
 export function drawEffects(c,{project,feet},game,dt) {
   c.clearRect(0,0,1600,900)
   game.players.forEach((p,i)=>{
     const {action,frame}=p
+    if(action==='super') return superEffect(c,project,p,i)
+    if(action==='win' && p.profile.name==='Muralha') {
+      for(const [leg,tick] of [35,49].entries()) {
+        const u=(frame-tick)/24
+        if(u<0 || u>=1) continue
+        const foot=feet[i][leg]
+        const [x,y]=project(foot.x,.04,foot.z)
+        c.save()
+        c.fillStyle='#ffde99'
+        c.globalAlpha=.56*(1-u)
+        for(let j=0;j<18;j++) {
+          c.beginPath()
+          c.arc(x+(24+u*116)*Math.sin(j*2.4),y+18*Math.cos(j*2.4)-u*54,5+j%5*2,0,7)
+          c.fill()
+        }
+        c.restore()
+      }
+    }
     const move=MOVES[action]
     if(!move?.damage || p.feint || frame<move.start-5 || frame>move.end+5) return
     const low=action==='compasso'||action==='presa'||action==='rasteira'

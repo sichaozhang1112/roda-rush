@@ -1,4 +1,6 @@
 import { signatures, powerPercent, staminaLimit } from './signatures.js'
+import { resetRoute, trackStep, trackAction, trackFeint, superInput } from './supers.js'
+import { finisher, superStrike } from './finishers.js'
 
 // Fixed 60 Hz. Distances are in metres, with each fighter facing the other.
 export const MOVES = {
@@ -110,6 +112,7 @@ function quickLink(f) {
 }
 
 function moveSpec(f) {
+  if (f.action === 'super') return superStrike(f)
   return f.signature ? { ...MOVES[f.action], ...f.signature } : MOVES[f.action]
 }
 
@@ -130,6 +133,7 @@ export function defense(attack) {
 }
 
 export function opening(f) {
+  if (f.action === 'super') return !f.grabbed && f.frame > f.superMove.end && !f.contact
   if (!f.duration) {
     // Both feet pass through parallel every half step as the guard changes arms.
     const beat = f.ginga % 35
@@ -151,14 +155,15 @@ function fighter(i, profile, wins = 0) {
     face, wins, x: -face * 1.22, y: 0, z: 0, yaw: i * Math.PI, side: 0,
     pushX: 0, pushZ: 0, hp: 100, combo: 0,
     from: '', evaded: false, pending: [], down: false, roll: 0,
-    action: 'idle', frame: 0, duration: 0, t: 0, contact: '',
+    action: 'idle', frame: 0, duration: 0, t: 0, contact: '', elapsed: 0,
+    routeStep: 0, routeDamage: 0, stepLife: 0, superMove: null, grabbed: false, countered: false,
   }
 }
 
 export function createMatch(mode, choices = [0,0]) {
   const m = {
     mode, players: [0,1].map(i => fighter(i, signatures[choices[i] ?? 0])), round: 1, seconds: 60, remaining: 3600,
-    phase: 'intro', ticks: 0, winner: null, freeze: 0, seed: 257, think: 0, intent: {},
+    phase: 'intro', ticks: 0, winner: null, freeze: 0, seed: 257, think: 0, intent: {}, grab: null,
   }
   if (mode === 'training' || mode === 'drill') {
     m.phase = 'fight'
@@ -177,6 +182,11 @@ export function createMatch(mode, choices = [0,0]) {
 
 function pose(f, action, duration = 0) {
   if (action === f.action && !duration) return
+  if ((!duration && f.duration) || ['hurt','caught','ko','win'].includes(action)) resetRoute(f)
+  if (MOVES[action]) f.lastMove = action
+  f.elapsed = 0
+  f.superMove = null
+  f.grabbed = f.countered = false
   f.previousHit = f.contact === 'hit'
   f.previousEvade = f.avoided
   f.avoided = ''
@@ -205,6 +215,7 @@ function pace(f) {
 }
 
 function advance(f, dir = 0) {
+  f.elapsed++
   // The guard shifts faster stepping in and slower stepping out.
   f.ginga = ((f.ginga ?? gingaPhase(f.face, 0)) + .5 + (f.duration ? 0 : .1 * dir * f.face)) % 70
   if (f.feint) {
@@ -254,6 +265,9 @@ function cpu(m) {
     return {}
   }
   const incoming = enemy.feint ? null : moveSpec(enemy)
+  if (enemy.action === 'super' && enemy.superMove.kind === 'throw' && enemy.frame >= 8 && enemy.frame < enemy.superMove.start) {
+    return roll() < .54 ? { button: 'dodge' } : { dir: 1 }
+  }
   if (incoming?.damage && !enemy.contact && enemy.frame <= incoming.end) {
     if (distance > incoming.reach + incoming.advance) return {}
     // Read the leg after it starts moving. Make one decision per wind-up.
@@ -284,7 +298,13 @@ function cpu(m) {
   return { button: 'kick', dir: choice < .9 ? 1 : 0 }
 }
 
-function buffer(f, {dir = 0, depth = 0, button}, freeze) {
+function buffer(f, input, freeze, opponent) {
+  const {dir = 0, depth = 0, button} = input
+  if (f.action === 'super' || f.action === 'caught') {
+    f.down = depth > 0
+    f.roll = 0
+    return
+  }
   const forward = dir * f.face
   // A down press starts a short window. Rolling across down-forward is valid,
   // holding down indefinitely or pressing another button first is not.
@@ -293,6 +313,11 @@ function buffer(f, {dir = 0, depth = 0, button}, freeze) {
   if (depth < 0 || forward < 0) f.roll = 0
   f.down = depth > 0
   if (!button) return
+  if (superInput(f, input)) {
+    f.roll = 0
+    f.pending.push({ finale: true, side: depth || dir })
+    return
+  }
   if (button === 'signature') {
     f.roll = 0
     if (!canSign(f) || (f.profile.to === 'lateral' && !depth)) return
@@ -304,6 +329,13 @@ function buffer(f, {dir = 0, depth = 0, button}, freeze) {
     f.roll = f.retract = f.pending.length = 0
     f.feint = true
     if (f.from) f.stamina += followCost
+    trackFeint(f)
+    return
+  }
+  // The opposite sweep calls for a new support on the other side.
+  if (opponent.superMove?.kind === 'double' && opponent.frame >= opponent.superMove.start+8 &&
+      f.action === 'negativa' && f.frame >= 8 && button === 'trick' && dir === -f.side && !f.pending.length) {
+    f.pending.push({ reverse: true, side: dir })
     return
   }
   let move = 'au'
@@ -326,7 +358,7 @@ function buffer(f, {dir = 0, depth = 0, button}, freeze) {
   // The dummy still accepts a whole sequence for rehearsing the motions.
   if (!f.practice && (f.pending.length || (f.duration && !followups(f)[move]))) return
   const life = freeze ? Math.max(10, f.duration - f.frame) : 10
-  if (f.pending.length < 3) f.pending.push({ move, side: dir || depth, life })
+  if (f.pending.length < 3) f.pending.push({ move, side: dir || depth, life, input, issued: f.started })
 }
 
 function update(m, input, player, events, axis, exposed) {
@@ -350,9 +382,23 @@ function update(m, input, player, events, axis, exposed) {
   // transfer can change course while the support is still in place.
   const auto = automatic[f.action]
   const exit = auto && f.frame >= auto.frame ? auto.move : ''
-  if (pending || exit) {
+  if (pending?.finale) {
+    const move = finisher(f.profile.name)
+    const from = f.action
+    f.superBudget = Math.max(0,move.damage - f.routeDamage)
+    resetRoute(f)
+    pose(f, 'super', move.frames)
+    f.superMove = move
+    f.started = m.ticks
+    f.from = from
+    f.side = pending.side || f.side || f.face
+    f.yaw = axis + player * Math.PI
+    f.opened = true
+    f.pending.length = 0
+    events.push({type:'whiff', player, move:'super'})
+  } else if (pending || exit) {
     const special = pending?.signature
-    const linked = special?.to || links[f.action]?.[pending?.move] || exit
+    const linked = pending?.reverse ? 'negativa' : special?.to || links[f.action]?.[pending?.move] || exit
     const done = f.frame >= f.duration
     const current = MOVES[f.action]
     const quick = !special && quickLink(f)
@@ -375,6 +421,8 @@ function update(m, input, player, events, axis, exposed) {
         const counter = f.evaded
         const enemy = m.players[1-player]
         const reacting = current?.evade && MOVES[enemy.action]?.damage && f.started >= enemy.started
+        const performed = pending && pending.issued === f.started && !exit
+        trackAction(f, performed ? pending.input : null, move)
         pose(f, move, MOVES[move].frames)
         f.stamina -= cost
         if (special) {
@@ -402,6 +450,19 @@ function update(m, input, player, events, axis, exposed) {
   if (!resting || f.duration) f.rest = 0
   else if (++f.rest > 30) f.stamina = Math.min(f.maxStamina, f.stamina + .25)
   if (f.feint) return 0
+  if (f.action === 'super') {
+    const s = f.superMove
+    if (s.kind === 'double' && f.frame === s.start+8) f.contact = ''
+    if (f.frame < s.lock) f.yaw = axis + player * Math.PI
+    const lock = s.lock || 0
+    if (f.frame >= lock && f.frame < s.start) {
+      const stride = s.advance / (s.start-lock)
+      f.x += Math.cos(f.yaw)*stride
+      f.z += Math.sin(f.yaw)*stride
+      return f.side * (s.shift || 0) / (s.start-lock)
+    }
+    return 0
+  }
   const spec = moveSpec(f)
   if (spec) {
     const travel = spec.start || spec.travel || 13
@@ -420,6 +481,7 @@ function update(m, input, player, events, axis, exposed) {
   if (f.duration) return 0
   const { dir = 0, depth = 0 } = input
   pose(f, dir || depth ? 'walk' : 'idle')
+  trackStep(f, input)
   const stride = .043 / Math.max(1, Math.hypot(dir, depth))
   f.x += Math.cos(axis) * dir * stride
   f.z += Math.sin(axis) * dir * stride
@@ -462,14 +524,14 @@ function position(players, steps) {
     }
   }
   players.forEach((f,i) => {
-    if (!MOVES[f.action]) f.yaw = axis + i * Math.PI
+    if (!MOVES[f.action] && f.action !== 'super') f.yaw = axis + i * Math.PI
   })
 }
 
 function contact(f, target, player, spec) {
   const move = f.action
   if (!spec?.damage || f.contact || f.feint) return
-  const { start, end } = attackWindow(f)
+  const { start, end } = f.superMove ? spec : attackWindow(f)
   if (f.frame < start || f.frame > end) return
   const x = Math.cos(f.yaw), z = Math.sin(f.yaw)
   function inArc(tx, tz) {
@@ -477,6 +539,11 @@ function contact(f, target, player, spec) {
     return Math.hypot(dx, dz) <= spec.reach && dx*x + dz*z > 0 && Math.abs(dz*x - dx*z) <= spec.width
   }
   const dodge = MOVES[target.action]
+  if (spec.kind === 'throw') {
+    if (!target.duration && inArc(target.x, target.z)) return { type:'grab', player, move }
+    return
+  }
+  if (f.superMove && target.action === 'hurt') return
   // Cover a wrong-way dodge off the locked line, but never reach back to a
   // position the defender had already left before the kick was launched.
   const reacting = dodge?.evade && target.started >= f.started
@@ -484,15 +551,106 @@ function contact(f, target, player, spec) {
   if (target.frame <= dodge?.evade && dodge.height === spec.height && target.side === spec.sweep) {
     return { type: 'evade', player, move }
   }
+  if (spec.kind === 'tip' && Math.hypot(target.x-f.x,target.z-f.z) < spec.minReach) {
+    return {type:'push', player, move}
+  }
+  const trap = target.superMove
+  if (trap?.kind === 'bait' && !target.countered && !f.superMove &&
+      target.frame >= trap.start && target.frame <= trap.end && spec.height === trap.height &&
+      Math.hypot(target.x - f.x,target.z - f.z) <= trap.reach) {
+    return { type:'catch', player, move }
+  }
   // Read the weight change at launch, while it is visible to the player.
   // Committing to an action gives up the protection of a settled Ginga.
   const guarded = !f.opened && !target.duration
   return { type: guarded ? 'graze' : 'hit', player, move }
 }
 
+function damageTarget(m, player, damage, type) {
+  const f = m.players[player], target = m.players[1 - player]
+  if (f.routeStep) f.routeDamage += damage
+  if (!m.training) target.hp = Math.max(0, target.hp - damage)
+  if (m.training && player === 0) {
+    m.training.lastDamage = damage
+    m.training.comboDamage = (f.combo ? m.training.comboDamage : 0) + damage
+    m.training.best = Math.max(m.training.best, f.combo + Number(type === 'hit'))
+  }
+}
+
+function grab(m, player) {
+  const f = m.players[player], target = m.players[1-player]
+  const angle = direction(f, target)
+  const distance = Math.hypot(f.x-target.x, f.z-target.z)
+  m.grab = { player, angle, x:(f.x+target.x)/2, z:(f.z+target.z)/2, distance }
+  f.contact = 'grab'
+  f.frame = f.superMove.start
+  f.duration = f.frame + 70
+  pose(target, 'caught', f.duration)
+  target.frame = f.frame
+  target.superMove = f.superMove
+  target.side = f.side
+  target.started = m.ticks
+  f.yaw = angle
+  target.yaw = angle + Math.PI
+  for (const p of m.players) {
+    p.grabbed = true
+    p.grabDistance = distance
+    p.pending.length = p.pushX = p.pushZ = 0
+  }
+}
+
+// Run one shared clock so neither participant can drift or act until release.
+function advanceGrab(m, events) {
+  const {player,angle,x,z,distance} = m.grab
+  const f = m.players[player], victim = m.players[1-player]
+  for (const p of m.players) advance(p)
+  const tick = f.frame - f.superMove.start
+  if (f.profile.name === 'Espiã' && !victim.dummy) {
+    const u = Math.max(0, Math.min(1, (tick-13)/33))
+    const yaw = angle + Math.PI * u*u*(3-2*u)
+    f.yaw = yaw
+    victim.yaw = yaw + Math.PI
+    for (const p of m.players) {
+      p.x = x - Math.cos(p.yaw)*distance/2
+      p.z = z - Math.sin(p.yaw)*distance/2
+    }
+    position(m.players,[0,0])
+  }
+  if (tick === 47) {
+    damageTarget(m,player,f.superBudget,'hit')
+    events.push({type:'hit',player,move:'super'})
+    m.freeze = f.profile.name === 'Corujinha' ? 0 : 4
+  }
+  if (tick >= 70) {
+    for (const p of m.players) {
+      p.down = false
+      p.roll = 0
+      pose(p,'idle')
+    }
+    m.grab = null
+    if (!m.training && (!victim.hp || !m.remaining)) finish(m)
+  }
+}
+
 function resolve(m, { type, player, move }, spec) {
   const f = m.players[player], target = m.players[1 - player]
   f.contact = type
+  if (type === 'grab') return grab(m, player)
+  if (type === 'catch') {
+    target.countered = true
+    target.frame = target.superMove.start
+    target.yaw = direction(target, f)
+    if (target.profile.name === 'Minha Velha') grab(m, 1-player)
+    m.freeze = 3
+    return
+  }
+  if (type === 'push') {
+    if (!target.dummy) {
+      target.pushX = Math.cos(f.yaw)*.15
+      target.pushZ = Math.sin(f.yaw)*.15
+    }
+    return
+  }
   if (type === 'evade') {
     target.evaded = true
     target.avoided = move
@@ -503,13 +661,9 @@ function resolve(m, { type, player, move }, spec) {
   f.hitDistance = Math.hypot(target.x - f.x, target.z - f.z)
   f.hitFrame = f.frame
   const percent = powerPercent[f.profile.power]
-  const damage = Math.round(spec.damage * (type === 'graze' ? 25 : percent) / 100)
-  if (!m.training) target.hp = Math.max(0, target.hp - damage)
-  if (m.training && player === 0) {
-    m.training.lastDamage = damage
-    m.training.comboDamage = (f.combo ? m.training.comboDamage : 0) + damage
-    m.training.best = Math.max(m.training.best, f.combo + Number(type === 'hit'))
-  }
+  const budget = spec.kind === 'double' ? Math.min(f.superBudget, spec.sweep > 0 ? 16 : 32) : f.superBudget
+  const damage = move === 'super' ? budget : Math.round(spec.damage * (type === 'graze' ? 25 : percent) / 100)
+  damageTarget(m,player,damage,type)
   if (type === 'graze') return
   m.freeze = Math.max(m.freeze, spec.stop)
   f.combo++
@@ -530,7 +684,8 @@ function finish(m) {
   if (m.winner !== null) m.players[m.winner].wins++
   m.players.forEach((f, i) => {
     const draw = f.hp ? 'idle' : 'ko'
-    pose(f, m.winner === null ? draw : m.winner === i ? 'win' : 'ko', 48)
+    f.mimic = m.players[1-i].lastMove || 'frente'
+    pose(f, m.winner === null ? draw : m.winner === i ? 'win' : 'ko', m.winner === i ? 144 : 48)
   })
 }
 
@@ -565,11 +720,16 @@ export function step(m, inputs = []) {
     return events
   }
 
+  if (m.grab) {
+    if (m.freeze) m.freeze--
+    else advanceGrab(m, events)
+    return events
+  }
   const controls = [inputs[0] || {}, inputs[1] || {}]
   if (m.mode === 'cpu') controls[1] = m.freeze ? {} : cpu(m)
   if (m.mode === 'drill') controls[1] = m.freeze ? {} : drill(m)
   m.players.forEach((f, i) => {
-    if (!f.dummy) buffer(f, controls[i], m.freeze)
+    if (!f.dummy) buffer(f, controls[i], m.freeze, m.players[1-i])
   })
   if (m.freeze) {
     m.freeze--
@@ -590,6 +750,6 @@ export function step(m, inputs = []) {
   }
   if (m.training) return events
   m.seconds = Math.ceil(--m.remaining / 60)
-  if (!a.hp || !b.hp || !m.remaining) finish(m)
+  if (!m.grab && (!a.hp || !b.hp || !m.remaining)) finish(m)
   return events
 }

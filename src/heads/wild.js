@@ -43,7 +43,7 @@ export function gazelle({add,ball,form,eye,ink,gold,fur,muzzle,top}) {
   add(form([[-.049,0],[0,.017,.028],[.049,0]]),top,.134,.088,0,.48)
 }
 
-export function fox({add,ball,form,eye,ink,gold,cream,fur,muzzle,top}) {
+export function fox({add,ball,form,eye,ink,gold,cream,fur,muzzle,top,headwear}) {
   ball(fur,-.008,.002,0,.165,.162,.157)
   ball(muzzle,.144,-.052,0,.147,.058,.075,-.22)
   ball(fur,.142,-.013,0,.13,.054,.073,-.42)
@@ -62,6 +62,7 @@ export function fox({add,ball,form,eye,ink,gold,cream,fur,muzzle,top}) {
   }
 
   // A domed leather crown and a turned-up semicircular front brim.
+  headwear(.15)
   ball(leather,-.026,.122,0,.177,.118,.169)
   ball(leather,-.029,.119,0,.215,.024,.218,-.04)
   add(form([[.136,.181,.17],[.163,.169,.162]]),top,-.027)

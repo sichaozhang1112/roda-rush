@@ -44,3 +44,16 @@
 .variant>div>*:not(kbd){min-width:0}
 .variant kbd{white-space:nowrap;flex-shrink:0}
 .variant small{text-align:right}
+.supers>div{display:flex;flex-wrap:wrap;gap:.8em;margin-bottom:.6em}
+.super-card{flex:1 1 22em;min-width:0;padding:.55em .72em;background:var(--shade);border-top:.22em solid var(--accent);break-inside:avoid}
+.super-card>div{display:flex;align-items:center;flex-wrap:wrap;gap:.45em}
+.super-card strong{font-size:1.1em}
+.super-card small{margin-left:auto;font-size:.94em}
+.super-card .super-keys{margin:.38em 0}
+.super-keys kbd:first-of-type,.super-keys kbd:last-of-type{margin:0;padding:0;border:0;font-size:1.04em;line-height:1.55}
+.super-keys mark{padding:.14em .42em;background:#8af4bc;color:#112b26;border-radius:.2em}
+.super-card p{font-size:.94em;line-height:1.48}
+.super-card p:last-child{color:var(--muted)}
+.super-link{font-size:.92em;white-space:nowrap}
+#commands #move-ginga:has(.supers:not([hidden])) .branch{padding-block:.29em}
+#commands #move-ginga:has(.supers:not([hidden])) h4{margin-top:.5em}

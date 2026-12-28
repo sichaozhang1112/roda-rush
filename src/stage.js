@@ -2,6 +2,7 @@ import * as T from 'three'
 import { fighter } from './fighter.js'
 import { dummy } from './dummy.js'
 import { roster } from './roster.js'
+import { victoryDetails } from './victory.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const tau = 2*Math.PI
@@ -208,6 +209,28 @@ export function stage(canvas) {
     return mesh
   }
   const shadows=[0,1].map(()=>[shadow(1.45,1.05),shadow(.56,.35),shadow(.56,.35)])
+  // Alma's afterimage is a delayed visual rig. It never enters combat.
+  const echoes=[]
+  function echo(f,i) {
+    const weight=f.profile.name!=='Alma'?0:f.action==='win'?victoryDetails(f).ghost:
+      f.action==='super'?Math.min(1,f.frame/12,(f.duration-f.frame)/18):0
+    if(echoes[i]) echoes[i].root.visible=!!weight
+    if(!weight) return
+    if(!echoes[i]) {
+      const model=fighter(roster.findIndex(r=>r.name==='Alma'))
+      const glow=new T.MeshBasicMaterial({color:0x7dffff,transparent:true,depthWrite:false})
+      model.root.traverse(node=>{
+        if(!node.isMesh) return
+        if(node.material.side===T.BackSide) node.visible=false
+        else node.material=glow
+      })
+      echoes[i]={...model,glow}
+      scene.add(model.root)
+    }
+    const trail=echoes[i]
+    trail.glow.opacity=.18*weight
+    trail.update({...f,frame:Math.max(0,f.frame-6),x:f.x-.31*weight*Math.cos(f.yaw),z:f.z-.31*weight*Math.sin(f.yaw)},time-.1,0)
+  }
   const sky=panorama(document.getElementById('sky'))
   const view=.41
   let x=0, z=0, yaw=0, distance=5, lift=0, time=0
@@ -230,13 +253,17 @@ export function stage(canvas) {
     yaw=snap ? axis : axis+T.MathUtils.clamp(lag,-.16,.16)
     const angle=yaw+view-intro*1.1
     const rightX=Math.cos(angle), rightZ=Math.sin(angle)
-    const zoom=Math.max(4.62+Math.min(1,span-1.1)*.43,(span+2.36)/(camera.aspect*.62))
-    lift+=(Math.max(a.y,b.y)*.52-lift)*smooth
+    const winner=m.phase==='finish' && m.winner!==null ? m.players[m.winner] : null
+    const special=m.players.some(f=>f.action==='super')
+    const zoom=winner ? 5.42 : Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+2.36)/(camera.aspect*.62))
+    const diving=m.players.some(f=>f.superMove?.fighter==='Águia')
+    const height=winner ? .22 : diving ? .47 : special ? .28 : Math.max(a.y,b.y)*.52
+    lift+=(height-lift)*smooth
     distance+=(zoom+lift*1.5+.95*intro-distance)*smooth
     // Offset the focal point for perspective magnification of the nearer player.
     const bias=-span*span*Math.sin(2*(angle-axis))/(8*distance)
-    x+=((a.x+b.x)/2+bias*rightX-x)*smooth
-    z+=((a.z+b.z)/2+bias*rightZ-z)*smooth
+    x+=((winner ? winner.x+.28*Math.cos(winner.yaw) : (a.x+b.x)/2+bias*rightX)-x)*smooth
+    z+=((winner ? winner.z+.28*Math.sin(winner.yaw) : (a.z+b.z)/2+bias*rightZ)-z)*smooth
     const rise=1.47+intro*1.87+.10*Math.max(0,span-2.5)
     const target=.88+lift
     const kick=shake*(random()-.5)
@@ -260,6 +287,7 @@ export function stage(canvas) {
     fighters.forEach((model,i)=>{
       const f=m.players[i]
       model.update(f,time,flashes[i])
+      echo(f,i)
       const [body,...contacts]=shadows[i]
       body.position.set(f.x,.004,f.z)
       body.rotation.z=-f.yaw

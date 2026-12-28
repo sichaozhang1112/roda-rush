@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { pose, stepsIntoKick } from './pose.js'
+import { victoryDetails } from './victory.js'
 import { roster } from './roster.js'
 import * as birds from './heads/birds.js'
 import * as mammals from './heads/mammals.js'
@@ -91,13 +92,19 @@ export function fighter(index) {
   function ball(c,x,y,z,w,h,d,...angles) {
     add(new T.SphereGeometry(1,14,10).scale(w,h,d),c,x,y,z,...angles)
   }
-  function part() {
-    const g=mergeGeometries(pieces)
-    pieces.length=0
+  function part(start=0) {
+    const g=mergeGeometries(pieces.splice(start))
     const mesh=new T.Mesh(g,paint)
     mesh.add(new T.Mesh(g,outline))
     root.add(mesh)
     return mesh
+  }
+
+  // Split the last head pieces at their hinge so a hat can leave the skull.
+  let split, hinge
+  function headwear(y) {
+    split=pieces.length
+    hinge=y
   }
 
   // The facial discs and ear tufts keep the owl readable even in profile.
@@ -235,6 +242,7 @@ export function fighter(index) {
     if(bull) {
       for(const s of [-1,1]) ball(ink,.262,-.046,s*.051,.019,.023,.019)
       add(new T.TorusGeometry(.038,.009,6,16),gold,.273,-.09,0,0,Math.PI/2)
+      headwear(.16)
       ball(0xb55225,-.018,.151,0,.278,.028,.248,-.11)
       add(form([[.146,.157,.156],[.205,.153,.133],[.263,.132,.107]]),0x853212,-.026)
       add(form([[.167,.16,.155],[.193,.159,.147]]),ink,-.026)
@@ -313,7 +321,7 @@ export function fighter(index) {
         [0xfb3621,0xff7a0e,gold][i],.033+i*.041,.115-i*.019,.078,.13)
   }
 
-  if(animal) heads[animal]({add,ball,form,eye,ink,gold,cream,fur,muzzle,top,dark,stripe})
+  if(animal) heads[animal]({add,ball,form,eye,ink,gold,cream,fur,muzzle,top,dark,stripe,headwear})
   else if(lion) lionHead()
   else if(macaw) macawHead()
   else if(sloth) slothHead()
@@ -338,7 +346,27 @@ export function fighter(index) {
     add(form([[.08,.172,.161],[.087,.17,.161]]),dark,-.011,0,0,-.13)
     ball(top,-.179,.059,.018,.056,.045,.046)
   }
+  const hat=split ? part(split) : null
+  if(hat) hat.geometry.translate(0,-hinge,0)
   const head=part()
+
+  let mouth
+  if(tiger) {
+    for(const s of [-1,1]) {
+      const smile=new T.CatmullRomCurve3([
+        v(.202,.01,0),v(.216,0,.047*s),v(.19,.008,.095*s),v(.149,.035,.117*s)
+      ])
+      add(new T.TubeGeometry(smile,12,.006,7),ink)
+    }
+  } else if(sloth) {
+    ball(ink,0,0,0,.024,.039,.045,-.27)
+    ball(0xe56b69,.017,-.018,0,.007,.011,.024)
+  }
+  if(tiger||sloth) {
+    mouth=part()
+    head.add(mouth)
+    mouth.position.set(sloth?.187:0,sloth?-.07:-.084,0)
+  }
 
   ball(fur,0,0,0,.119,.135,.13)
   if(animal==='calico'||animal==='gazelle'||animal==='poodle') {
@@ -406,6 +434,7 @@ export function fighter(index) {
   add(form([[-.015,.163,.201],[.027,.162,.194],[.053,.154,.186]]),stripe)
   ball(gold,.139,.015,.087,.037,.045,.043)
   if(hare||fluffy) ball(cream,-.181,.001,.007,.104,.104,.104)
+  const tuft=animal==='corgi' ? part(pieces.length-1) : null
   if(animal==='peacock') {
     for(let j=-2;j<=2;j++) {
       const z=.117*j
@@ -418,6 +447,24 @@ export function fighter(index) {
       ball(s?fur:gold,-.29,-.053,s*.057,.046,.267,.042,2.07,0,-s*.32)
   }
   const hips=part()
+
+  const fan=[]
+  if(animal==='peacock') {
+    // One hinged plume, repeated in a semicircle behind the folded train.
+    ball(fur,0,.52,0,.035,.51,.15)
+    ball(gold,0,.45,0,.039,.43,.013)
+    ball(top,0,.86,0,.044,.182,.15)
+    ball(gold,0,.858,0,.049,.139,.122)
+    ball(dark,0,.855,0,.055,.112,.098)
+    ball(0x183b9e,0,.838,0,.061,.078,.075)
+    ball(cream,0,.88,.028,.066,.024,.023)
+    const feather=part()
+    for(let i=0;i<9;i++) {
+      const plume=i ? feather.clone() : feather
+      if(i) root.add(plume)
+      fan.push(plume)
+    }
+  }
 
   const limbs=[]
   for(const s of [1,-1]) {
@@ -530,7 +577,7 @@ export function fighter(index) {
   }
 
   const feet=[v(),v()]
-  let last, started, previous, sampled
+  let last, started, previous, sampled, victoryTime
   function update(f, time, flash) {
     root.position.set(f.x,f.y,f.z)
     root.rotation.y=-f.yaw
@@ -538,16 +585,19 @@ export function fighter(index) {
     root.updateMatrix()
     paint.uniforms.flash.value=flash
     const p=pose(f,time)
+    const won=f.action==='win', caught=f.action==='caught', special=f.action==='super'
     if(last!==f.action || started!==f.started) {
       previous=sampled
       last=f.action
       started=f.started
+      if(won) victoryTime=time-f.frame/60
     }
-    const linked=!!f.from
+    const linked=!!f.from || special || caught || won
+    const frame=caught ? Math.max(0,f.frame-f.superMove.start) : f.frame
     // The chasing Martelo plants the first foot before lifting the other.
-    const transition=linked && !stepsIntoKick(f) ? 7 : 5
-    if(previous && f.frame<transition && f.action!=='hurt') {
-      const blend=linked ? .5+.5*Math.cos(Math.PI*f.frame/transition) : (4-f.frame)*.2
+    const transition=won ? 12 : caught ? 4 : linked && !stepsIntoKick(f) ? 7 : 5
+    if(previous && frame<transition && f.action!=='hurt') {
+      const blend=linked ? .5+.5*Math.cos(Math.PI*frame/transition) : (4-frame)*.2
       p.forEach((q,i)=>q.lerp(previous[i],blend))
     }
     sampled=p
@@ -568,7 +618,61 @@ export function fighter(index) {
     // A roll about the spine changes the facing even if its slope stays fixed.
     if(f.action==='leao') head.quaternion.slerp(chest.quaternion,Math.min(1,f.frame/5))
     if(f.from==='leao') head.quaternion.slerp(chest.quaternion,Math.min(1,(1-f.t)*4))
+    if(caught || special) head.quaternion.slerp(chest.quaternion,Math.min(1,frame/transition))
     if(f.action==='ko') head.rotation.z+=f.t*.55
+    const detail=won ? victoryDetails(f) : {}
+    if(won) {
+      time=victoryTime+Math.min(93,f.frame)/60
+      head.rotation.y+=detail.headYaw || 0
+      head.rotateX(detail.headRoll || 0)
+      head.rotateZ(detail.headPitch || 0)
+    }
+    if(mouth) {
+      const open=tiger ? T.MathUtils.smoothstep(frame,74,90) :
+        Math.sin(Math.PI*T.MathUtils.clamp((frame-26)/21,0,1))
+      mouth.visible=won && open>.02
+      if(mouth.visible) {
+        mouth.scale.y=open
+        if(sloth) head.rotateY(-(.59+.25*f.face)*open)
+      }
+    }
+    if(hat) {
+      hat.position.set(0,hinge,0).applyQuaternion(head.quaternion).add(crown)
+      hat.quaternion.copy(head.quaternion)
+      const lift=detail.hatLift || 0
+      if(animal==='fox') {
+        // The tossed hat flies independently of the bowing head.
+        hat.position.x+=detail.hatForward || 0
+        hat.position.y+=lift
+        hat.position.z+=detail.hatSide || 0
+      } else {
+        // The shell slides along the round forehead instead of through it.
+        if(animal==='chick' && lift<0) hat.translateX(-lift)
+        hat.translateY(lift)
+      }
+      hat.rotateZ(detail.hatTilt || detail.crest || 0)
+      hat.rotateY(detail.hatSpin || 0)
+    }
+    if(tuft) {
+      tuft.position.copy(hip)
+      tuft.quaternion.copy(hips.quaternion)
+      tuft.rotateY(detail.tailWag || 0)
+    }
+    if(fan.length) {
+      const beat=special ? f.frame-f.superMove.start : 0
+      const open=special ? T.MathUtils.clamp(Math.min((beat-12)/9,(44-beat)/8),0,1) : detail.tailFan || 0
+      fan.forEach((feather,i)=>{
+        feather.visible=open>0
+        if(!feather.visible) return
+        feather.position.set(-.16,.02,0).applyQuaternion(hips.quaternion).add(hip)
+        feather.quaternion.copy(hips.quaternion)
+        // The fan trails the last half-turn and tilts below the looking-back head.
+        if(special) feather.rotateY(-.5*open)
+        feather.rotateZ(1.83-1.04*open)
+        feather.rotateX((i-4)*(.13+.24*open))
+        feather.scale.set(open,.48+.59*open,.5+.5*open)
+      })
+    }
     for(let i=0;i<2;i++) {
       const {arm,forearm,paw,thigh,shin,foot}=limbs[i]
       const s=p[i],e=p[2+i],w=p[4+i],h=p[6+i],k=p[8+i],a=p[10+i],toe=p[12+i]
@@ -584,10 +688,15 @@ export function fighter(index) {
       const d=toe.clone().sub(a).normalize()
       foot.quaternion.setFromUnitVectors(v(1,0,0),d)
     }
-    let start=hip.clone().add(v(-.12,0,-.05))
+    const turns=won || caught || special
+    let start=v(-.12,0,-.05)
+    if(turns) start.applyQuaternion(hips.quaternion)
+    start.add(hip)
     tail.forEach((part,i)=>{
       const angle=-.8+.065*i+.78*Math.sin(time*5-i*.31)
-      const end=start.clone().add(v(-Math.cos(angle),Math.sin(angle),-.22).multiplyScalar(.097))
+      const offset=v(-Math.cos(angle),Math.sin(angle),-.22).multiplyScalar(.097)
+      if(turns) offset.applyQuaternion(hips.quaternion)
+      const end=start.clone().add(offset)
       end.y=Math.max(.057,end.y)
       align(part,start,end,.1)
       start=end

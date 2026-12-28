@@ -1,3 +1,5 @@
+import { finalChord } from './supers.js'
+
 export const keys = [
   ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],
   ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
@@ -31,16 +33,21 @@ export function pressKey(code, held, inputs) {
   })
 }
 
-export function readInput(list, held, queue) {
+export function readInput(list, held, queue, fighter) {
   const next = queue[0]
   if (!next) return direction(list, held)
+  const command = next.button ? next : queue[1]
+  if (fighter && finalChord(fighter, command)) {
+    if (!next.button) queue.shift()
+    return queue.shift()
+  }
   // Recognize overlapping fingers even when the signature is unavailable,
   // so an invalid chord never becomes two unrelated attacks.
   // Releasing, tapping again or pressing dodge ends the wait immediately.
   const key = next.button === 'kick' ? list[4] : next.button === 'trick' ? list[6] : null
   if (held.has(key) && (next.wait || 0) < 2 && !queue.some((entry,i) => i && entry.button)) {
     next.wait = (next.wait || 0) + 1
-    return direction(list, held)
+    return { ...direction(list, held), waiting:true }
   }
   if (next.wait) delete next.wait
   return queue.shift()

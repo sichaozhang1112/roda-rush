@@ -1,6 +1,11 @@
 import { Vector3 } from 'three'
 import { MOVES, gingaPhase } from './combat.js'
 
+import { kickPose } from './super-kicks.js'
+import { airPose } from './super-air.js'
+import { grapplePose } from './grapples.js'
+import { victoryPose } from './victory.js'
+
 const clips = MOTION_CLIPS
 const clamp = x => Math.max(0, Math.min(1, x))
 const ease = x => clamp(x) ** 2 * (3 - 2 * clamp(x))
@@ -255,6 +260,11 @@ export function pose(f, time) {
     strength = entry*ease((1-t)/.22)
     if (!strength) return p
     p.forEach((joint,i)=>joint.lerp(clip[i],strength))
+  } else if (action === 'super' || action === 'caught') {
+    if (f.superMove.kind==='throw' || f.superMove.fighter==='Minha Velha') return grapplePose(f,sample)
+    const clip = kickPose(f,sample) || airPose(f,sample)
+    strength = ease((f.superMove.frames-f.frame)/10)
+    p.forEach((joint,i)=>joint.lerp(clip[i],strength))
   } else if (action === 'hurt') {
     const kickback = 1-ease(t)
     p[0].lerp(v(-.29,1.25,.14),kickback)
@@ -264,12 +274,8 @@ export function pose(f, time) {
     p[4].lerp(v(-.08,.83,.35),kickback)
     p[5].lerp(v(.29,1.13,-.17),kickback)
   } else if (action === 'win') {
-    const w = ease(t*1.8)
-    p[0].lerp(v(-.12,1.33,.18),w)
-    p[1].lerp(v(.12,1.33,-.18),w)
-    p[2].lerp(v(-.3,1.63,.25),w)
-    p[4].lerp(v(-.19,1.91,.19),w)
-    p[5].lerp(v(.23,.98,-.22),w)
+    const celebration = victoryPose(f,sample)
+    p.forEach((joint,i)=>joint.copy(celebration[i]))
   } else if (action === 'ko') {
     const k = ease(t*1.45)
     const end = [[-.54,.17,.18],[-.54,.19,-.18],[-.27,.1,.36],[-.8,.1,-.31],[.01,.10,.42],[-1.1,.1,-.36],

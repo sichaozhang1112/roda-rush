@@ -82,6 +82,8 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 .training .p2 .reserve{display:none}
 .ready .technique small,.special .reserve b,.special .technique strong{background:var(--yellow);color:var(--black)}
 .special .reserve b{box-shadow:0 0 0 .2cqw var(--yellow)}
+.last-beat .technique small{background:#8af4bc;color:var(--black);box-shadow:0 0 1.1cqw #81ffb795}
+.special .technique strong{font-family:Arial,"PingFang SC",sans-serif;font-weight:900}
 #clock{position:absolute;top:1.08cqw;left:45.5%;width:9%;height:6.7cqw;display:grid;justify-items:center;align-content:center;background:var(--black);clip-path:polygon(0 0,100% 0,87% 80%,50% 100%,13% 80%)}
 #seconds{font:4.25cqw/.97 Anton;letter-spacing:.04cqw;color:var(--yellow)}
 #round{font-size:.94cqw;letter-spacing:.14cqw;margin:.21cqw 0 .45cqw}
@@ -95,6 +97,8 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 .combo{left:5%;top:14cqw;font-size:3.26cqw;color:var(--yellow);paint-order:stroke fill;-webkit-text-stroke:.54cqw var(--black);text-shadow:.18cqw .28cqw #ee3724}
 #call{position:absolute;top:31%;width:100%;transform:skew(-12deg) rotate(-5deg);font:8.4cqw/1.4 Anton;text-align:center;letter-spacing:.11cqw;color:#fff6d9;paint-order:stroke fill;-webkit-text-stroke:.95cqw var(--black);text-shadow:.04cqw .41cqw #f93724,.07cqw .68cqw var(--black)}
 #call:not(:empty){animation:stamp .16s ease-out}
+.result #call{top:1.8cqw;font-size:3.8cqw;transform:skew(-9deg) rotate(-2deg);-webkit-text-stroke:.55cqw var(--black);text-shadow:.04cqw .25cqw #f93724}
+.result .hud :is(.side,#clock),.result #touch{visibility:hidden}
 #overlay{display:grid;place-items:center;background:#0f0a1cba;backdrop-filter:blur(5px)}
 #options,#commands{background:var(--black);padding:2.1cqw 4cqw 2.6cqw;min-width:38cqw;display:grid;justify-items:center;gap:1cqw;box-shadow:-.4cqw .45cqw 0 #ed3826,.4cqw -.45cqw 0 var(--yellow)}
 h2{margin:0;font:900 3.3cqw/1.2 Anton,"PingFang SC",sans-serif;letter-spacing:.1cqw;color:var(--yellow);transform:skewX(-10deg)}

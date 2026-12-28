@@ -1,6 +1,14 @@
 // The guide is shared by the game and the standalone sheet. Never reveal
 // another fighter's condition or the other player's chord by default.
 export function showSignatures(players) {
+  const supers = document.querySelector('.supers')
+  supers.hidden = document.querySelector('[data-view="ginga"] span').hidden = !players.some(Boolean)
+  for (const card of supers.querySelectorAll('.super-card')) {
+    const fighter = card.dataset.fighter
+    card.hidden = !players.includes(fighter)
+    card.style.order = players.indexOf(fighter)
+    card.querySelectorAll('kbd').forEach((key,i) => key.hidden = players[i] !== fighter)
+  }
   for (const group of document.querySelectorAll('.variants')) {
     const source = group.closest('.chapter').dataset.source
     const active = new Set()

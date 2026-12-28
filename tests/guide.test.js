@@ -4,6 +4,7 @@ import { renderGuide } from '../scripts/guide.js'
 import { automatic, links, MOVES, followCost, signatureCost } from '../src/combat.js'
 import { commandKeys, moveNames } from '../src/moves.js'
 import { signatures } from '../src/signatures.js'
+import { supers } from '../src/supers.js'
 
 const html = renderGuide()
 const chapters = [...html.matchAll(/<div class="chapter"[^>]*data-source="(\w+)".*?(?=<div class="chapter"|$)/gs)]
@@ -48,6 +49,25 @@ test('signature variants appear only at their qualifying posture, including both
       assert.ok(row.includes(moveNames[profile.to]), name)
       if (name === 'Tchua') assert.deepEqual(keys(row), source === 'baixa' ? ['F+H','—'] : ['—','J+L'])
       else assert.ok(row.includes(profile.condition), name)
+    }
+  }
+})
+
+test('Ginga keeps each super private until selection and distinguishes the last input from its setup', () => {
+  const [ginga] = chapters.find(([, source]) => source === 'ginga')
+  const cards = [...ginga.matchAll(/class="super-card" data-fighter="([^"]+)" hidden.*?(?=class="super-card"|$)/gs)]
+  assert.deepEqual(cards.map(([, fighter]) => fighter).sort(), signatures.map(p => p.name).sort())
+  for (const [card, fighter] of cards) {
+    const move = supers[fighter]
+    for (const text of [move.name, '整套伤害上限 ' + move.damage, move.setup, move.timing, move.counter]) {
+      assert.ok(card.includes(text), fighter)
+    }
+    const routes = [...card.matchAll(/<kbd hidden>([12])P　(.*?)<mark>(.*?)<\/mark><\/kbd>/g)]
+    assert.equal(routes.length, 2, fighter)
+    for (const [i, [, player, setup, last]] of routes.entries()) {
+      assert.equal(Number(player), i+1, fighter)
+      assert.equal(setup + last, move.keys[i], fighter)
+      assert.equal(last, move.keys[i].split(' › ').at(-1), fighter)
     }
   }
 })

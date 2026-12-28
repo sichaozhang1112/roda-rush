@@ -17,7 +17,7 @@ export function sparrow({add,ball,form,ink,cream,fur}) {
   add(form([[0,.023,.047],[.074,0]]),0xcd743a,.14,-.039,0,-1.29)
 }
 
-export function chick({add,ball,form,ink,cream,fur}) {
+export function chick({add,ball,form,ink,cream,fur,headwear}) {
   ball(fur,0,.004,0,.178,.173,.18)
   for(const s of [-1,1]) {
     for(let j=0;j<3;j++)
@@ -42,6 +42,7 @@ export function chick({add,ball,form,ink,cream,fur}) {
     } else rim.setY(i,.089+.009*Math.sin(i*2))
   }
   shell.computeVertexNormals()
+  headwear(.135)
   add(shell,0xfff8e9,.002,.007,0,.065)
 }
 
@@ -93,10 +94,8 @@ export function peacock({add,ball,form,eye,ink,gold,fur,top}) {
   ball(top,.106,.142,0,.024,.029,.026)
 }
 
-export function cardinal({add,ball,form,eye,ink,fur}) {
+export function cardinal({add,ball,form,eye,ink,fur,headwear}) {
   ball(fur,-.012,.01,0,.177,.163,.168)
-  add(form([[.077,.136,.113],[.16,.108,.079,-.028],[.231,.061,.039,-.077],
-    [.282,.002,.002,-.163]]),fur)
   ball(ink,.109,-.027,0,.083,.132,.121)
   for(const s of [-1,1]) {
     ball(0xb91327,-.08,.077,s*.082,.152,.037,.047,-.53,s*.22)
@@ -107,4 +106,7 @@ export function cardinal({add,ball,form,eye,ink,fur}) {
   }
   add(form([[0,.063,.074],[.042,.052,.061],[.13,.001]]),0xff6414,.151,.005,0,-1.82)
   add(form([[0,.04,.069],[.079,.017,.029],[.108,.001]]),0xe7390a,.16,-.048,0,-1.45)
+  headwear(.095)
+  add(form([[.077,.136,.113],[.16,.108,.079,-.028],[.231,.061,.039,-.077],
+    [.282,.002,.002,-.163]]),fur)
 }
