@@ -16,7 +16,7 @@ function bait(height, reach) {
 const moves = {
   Mascote: kick('high',-1,1.61,.85,.23),
   Suave: kick('mid',0,1.59,.33,.38),
-  Vizinho: kick('mid',1,1.55,.37,.68),
+  Vizinho: grab(1.39,.38,.13),
   'Espiã': grab(1.38,.40,.26),
   Corujinha: grab(1.40,.37,.07),
   Sessenta: kick('high',1,1.64,.82,.55,30),

@@ -39,11 +39,10 @@ test('the back kick turns away, the long step drives the heel, and Luneta extend
   assert.ok(heel[12].y>heel[10].y+.14 && point[12].x>heel[12].x+.1)
 })
 
-test('the bicycle switches feet mid-flight and Piripiri pauses before launching', () => {
-  const first = at('Vizinho',0), second = at('Vizinho',14)
-  assert.ok(first[12].x>1 && second[13].x>1)
-  assert.ok(first[13].x<.4 && second[12].x<.4)
-  for (const p of [first,second,at('Piripiri',0)]) assert.ok(p[12].y>.3 && p[13].y>.3)
+test('Piripiri pauses, raises the rear foot first, then switches legs in flight', () => {
+  const first = at('Piripiri',-9), second = at('Piripiri',0)
+  assert.ok(first[13].x>first[12].x && second[12].x>1)
+  assert.ok(second[12].y>.3 && second[13].y>.3)
   assert.ok(at('Piripiri',-19)[12].y<.14)
 })
 

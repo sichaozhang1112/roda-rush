@@ -42,6 +42,35 @@ test('the owl turns sideways, inverts before the partner bends and holds the cro
   }
 })
 
+test('追月 keeps the grip through two distinct flips and holds only the second landing', () => {
+  for (const side of [-1,1]) for (const d of [1.12,1.39]) {
+    const at = t => pair('Vizinho',t,side,d)
+    const [,standing] = at(0)
+    for (let t=0; t<=39; t++) {
+      const [wolf,other] = at(t)
+      for (const j of [4,5]) assert.ok(wolf[j].distanceTo(other[j]) < .02, 'shared hand contact')
+      if (t<=26) for (const j of [10,11]) {
+        assert.ok(other[j].distanceTo(standing[j]) < .01, 'partner stays planted through the first flip')
+      }
+    }
+    const [launch] = at(6), [high,upright] = at(14), [folded] = at(21)
+    assert.ok(shoulders(launch).y < 1.05)
+    assert.ok(high[10].y > 1.65 && high[11].y > 1.65 && hip(high).y > shoulders(high).y)
+    assert.ok(shoulders(upright).y > 1.2)
+    assert.ok(Math.abs(shoulders(folded).y-hip(folded).y) < .1)
+    const [low,bending] = at(26), [,rising] = at(31)
+    assert.ok(hip(low).y < .4 && shoulders(bending).y > shoulders(rising).y)
+    assert.ok(Math.min(rising[10].y,rising[11].y) < .1 && Math.max(rising[10].y,rising[11].y) > .3)
+    const [base,over] = at(39)
+    assert.ok(hip(base).y < .25 && hip(over).y > 1 && shoulders(over).y < hip(over).y)
+    assert.ok(over[10].y > 1.4 && over[11].y > 1.4)
+    const landing = at(47)
+    assert.ok(hip(landing[1]).y < .25 && hip(landing[1]).x < hip(landing[0]).x)
+    for (let t=48;t<=55;t++) assert.deepEqual(at(t),landing)
+    assert.ok(at(70).every(p=>shoulders(p).y > 1.1))
+  }
+})
+
 test('the rhino lifts from planted feet, the fox passes to the other side and the seated catch follows the ankle', () => {
   const [plant] = pair('Muralha',0)
   const [lift,air] = pair('Muralha',29)
@@ -60,7 +89,7 @@ test('the rhino lifts from planted feet, the fox passes to the other side and th
 })
 
 test('throws clear the floor, stay within limb reach and land differently when the grab misses', () => {
-  for (const name of ['Corujinha','Espiã','Lampião','Muralha','Minha Velha']) {
+  for (const name of ['Corujinha','Espiã','Lampião','Muralha','Minha Velha','Vizinho']) {
     for (let t=0; t<=70; t++) for (const p of pair(name,t)) {
       assert.ok(p.every(j=>j.y>=.069),name)
       for (const i of [0,1,2,3,6,7,8,9]) {
@@ -76,6 +105,11 @@ test('throws clear the floor, stay within limb reach and land differently when t
     }
     const recovered = miss(superMove.frames)
     assert.ok(shoulders(recovered).y>1.1,name)
+    if (name==='Vizinho') {
+      const roll = miss(superMove.start+16)
+      assert.ok(roll[4].y<.16 && roll[5].y<.16)
+      assert.ok(roll[10].y>1.55 && roll[11].y>1.55 && hip(roll).y>shoulders(roll).y)
+    }
     if (name==='Corujinha') {
       const roll = miss(superMove.start+18)
       assert.ok(roll[4].y<.16 && roll[5].y<.16)

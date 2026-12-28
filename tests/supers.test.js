@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMatch, followups, step } from '../src/combat.js'
+import { createMatch, followups, opening, step } from '../src/combat.js'
 import { keys, pressKey, readInput } from '../src/input.js'
 import { superWindow } from '../src/supers.js'
 
@@ -249,6 +249,77 @@ test('a grab catches only an upright opponent, delays damage and releases the vi
     assert.equal(target.hp, 100 - routes[index][2], move.fighter)
     assert.notEqual(target.action, 'caught')
     if (move.fighter === 'Espiã') assert.ok(f.x > target.x, 'the throw should exchange positions')
+  }
+})
+
+test('Vizinho grabs on tick 26 and deals the balance of 47 once, finishing a KO only on release', () => {
+  for (const player of [0, 1]) for (const first of [0, 3, 11]) {
+    // From farther away Martelo misses, but the low step brings the throw into range.
+    const m = match(2, player, first ? 16 : 7)
+    const f = m.players[player], target = m.players[1-player]
+    const lethal = first === 11
+    if (lethal) target.hp = 47
+    const hp = target.hp
+    if (first) until(m, () => opening(target) === lethal)
+    const move = start(m, player)
+    assert.equal(move.kind, 'throw')
+    assert.deepEqual([target.hp, f.superBudget], [hp - first, 47 - first])
+    run(m, 25)
+    assert.equal(target.action, 'idle', 'Martelo must release the defender before the grab')
+    assert.deepEqual(step(m), [{ type: 'grab', player, move: 'super' }])
+    for (let tick = 1; tick <= 70; tick++) {
+      const events = step(m, { [1-player]: { button: 'kick' } })
+      assert.deepEqual(events, tick === 47 ? [{ type: 'hit', player, move: 'super' }] : [])
+      assert.equal(target.hp, hp - (tick < 47 ? first : 47))
+      assert.equal(m.freeze, 0)
+      if (tick < 70) assert.deepEqual([m.phase, f.action, target.action], ['fight', 'super', 'caught'])
+    }
+    assert.equal(m.grab, null)
+    assert.deepEqual([m.phase, m.winner, f.action, target.action],
+      lethal ? ['finish', player, 'win', 'ko'] : ['fight', null, 'idle', 'idle'])
+  }
+})
+
+test('a retreat, sidestep or crouch beats Vizinho’s grab and the solo roll leaves time to punish', () => {
+  for (const player of [0, 1]) for (const escape of ['retreat', 'sidestep', 'crouch']) {
+    const m = match(2, player)
+    const f = m.players[player], target = m.players[1-player]
+    const move = start(m, player)
+    const hp = target.hp
+    run(m, 10)
+    if (escape === 'crouch') tap(m, 1-player, player ? 'G' : 'K')
+    else {
+      const key = escape === 'retreat' ? (player ? 'A' : '→') : (player ? 'W' : '↑')
+      for (let i = 0; i < 16; i++) tap(m, 1-player, key)
+    }
+    until(m, () => f.frame === 27)
+    assert.equal(m.grab, null)
+    assert.equal(target.hp, hp)
+    const distance = Math.hypot(f.x - target.x, f.z - target.z)
+    assert.equal(distance > move.reach, escape === 'retreat', escape)
+    if (escape === 'crouch') {
+      until(m, () => !target.duration)
+      assert.equal(f.action, 'super')
+      tap(m, 1-player, player ? 'F' : 'J')
+      run(m, 19)
+      assert.equal(f.action, 'super', 'the counter must reach before the missed throw recovers')
+      assert.deepEqual(step(m), [{ type: 'hit', player: 1-player, move: 'frente' }])
+      assert.deepEqual([f.action, f.hp], ['hurt', 92])
+    }
+  }
+})
+
+test('Vizinho still has the ordinary Frente to Martelo signature on the two-button chord', () => {
+  for (const player of [0, 1]) {
+    const m = match(2, player)
+    const f = m.players[player]
+    until(m, () => opening(m.players[1-player]))
+    tap(m, player, player ? 'J' : 'F')
+    until(m, () => f.contact === 'hit')
+    tap(m, player, player ? 'J+L' : 'F+H')
+    until(m, () => f.signature)
+    assert.deepEqual([f.signature.name, f.action, f.superMove], ['Vizinho', 'martelo', null])
+    until(m, () => f.contact === 'hit')
   }
 })
 

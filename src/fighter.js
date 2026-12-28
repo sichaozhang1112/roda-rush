@@ -706,5 +706,5 @@ export function fighter(index) {
       part.rotation.set(.21+i*.21,0,1.79+i*.51+.21*Math.sin(time*8+i))
     })
   }
-  return {root,update,feet,head}
+  return {root,update,feet,head,hips}
 }

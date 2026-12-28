@@ -619,7 +619,7 @@ function advanceGrab(m, events) {
   if (tick === 47) {
     damageTarget(m,player,f.superBudget,'hit')
     events.push({type:'hit',player,move:'super'})
-    m.freeze = f.profile.name === 'Corujinha' ? 0 : 4
+    m.freeze = ['Corujinha','Vizinho'].includes(f.profile.name) ? 0 : 4
   }
   if (tick >= 70) {
     for (const p of m.players) {

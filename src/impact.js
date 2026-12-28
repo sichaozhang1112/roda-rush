@@ -1,5 +1,6 @@
 import { MOVES, attackWindow, opening } from './combat.js'
 import { superStrike } from './finishers.js'
+import { grapplePose } from './grapples.js'
 
 let audio, noise
 const bursts=[]
@@ -9,10 +10,14 @@ export function clearEffects() {
 
 export function impact(target,move,superMove) {
   const height={high:1.4,mid:1.05,low:.2}
-  const x=target.x+Math.cos(target.yaw)*.25
-  const z=target.z+Math.sin(target.yaw)*.25
+  const moon=target.grabbed && superMove?.fighter==='Vizinho'
+  const contact=moon && grapplePose(target)
+  const along=moon ? (contact[6].x+contact[7].x)/2 : .25
+  const across=moon ? (contact[6].z+contact[7].z)*target.face/2 : 0
+  const x=target.x+Math.cos(target.yaw)*along-Math.sin(target.yaw)*across
+  const z=target.z+Math.sin(target.yaw)*along+Math.cos(target.yaw)*across
   const spec=MOVES[move] || superMove
-  bursts.push({x,y:target.grabbed?.32:height[spec?.height] || 1,z,power:move==='super'?1.6:spec.damage/13,t:0})
+  bursts.push({x,y:moon?.14:target.grabbed?.32:height[spec?.height] || 1,z,power:move==='super'?1.6:spec.damage/13,moon,t:0})
 }
 
 export function sound(type,move) {
@@ -226,6 +231,7 @@ export function drawEffects(c,{project,feet},game,dt) {
     c.save()
     c.translate(sx,sy)
     c.scale(size,size)
+    if(burst.moon) c.scale(.75,.28)
     c.globalAlpha=Math.max(0,1-t*3)
     c.strokeStyle='#fff578'
     c.lineWidth=10*(1-2*t)

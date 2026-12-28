@@ -251,7 +251,9 @@ export function stage(canvas) {
     // opposing sidesteps cannot put one player directly behind the other.
     const lag=Math.atan2(Math.sin(yaw-axis),Math.cos(yaw-axis))*Math.exp(-dt*18)
     yaw=snap ? axis : axis+T.MathUtils.clamp(lag,-.16,.16)
-    const angle=yaw+view-intro*1.1
+    const moon=m.players.find(f=>f.action==='super' && f.superMove.fighter==='Vizinho')
+    const profile=moon ? T.MathUtils.smoothstep(moon.frame,0,26)*(1-T.MathUtils.smoothstep(moon.frame,moon.duration-15,moon.duration)) : 0
+    const angle=yaw+view-intro*1.1-.17*profile
     const rightX=Math.cos(angle), rightZ=Math.sin(angle)
     const winner=m.phase==='finish' && m.winner!==null ? m.players[m.winner] : null
     const special=m.players.some(f=>f.action==='super')
@@ -264,7 +266,7 @@ export function stage(canvas) {
     const bias=-span*span*Math.sin(2*(angle-axis))/(8*distance)
     x+=((winner ? winner.x+.28*Math.cos(winner.yaw) : (a.x+b.x)/2+bias*rightX)-x)*smooth
     z+=((winner ? winner.z+.28*Math.sin(winner.yaw) : (a.z+b.z)/2+bias*rightZ)-z)*smooth
-    const rise=1.47+intro*1.87+.10*Math.max(0,span-2.5)
+    const rise=1.47+intro*1.87+.10*Math.max(0,span-2.5)-.29*profile
     const target=.88+lift
     const kick=shake*(random()-.5)
     camera.position.set(x-distance*rightZ,target+rise,z+distance*rightX)
@@ -290,6 +292,10 @@ export function stage(canvas) {
       echo(f,i)
       const [body,...contacts]=shadows[i]
       body.position.set(f.x,.004,f.z)
+      if(f.superMove?.fighter==='Vizinho' && model.hips) {
+        body.position.copy(model.hips.position).applyMatrix4(model.root.matrix)
+        body.position.y=.004
+      }
       body.rotation.z=-f.yaw
       body.material.opacity=.7-f.y*.68
       contacts.forEach((mark,j)=>{

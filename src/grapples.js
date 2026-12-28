@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { CubicInterpolant, Vector3 } from 'three'
 
 const v = (x,y,z=0) => new Vector3(x,y,z)
 const mix = (a,b,t) => a+(b-a)*t
@@ -102,6 +102,78 @@ function owl(t,d,miss,caught) {
   return body(hip,lean,yaw,hands,feet)
 }
 
+// 追月: time from the grip, hip XYZ relative to the pair midpoint, forward
+// pitch, then each ankle's offset along the hip and height above the floor.
+// Both bodies face their own +X. Keep the camera and roots on the same side.
+function flight(keys) {
+  return new CubicInterpolant(keys.map(k=>k[0]),keys.flatMap(k=>k.slice(1)),8)
+}
+
+const wolf = flight([
+  [ 0,-.48,.74,-.08, .35,  .24,.09,-.20,.09],
+  [ 6,-.45,.82,-.12,1.18,  .21,.09,-.74,.91],
+  [10,-.41,.98,-.18,1.68, -.48,.79,-.54,1.49],
+  [14,-.32,1.11,-.24,2.32,-.39,1.79,-.54,1.70],
+  [17,-.13,1.12,-.25,3.12, .24,1.83,-.05,1.90],
+  [21, .04,.84,-.28,4.63,  .42,.78, .49,.98],
+  [26, .12,.34,-.24,5.25,  .48,.10, .24,.12],
+  [31, .04,.22,-.20,4.97,  .26,.58, .31,.27],
+  [35,-.04,.22,-.20,4.87,  .02,.87, .26,.52],
+  [39,-.05,.22,-.20,4.84,  .23,.43, .34,.16],
+  [43, .08,.22,-.24,4.81,  .43,.23, .32,.11],
+  [47, .32,.21,-.27,4.79,  .64,.09, .56,.09],
+])
+const partner = flight([
+  [ 0,-.52,.78, .07, .12, .21,.09,-.18,.09],
+  [14,-.52,.78, .16, .10, .21,.09,-.18,.09],
+  [21,-.52,.78, .18, .16, .21,.09,-.18,.09],
+  [26,-.49,.74, .19, .47, .18,.09,-.21,.09],
+  [31,-.41,.74, .20,1.12, .10,.09,-.43,.34],
+  [35,-.22,1.02,.21,1.86,-.50,.95,-.68,1.11],
+  [39, .02,1.10,.23,2.83, .09,1.86,-.54,1.45],
+  [43, .46,.82, .35,3.98, .46,1.29, .34,1.09],
+  [47, .96,.23, .43,5.03, .47,.14, .61,.24],
+])
+
+function moon(t,d,miss,caught) {
+  const a = wolf.evaluate(t), b = partner.evaluate(t)
+  const [x,y,z,pitch,ax,ay,bx,by] = caught ? b : a
+  const hip = v(d/2+x,y,z)
+  const feet = [v(hip.x+ax,ay,z+.16),v(hip.x+bx,by,z-.16)]
+  const reach = beat(t,-19,0)
+  const grip = pair(s=>v(.29,.91,.31*s).lerp(v(d/2,1.19,.196*s),reach))
+  if (t<0 && !caught) {
+    hip.y -= .16*(1-reach)
+    return body(hip,.70-.35*reach,0,grip,feet)
+  }
+  if (miss) {
+    const u = beat(t,0,21)
+    const roll = pitch - 2*Math.PI
+    hip.x = .14+.53*u
+    hip.y -= .18*beat(t,3,11)*(1-beat(t,20,26))
+    const hands = pair(s=>grip[s>0?0:1].lerp(v(.91,.14,.26*s),beat(t,0,10)))
+    return body(hip,roll,0,hands,feet)
+  }
+  if (caught) {
+    const plant = 1-beat(t,26,31)
+    feet[0].lerp(v(d/2-.31,.09,.32),plant)
+    feet[1].lerp(v(d/2-.70,.09,0),plant)
+  }
+  // Share wrist targets while the first body folds under the second.
+  const [wx,wy,wz,wa] = a
+  const [px,py,pz,pa] = b
+  const hold = v(d/2+(wx-px+.456*(Math.sin(wa)-Math.sin(pa)))/2,
+    (wy+py+.456*(Math.cos(wa)+Math.cos(pa)))/2,(wz+pz)/2)
+  const hands = pair(s=>{
+    const h = caught ? opposite(hold,d) : hold.clone()
+    h.z += .196*s
+    return h.lerp(v(hip.x-.08,.14,z+.42*s),beat(t,39,47))
+  })
+  // One sole supports the other hip as the second pair of feet leaves.
+  if (!caught) feet[0].lerp(v(d/2-px,py-.13,pz-.11),beat(t,26,31)*(1-beat(t,35,40)))
+  return body(hip,pitch-2*Math.PI,0,hands,feet)
+}
+
 function seated(t,d,miss,caught) {
   const invite = beat(t,-26,-6), sit = beat(t,1,26), tip = beat(t,11,47)
   // The bait only catches a pursuing mid kick. The caught ankle follows the
@@ -166,9 +238,9 @@ export function grapplePose(f,sample) {
   if (kind==='bait' && !f.grabbed && t>0) t = Math.max(0,f.frame-end)*36/(frames-end)
   const d = f.grabbed ? f.grabDistance : 1.25
   const miss = !f.grabbed && t>0, caught = f.action==='caught'
-  const move = fighter==='Corujinha' ? owl : fighter==='Minha Velha' ? seated : standing
+  const move = fighter==='Vizinho' ? moon : fighter==='Corujinha' ? owl : fighter==='Minha Velha' ? seated : standing
   const state = move(t,d,miss,caught,fighter)
-  if (miss && t<8) {
+  if (miss && move!==moon && t<8) {
     const start = move(0,d,false,false,fighter), hold = 1-beat(t,0,8)
     state.hip.lerp(start.hip,hold)
     state.lean = mix(state.lean,start.lean,hold)
@@ -179,7 +251,9 @@ export function grapplePose(f,sample) {
     }
   }
   // Hold the impact silhouette on ticks 47 through 55, then disengage.
-  const p = joints(state,miss ? beat(t,17,36) : beat(t,55,70))
+  const release = miss ? beat(t,17,36) : beat(t,55,70)
+  if (move===moon && !miss) state.hip.z += (caught ? .44 : -.44)*Math.sin(Math.PI*release)
+  const p = joints(state,release)
   if (move===owl && miss) {
     const roll = sample('role',.30+.7*beat(t,8,36),-1)
     p.forEach((joint,j)=>joint.lerp(roll[j],beat(t,7,17)))

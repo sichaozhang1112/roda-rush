@@ -63,18 +63,17 @@ function thrust(t,back,point=false) {
   return p
 }
 
-// The hips follow one flight arc. Pedal under them by folding one knee
-// as the opposite leg extends, then land on the leg that kicked first.
-function bicycle(t,late) {
-  const u = clamp((t+(late?15:8))/(late?26:30))
+// Piripiri loads the first knee before switching legs in flight.
+function bicycle(t) {
+  const u = clamp((t+15)/26)
   const air = 4*u*(1-u)
-  const p = stance(.13+.11*air,.74+(late?.38:.32)*air,-.19-.62*air,.16)
+  const p = stance(.13+.11*air,.74+.38*air,-.19-.62*air,.16)
   for (const i of [0,1]) {
     const s = i ? -1 : 1
-    const offset = t-(late ? (i?-9:0) : i*14)
-    const drive = beat(offset,8,9)*(late && i ? .42 : 1)
+    const offset = t+(i?9:0)
+    const drive = beat(offset,8,9)*(i ? .42 : 1)
     const ankle = v(.12-.24*air,.09+.55*air,s*.16)
-    ankle.lerp(v(1.01,1.12+.11*Number(late),.22*Math.sin(offset*.3)),drive)
+    ankle.lerp(v(1.01,1.23,.22*Math.sin(offset*.3)),drive)
     foot(p,i,ankle,v(.96,.19*drive,.12*s),v(.06,.07,s*.035))
     p[4+i] = p[i].clone().add(v(.22-.57*drive,.06-.17*drive,.18*s))
     p[2+i] = p[i].clone().lerp(p[4+i],.5).add(v(-.05,-.13,.08*s))
@@ -118,10 +117,8 @@ export function kickPose(f,sample) {
     }
     return mix(p,strike,ease((t+(aim?13:21))/10))
   }
-  if (fighter==='Vizinho' || fighter==='Piripiri') {
-    const late = fighter==='Piripiri'
-    const p = clip(late?'presa':'baixa',late?.73:.38)
-    return mix(p,bicycle(t,late),ease((t+(late?21:18))/9))
+  if (fighter==='Piripiri') {
+    return mix(clip('presa',.73),bicycle(t),ease((t+21)/9))
   }
   if (fighter==='Sessenta') {
     const p = sweep('armada',18,23)
