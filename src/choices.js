@@ -2,7 +2,7 @@ import { automatic, canFeint, canSign, commandFor, defense, followups, MOVES, mo
 import { commandKeys, moveLabel, signatureKeys } from './moves.js'
 import { supers, superWindow, superInput } from './supers.js'
 
-// Order the visible shortcuts without changing the full list in the guide.
+// Keep the familiar first four positions when the list expands.
 const preferred = {
   negativa: ['frente', 'au', 'cocorinha', 'baixa'],
   role: ['armada', 'compasso', 'au', 'cocorinha'],
@@ -36,7 +36,15 @@ export function choicesFor(f, i, enemy) {
   for (const command of new Set([...order, ...Object.keys(available)])) {
     const target = available[command]
     if (!target) continue
+    // The static dummy accepts links during wind-up. A plain dodge still
+    // retracts the kick first, just as it does in a match.
+    if (command === 'cocorinha' && canFeint(f)) {
+      options.push({ command:'feint', target:'feint', key:commandKeys.cocorinha[i], name:'假收', arc:'', auto:false })
+      continue
+    }
+    if (command === 'martelo' && f.roll) continue
     let key = commandKeys[command][i]
+    if (command === 'parafuso' && f.roll) key = commandKeys.martelo[i]
     // Holding the successful dodge direction can still select a counter,
     // even when the counter itself is too expensive.
     if (command === 'negativa' && f.side && commandFor(f,{button:'trick', dir:f.side}) !== command) {
@@ -63,7 +71,7 @@ export function choicesFor(f, i, enemy) {
       best = answer
       first.push(answer)
       options.splice(j,1)
-      if (j >= 4) options.shift()
+      if (j >= 4) options.splice(3,0,options.shift())
     }
   }
   const route = supers[f.profile.name]
@@ -86,7 +94,7 @@ export function choicesFor(f, i, enemy) {
       first.push({ command:'feint', target, key, name:'假收', arc:'接招', auto:false })
     }
   }
-  const result = first.concat(options.filter(o => !first.some(p => p.key === o.key))).slice(0,4)
+  const result = first.concat(options.filter(o => !first.some(p => p.key === o.key)))
   if (!attack) {
     const counter = f.evaded && result.find(o => MOVES[o.target]?.damage)
     const pick = f.action === 'negativa' ? 'role' : f.action === 'role' ? 'compasso' : null

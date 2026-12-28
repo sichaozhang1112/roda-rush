@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { fighter } from './fighter.js'
 import { dummy } from './dummy.js'
-import { holdFrame } from './combat.js'
+import { MOVES } from './combat.js'
 import { roster } from './roster.js'
 import { victoryDetails } from './victory.js'
 import { createArena } from './terraces.js'
@@ -322,9 +322,8 @@ export function stage(canvas) {
     const rightX=Math.cos(angle), rightZ=Math.sin(angle)
     const winner=m.phase==='finish' && m.winner!==null ? m.players[m.winner] : null
     const special=m.players.some(f=>f.action==='super')
-    // Ease back as a human plants, keeping the supports above the choices.
-    const choosing=m.players.some((f,i)=>(!i || m.mode==='pvp') &&
-      (f.hold || (f.frame>=3 && f.frame<holdFrame[f.action] && !f.pending.length)))
+    // Leave room for the full list through chained attacks and holds.
+    const choosing=m.players.some((f,i)=>(!i || m.mode==='pvp') && MOVES[f.action])
     room+=((choosing ? 1 : 0)-room)*smooth
     const zoom=winner ? 5.42 : Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+2.36)/(camera.aspect*.62))
     const diving=m.players.some(f=>f.superMove?.fighter==='Águia')

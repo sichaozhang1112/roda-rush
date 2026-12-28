@@ -1,14 +1,14 @@
 import { choicesFor, respondingTo } from './choices.js'
 import { holdTicks } from './combat.js'
 import { moveNames, titles } from './moves.js'
+import { supers } from './supers.js'
 
 const panels=[...document.querySelectorAll('.side .technique')].map(technique=>{
   const panel=document.getElementById('decision').content.firstElementChild.cloneNode(true)
   technique.before(panel)
   return {
     panel, title:panel.querySelector('strong'), note:panel.querySelector('.posture span'),
-    time:panel.querySelector('small'), fill:panel.querySelector('.hold i'),
-    branches:[...panel.querySelectorAll('.branch')]
+    fill:panel.querySelector('.hold i'), branches:panel.querySelector('.branches')
   }
 })
 
@@ -17,26 +17,32 @@ function label(node,text) {
 }
 
 export function showDecisions(game) {
-  panels.forEach(({panel,title,note,time,fill,branches},i)=>{
+  panels.forEach(({panel,title,note,fill,branches},i)=>{
     const f=game.players[i], enemy=game.players[1-i]
-    const visible=game.phase==='fight' && f.hold>0 && (!i || game.mode==='pvp')
+    const visible=game.phase==='fight' && f.duration && (!i || game.mode==='pvp')
     const choices=visible ? choicesFor(f,i,enemy) : []
     panel.hidden=!choices.length
     if(panel.hidden) return
-    label(title,titles[f.action])
-    const cue=respondingTo(enemy)?' · 对方起脚':f.action==='role'?' · 选出腿方向':''
-    label(note,moveNames[f.action]+cue)
-    label(time,'可停留 '+(Math.ceil(f.hold/6)/10).toFixed(1)+' 秒')
+    panel.classList.toggle('compact',choices.length>4 || !f.hold)
+    panel.classList.toggle('dense',choices.length>8)
+    label(title,f.feint?'假动作':titles[f.action].split(' · ')[0])
+    const route=supers[f.profile.name]
+    const preparing=f.routeStep===route.route.length && (f.feint?f.retract:f.frame)<route.window
+    const cue=respondingTo(enemy)?'对方起脚':f.evaded?'反击':preparing?'准备 '+route.keys[i].split(' › ').at(-1)+' '+route.name:
+      choices.some(c=>c.arc==='接招')?route.name:f.contact==='graze'?'擦中':f.action==='role'?'选出腿方向':'可接'
+    label(note,moveNames[f.action]+' · '+cue)
+    fill.parentElement.hidden=!f.hold
     fill.style.transform='scaleX('+f.hold/holdTicks+')'
-    branches.forEach((row,j)=>{
-      const choice=choices[j]
-      row.hidden=!choice
-      if(!choice) return
+    while(branches.childElementCount<choices.length) branches.append(branches.firstElementChild.cloneNode(true))
+    while(branches.childElementCount>choices.length) branches.lastElementChild.remove()
+    choices.forEach((choice,j)=>{
+      const row=branches.children[j]
       row.classList.toggle('highlight',choice.highlight)
+      row.classList.toggle('finale',choice.command==='super')
       const [key,name,arc]=row.children
-      label(key,choice.auto?'自动':choice.key)
+      label(key,choice.key)
       label(name,choice.name)
-      label(arc,choice.arc)
+      label(arc,choice.auto?'自动':choice.arc)
     })
   })
 }

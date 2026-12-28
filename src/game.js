@@ -1,10 +1,10 @@
-import { createMatch, step, followups, defense, canSign, MOVES } from './combat.js'
+import { createMatch, step, automatic, commandFor, defense, canSign, MOVES } from './combat.js'
 import { signatures } from './signatures.js'
 import { supers, superWindow } from './supers.js'
 import { superStrike } from './finishers.js'
 import { showSignatures } from './guide.js'
 import { showDecisions } from './decision.js'
-import { moveNames, signatureKeys, titles, commandKeys } from './moves.js'
+import { moveNames, moveLabel, signatureKeys, titles } from './moves.js'
 import { stage } from './stage.js'
 import { keys, pressKey, readInput } from './input.js'
 import { roster, columns, nextChoice } from './roster.js'
@@ -19,9 +19,6 @@ const sides = [...document.querySelectorAll('.side')].map(side => ({
   wins:side.querySelectorAll('.wins i'), combo:side.querySelector('.combo')
 }))
 const held=new Set(), inputs=[[],[]]
-const nextKeys=keys.map((_,i)=>Object.fromEntries(
-  ['frente','armada','compasso','cocorinha','negativa','au'].map(key=>[key,commandKeys[key][i]])
-))
 const modes=[...document.querySelectorAll('.mode')]
 const venues=[...document.querySelectorAll('#venues button')]
 const levels=[...document.querySelectorAll('#difficulty button')]
@@ -374,7 +371,7 @@ for(const b of document.querySelectorAll('[data-key]')) {
 function label(node,value) {
   if(node.textContent!==value) node.textContent=value
 }
-function hint(p,i,ready) {
+function hint(p,i) {
   if(p.action==='super') {
     if(p.grabbed) return '抓取成功'
     if(p.superMove.kind==='bait') return p.countered?'反击':'等来招'
@@ -382,24 +379,15 @@ function hint(p,i,ready) {
   }
   if(i && game.mode!=='pvp') return p.contact==='graze'?'擦中':''
   const route=supers[p.profile.name]
-  const signatureKey=ready ? signatureKeys(p.profile,i).split(' › ').at(-1) : ''
-  if(superWindow(p)) return '末拍 '+route.keys[i].split(' › ').at(-1)+(ready?'　/　招牌 '+signatureKey:'')
-  if(ready) return '招牌　'+signatureKey+'　'+moveNames[p.profile.to]
   if(p.duration && p.routeStep && !p.pending.length) {
     const next=route.keys[i].split(' › ')[p.routeStep]
-    if(p.routeStep<route.route.length) return route.name+'　'+next
+    const target=route.route[p.routeStep]
+    if(target) return route.name+'　'+next+' '+(target==='feint'?'假收':moveLabel(target))
     const frame=p.feint?p.retract:p.frame
-    if(frame<route.window) return '准备　'+next
+    if(frame<route.window) return '准备　'+next+' '+route.name
   }
   if(p.feint) return '收膝'
-  const links=followups(p), k=nextKeys[i]
-  if(p.action==='ponte') return '转入狮子'+(links.cocorinha?'　/　'+k.cocorinha+' 肾跌':'')
-  if(p.action==='leao') return '接 Rolê'+(links.negativa?'　/　'+k.negativa+' 低姿':'')
-  if(p.action==='rins' && links.au) return k.cocorinha+' 蹲闪　'+k.negativa+' 低姿　'+k.au+' 桥'
-  if(p.action==='negativa' && links.au) return (links.frente?k.frente+' 扫腿　':'')+k.au+' Rolê　'+k.cocorinha+' 肾跌'
-  if(p.evaded && MOVES[links.au]?.damage) return '反击　'+k.au
-  const options=Object.keys(k).filter(key=>links[key] && key!=='negativa').map(key=>k[key])
-  if(options.length) return (p.contact==='graze'?'擦中　':'可接　')+options.join(' / ')
+  if(automatic[p.action] && !p.pending.length) return '自动　'+moveLabel(automatic[p.action].move)
   const enemy=game.players[1-i], attack=enemy.superMove?superStrike(enemy):MOVES[enemy.action]
   if(enemy.action==='super' && !p.duration && !enemy.contact) {
     if(enemy.superMove.kind==='bait' && !enemy.countered) return '等诱招结束'
@@ -411,7 +399,7 @@ function hint(p,i,ready) {
   const arrows=i?['←','→','↑','↓']:['A','D','W','S']
   const key=dir ? arrows[dir<0?0:1] : depth ? arrows[depth<0?2:3] : ''
   const response=button==='trick' ? (i?'L':'H') : (i?'K':'G')
-  return '闪避　'+(key?key+'+':'')+response
+  return '闪避　'+(key?key+'+':'')+response+' '+moveLabel(commandFor(p,{dir,depth,button}))
 }
 function display() {
   const {players,phase,ticks,winner,round,seconds}=game
@@ -436,7 +424,7 @@ function display() {
     side.node.classList.toggle('last-beat',lastBeat)
     side.node.classList.toggle('special',!!p.signature || p.action==='super')
     label(side.move,p.action==='super'?p.superMove.name:p.action==='caught'?'被抓取':p.feint?'假动作':titles[p.action] || '')
-    label(side.next,phase==='fight'?hint(p,i,ready):'')
+    label(side.next,phase==='fight'?hint(p,i):'')
     side.wins.forEach((dot,j)=>dot.classList.toggle('won',j<p.wins))
     label(side.combo,p.combo>1 && phase==='fight'?p.combo+' HITS!':'')
   })

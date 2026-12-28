@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMatch, holdFrame, MOVES, step } from '../src/combat.js'
+import { automatic, createMatch, followups, holdFrame, MOVES, opening, step } from '../src/combat.js'
 import { choicesFor, respondingTo } from '../src/choices.js'
 import { keys, pressKey, readInput } from '../src/input.js'
+import { moveLabel } from '../src/moves.js'
 
 function run(m, ticks, inputs) {
   for (let t = 0; t < ticks; t++) step(m, inputs)
@@ -19,6 +20,20 @@ function options(m, i) {
   return choicesFor(m.players[i], i, m.players[1-i])
 }
 
+// Promoting a response or a special must not silently drop another legal route.
+function fullList(m, i) {
+  const f = m.players[i], choices = options(m,i)
+  const ordinary = choices.filter(c => !['signature','super','feint'].includes(c.command))
+  const expected = followups(f)
+  assert.deepEqual(ordinary.map(c => c.command).sort(), Object.keys(expected).sort(), f.action)
+  assert.equal(new Set(choices.map(c => c.key)).size, choices.length, 'conflicting input from '+f.action)
+  for (const c of ordinary) {
+    assert.equal(c.target, expected[c.command], f.action+' '+c.key)
+    assert.equal(c.name, moveLabel(c.target), f.action+' '+c.key)
+  }
+  return choices
+}
+
 // Exercise the displayed keys through the same direction capture as a human.
 function press(m, i, chord) {
   const held = new Set(), queues = [[],[]]
@@ -31,16 +46,31 @@ function press(m, i, chord) {
   while (queues[i].length) step(m, { [i]: readInput(keys[i],held,queues[i],m.players[i]) })
 }
 
+function playChoice(m, i, key, target) {
+  const [direction, ...buttons] = key.split('+')
+  const variants = key.includes('/') ? direction.split('/').map(d=>[d,...buttons].join('+')) : [key]
+  for (const variant of variants) {
+    const copy = structuredClone(m), before = m.players[i], after = copy.players[i]
+    for (const chord of variant.split(' › ')) press(copy,i,chord)
+    for (let t = 0; t < 60 && after.started === before.started; t++) step(copy)
+    assert.notEqual(after.started,before.started,'repeating the same technique must start a fresh move')
+    assert.deepEqual([after.from,after.action],[before.action,target],variant)
+    if (automatic[before.action]?.move === target) {
+      assert.ok(after.started-before.started < automatic[before.action].frame,'manual input must beat the automatic transfer')
+    }
+  }
+}
+
 function settle(m, i, chord) {
   press(m, i, chord)
   for (let t = 0; t < 40 && !m.players[i].hold; t++) step(m)
   assert.ok(m.players[i].hold, chord)
 }
 
-test('the four Negativa and Rolê shortcuts lead to the moves shown, including both directions of high kick', () => {
+test('Negativa and Rolê retain four priority choices without hiding the rest when a response moves up', () => {
   const m = closeMatch()
   settle(m, 0, 'D+H')
-  const labels = () => options(m,0).map(c => [c.key, c.name, c.arc, c.highlight])
+  const labels = () => fullList(m,0).slice(0,4).map(c => [c.key, c.name, c.arc, c.highlight])
   assert.deepEqual(labels(), [
     ['F','扫腿','低 →',false], ['H','转身 Rolê','',true], ['G','肾跌 QDR','',false], ['D+G','低位闪','',false],
   ])
@@ -51,6 +81,7 @@ test('the four Negativa and Rolê shortcuts lead to the moves shown, including b
   press(m,1,'↓+J')
   assert.deepEqual(labels()[0],['A+G','后撤闪','高 ←',true])
   assert.deepEqual(labels().map(row=>row[0]),['A+G','S+F','H','G'])
+  assert.ok(options(m,0).slice(4).some(c=>c.key==='W+F' && c.name==='回旋踢'))
 })
 
 test('every shortcut shown from a planted stance can actually be played from either keyboard', () => {
@@ -64,19 +95,71 @@ test('every shortcut shown from a planted stance can actually be played from eit
     assert.equal(m.players[i].action,action)
     for (const stamina of [30,0]) {
       m.players[i].stamina = stamina
-      const choices = options(m,i)
-      assert.ok(choices.length > 0 && choices.length <= 4)
+      const choices = fullList(m,i)
+      assert.ok(choices.length > 0)
       for (const { key, target } of choices) {
         if (!stamina) assert.ok(!MOVES[target].damage)
-        const [direction,button] = key.split('+')
-        for (const chord of key.includes('/') ? direction.split('/').map(d => d+'+'+button) : [key]) {
-          const branch = structuredClone(m)
-          press(branch,i,chord)
-          assert.deepEqual([branch.players[i].from,branch.players[i].action],[action,target],chord)
-        }
+        playChoice(m,i,key,target)
       }
     }
   }
+})
+
+test('the entire attack list describes the resulting techniques, not the standing commands', () => {
+  for (const i of [0,1]) for (const start of [['F','J'], ['W+F','↑+J'], ['H','L']]) {
+    const m = closeMatch(), f = m.players[i]
+    for (let t = 0; t < 70 && !opening(m.players[1-i]); t++) step(m)
+    press(m,i,start[i])
+    for (let t = 0; t < 45 && !f.contact; t++) step(m)
+    assert.equal(f.contact,'hit')
+    for (const stamina of [20,10,9]) {
+      f.stamina = stamina
+      const list = fullList(m,i)
+      const name = key => list.find(c=>c.key===key)?.name
+      if (start[0]==='F') {
+        assert.equal(name(i?'J':'F'),stamina < 10 ? undefined : '锁定半月踢')
+        assert.equal(name(i?'L':'H'),'肾跌 QDR')
+      } else if (start[0]==='W+F') {
+        assert.equal(name(i?'L':'H'),stamina < 10 ? undefined : '跳跃回旋踢')
+      } else {
+        assert.equal(name(i?'L':'H'),'转身 Rolê')
+        assert.equal(name(i?'K':'G'),'肾跌 QDR')
+      }
+      const signature = list.find(c=>c.command==='signature')
+      if (start[0]==='F' && stamina===20) {
+        assert.deepEqual([signature.key,signature.name],[i?'J+L':'F+H','下颌踢'])
+        assert.ok(list.some(c=>c.command==='queixada'), 'the ordinary kick still costs only 10')
+      } else assert.equal(signature,undefined)
+      for (const {key,target} of list) playChoice(m,i,key,target)
+    }
+  }
+})
+
+test('a loaded down-forward motion temporarily changes the forward kick into a spin', () => {
+  for (const i of [0,1]) {
+    const m = closeMatch(), f = m.players[i]
+    const forward = i?'←+J':'D+F'
+    press(m,i,i?'J':'F')
+    run(m,20)
+    run(m,m.freeze)
+    press(m,i,i?'↓':'S')
+    assert.ok(f.roll)
+    const list = options(m,i)
+    assert.ok(!list.some(c=>c.command==='martelo'))
+    assert.deepEqual(list.filter(c=>c.key===forward).map(c=>c.name),['螺旋踢'])
+    playChoice(m,i,forward,'parafuso')
+    run(m,f.roll)
+    assert.equal(fullList(m,i).find(c=>c.key===forward).name,'锤踢')
+  }
+})
+
+test('the practice wind-up shows the feint that overrides plain crouch', () => {
+  const m = createMatch('training')
+  press(m,0,'F')
+  const plain = options(m,0).filter(c=>c.key==='G')
+  assert.deepEqual(plain.map(c=>[c.command,c.target,c.name]),[['feint','feint','假收']])
+  press(m,0,'G')
+  assert.ok(m.players[0].feint)
 })
 
 test('a held Rolê reads an incoming leg and offers a single matching escape, even without stamina', () => {
@@ -95,7 +178,7 @@ test('a held Rolê reads an incoming leg and offers a single matching escape, ev
     step(m,{ [1-i]: { button:'kick', ...dir } })
     run(m,12)
     assert.equal(m.players[1-i].action,attack)
-    const choices = options(m,i)
+    const choices = fullList(m,i)
     assert.deepEqual(choices.filter(c=>c.highlight).map(c=>[c.key,c.arc]),[[reply[i],arc]])
     press(m,i,choices[0].key)
     run(m,16)
@@ -125,7 +208,7 @@ test('a right dodge can unlock a signature and a counter, but the same direction
     run(m,m.freeze)
     const f = m.players[i]
     assert.equal(f.evaded,true)
-    const signature = options(m,i)[0]
+    const signature = fullList(m,i)[0]
     assert.deepEqual([signature.key,signature.target,signature.arc],[i?'J+L':'F+H','armada','招牌'])
     f.stamina = 10
     const counter = options(m,i).find(c=>c.command==='au')
@@ -150,12 +233,19 @@ test('a route gives exact side keys and a fleeting final chord, then restores or
     assert.equal(options(m,i)[0].key,dodge)
     settle(m,i,dodge)
     m.players[i].stamina = 0
-    const first = options(m,i)[0]
+    const first = fullList(m,i)[0]
     assert.deepEqual([first.name,first.key,first.arc,first.highlight],['破壳',finish,'末拍',true])
+    playChoice(m,i,finish,'super')
     run(m,10)
     assert.ok(options(m,i).every(c=>c.command!=='super'))
     press(m,i,i?'L':'H')
-    run(m,8)
-    assert.equal(options(m,i).find(c=>c.auto).target,'leao')
+    for (const [target,name] of [['leao','狮子'], ['role','转身 Rolê']]) {
+      run(m,8)
+      const auto = fullList(m,i).find(c=>c.auto)
+      assert.deepEqual([auto.key,auto.target,auto.name],[i?'L':'H',target,name])
+      playChoice(m,i,auto.key,target)
+      for (let t = 0; t < 20 && m.players[i].action !== target; t++) step(m)
+      assert.equal(m.players[i].action,target,'the same move starts automatically without a key')
+    }
   }
 })
