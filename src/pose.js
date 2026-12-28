@@ -5,6 +5,8 @@ import { kickPose } from './super-kicks.js'
 import { airPose } from './super-air.js'
 import { grapplePose } from './grapples.js'
 import { victoryPose } from './victory.js'
+import { groundKick } from './ground-kicks.js'
+import { elbowKick } from './elbow-kicks.js'
 
 const clips = MOTION_CLIPS
 const clamp = x => Math.max(0, Math.min(1, x))
@@ -180,13 +182,13 @@ function leao(t, side) {
 
 // Recover a bent limb when interpolating between two opposing poses. The
 // measured elbow/knee determines which side of the limb it bends towards.
-function bend(a, joint, b, length) {
+export function bend(a, joint, b, length, transfer=false) {
   const middle = a.clone().lerp(b,.5)
   const axis = b.clone().sub(a).normalize()
   const offset = joint.clone().sub(middle)
   offset.addScaledVector(axis, -offset.dot(axis))
   const radius = Math.sqrt(Math.max(0, length*length - a.distanceToSquared(b)*.25))
-  if (radius > offset.length()) joint.copy(middle).add(offset.setLength(radius))
+  if (transfer || radius > offset.length()) joint.copy(middle).add(offset.setLength(radius))
 }
 
 // https://www.capoeirahub.cn/#action/ginga shows a 70-frame cycle at 30 Hz.
@@ -298,7 +300,7 @@ export function pose(f, time) {
       const turn = clamp(t*MOVES.role.frames/holdFrame.role)
       timeInClip += 18/MOVES.role.frames*(1-turn)**1.5
     }
-    if (action==='compasso' && ['role','baixa','lateral','presa'].includes(f.from)) {
+    if (action==='compasso' && ['negativa','cocorinha','role','baixa','lateral','presa'].includes(f.from)) {
       // From low support the standing part of the entry has already happened.
       const contact = MOVES.compasso.start/MOVES.compasso.frames
       if (t<contact) timeInClip = (t+contact)/2
@@ -314,7 +316,9 @@ export function pose(f, time) {
       const frame = t*frames
       if (frame<start) timeInClip = (frame<5 ? frame/5 : 1+(frame-5)*(start-1)/(start-5))/frames
     }
-    const clip = action==='leao' ? leao(t,f.side || 1) : sample(action,timeInClip,f.side)
+    const clip = action==='leao' ? leao(t,f.side || 1) :
+      MOVES[action].leg!==undefined ? groundKick(f,sample) || elbowKick(f,sample) :
+      sample(action,timeInClip,f.side)
     if (f.signature) signaturePose(clip,f)
     // The rig blends a linked move from the actual previous pose. Inserting
     // Ginga here would pull a cartwheel upright before Queda de Rins.

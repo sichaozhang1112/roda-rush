@@ -221,7 +221,9 @@ test('Queda de Rins can repeatedly change low support but cannot jump straight t
       for (let n = 0; n < 35 && f.action !== 'rins'; n++) step(m)
       assert.equal(f.action, 'rins')
       run(m, 11)
-      assert.deepEqual(step(m, {[i]: kick}), [])
+      // A bare kick now extends from the elbow. A standing Martelo still
+      // needs a different base and cannot be buffered from this position.
+      assert.deepEqual(step(m, {[i]: {...kick, dir:f.face}}), [])
       assert.equal(f.pending.length, 0)
       step(m, {[i]: {...trick, dir: j%2 ? 1 : -1}})
       run(m, 14)

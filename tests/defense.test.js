@@ -47,8 +47,8 @@ test('after circling, only matching height and sweep earns a counter, even if a 
         step(m, { [player]: input })
         run(m, 10)
         step(m, { [defender]: reply })
-        // Both players try to queue a follow-up before contact.
-        step(m, { [defender]: respond, [player]: kick })
+        // Try to queue a response before contact while the attacker commits.
+        step(m, { [defender]: respond })
         const type = name === answer ? 'evade' : 'hit'
         assert.deepEqual(run(m, 20), [{ type, player, move }], `P${player+1} ${move} vs ${name}`)
         if (type === 'hit') {
@@ -174,7 +174,7 @@ test('Negativa can answer a low sweep, then turn out while the hand still suppor
     run(m, 13)
     step(m, [replies.lowRight])
     assert.equal(run(m, 13)[0].type, 'evade')
-    step(m, [{ ...kick, dir: 1 }])
+    step(m, [kick])
     assert.deepEqual(run(m, 18).map(e => e.type), ['whiff', 'hit'])
     run(m, m.freeze + delay)
     step(m, [trick])

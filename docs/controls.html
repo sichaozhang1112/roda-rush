@@ -23,6 +23,11 @@ footer a{color:inherit}
 .move-index [data-players="2P"]:after{color:var(--two)}
 .move-index a:hover,.move-index a[aria-current]{color:var(--accent);border-color:currentColor;background:var(--lit)}
 .move-index p,.move-guide .guide-note,.basics p{font-size:.94em;line-height:1.58;color:var(--muted)}
+#commands .move-index{gap:.16em}
+#commands .move-index>div{row-gap:.12em;margin-bottom:.18em}
+#commands .move-index a{padding:.13em .45em}
+#commands .move-index h4{padding-block:.21em}
+#commands .move-index p{line-height:1.32}
 .move-pages{min-width:0}
 .chapter h3{display:flex;align-items:center;gap:.6em;margin:0 0 .35em;font-size:1.5em;line-height:1.3}
 .chapter h3 span{font-size:.82em;color:var(--muted);font-style:italic}
@@ -68,7 +73,7 @@ footer a{color:inherit}
 .super-card p{font-size:.94em;line-height:1.48}
 .super-card p:last-child{color:var(--muted)}
 .super-link{font-size:.92em;white-space:nowrap}
-#commands #move-ginga:has(.supers:not([hidden])) .branch{padding-block:.29em}
+#commands #move-ginga:has(.supers:not([hidden])) .branch{padding-block:calc(.29em - 1.5px)}
 #commands #move-ginga:has(.supers:not([hidden])) h4{margin-top:.5em}
 
 .guide-players{display:flex;gap:1em;flex-wrap:wrap;margin:0 0 1.3em}
@@ -106,12 +111,13 @@ footer a{color:inherit}
   <label>1P 使用角色 <select><option value="">仅公共动作</option><option>Mascote</option><option>Suave</option><option>Vizinho</option><option>Espiã</option><option>Corujinha</option><option>Sessenta</option><option>Tchua</option><option>Cochilo</option><option>Montanha</option><option>Boiadeiro</option><option>Reverso</option><option>Luneta</option><option>Lagartixa</option><option>Foguetinho</option><option>Tapa de gata</option><option>Passarinho</option><option>Facão</option><option>Ninho</option><option>Minha Velha</option><option>Missionária</option><option>Águia</option><option>Lampião</option><option>Alma</option><option>Muralha</option><option>Manteiga</option><option>Boneca</option><option>carnaval</option><option>Piripiri</option></select></label>
   <label>2P 使用角色 <select><option value="">仅公共动作</option><option>Mascote</option><option>Suave</option><option>Vizinho</option><option>Espiã</option><option>Corujinha</option><option>Sessenta</option><option>Tchua</option><option>Cochilo</option><option>Montanha</option><option>Boiadeiro</option><option>Reverso</option><option>Luneta</option><option>Lagartixa</option><option>Foguetinho</option><option>Tapa de gata</option><option>Passarinho</option><option>Facão</option><option>Ninho</option><option>Minha Velha</option><option>Missionária</option><option>Águia</option><option>Lampião</option><option>Alma</option><option>Muralha</option><option>Manteiga</option><option>Boneca</option><option>carnaval</option><option>Piripiri</option></select></label>
 </div>
-<article class="move-guide"><div class="move-index"><h4>起手与踢击</h4><div><a href="#move-ginga" data-view="ginga">摇摆步<span hidden> · 大招</span></a><a href="#move-frente" data-view="frente">前半月踢</a><a href="#move-martelo" data-view="martelo">锤踢</a><a href="#move-queixada" data-view="queixada">下颌踢</a><a href="#move-armada" data-view="armada">回旋踢</a><a href="#move-compasso" data-view="compasso">罗盘半月踢</a><a href="#move-parafuso" data-view="parafuso">螺旋踢</a><a href="#move-presa" data-view="presa">锁定半月踢</a><a href="#move-pulada" data-view="pulada">跳跃回旋踢</a><a href="#move-rasteira" data-view="rasteira">扫腿</a></div><h4>闪避与地面</h4><div><a href="#move-cocorinha" data-view="cocorinha">蹲闪</a><a href="#move-lateral" data-view="lateral">侧闪</a><a href="#move-tras" data-view="tras">后撤闪</a><a href="#move-baixa" data-view="baixa">低位闪</a><a href="#move-negativa" data-view="negativa">低姿防守</a><a href="#move-rins" data-view="rins">肾跌 QDR</a><a href="#move-ponte" data-view="ponte">桥</a><a href="#move-leao" data-view="leao">狮子</a><a href="#move-role" data-view="role">转身 Rolê</a></div><h4>翻转与倒立</h4><div><a href="#move-au" data-view="au">侧手翻</a><a href="#move-batido" data-view="batido">击打式侧手翻</a><a href="#move-costas" data-view="costas">背向侧手翻</a><a href="#move-bananeira" data-view="bananeira">手倒立</a><a href="#move-macaco" data-view="macaco">后桥翻</a></div>
+<article class="move-guide"><div class="move-index"><h4>起手与踢击</h4><div><a href="#move-ginga" data-view="ginga">摇摆步<span hidden> · 大招</span></a><a href="#move-frente" data-view="frente">前半月踢</a><a href="#move-martelo" data-view="martelo">锤踢</a><a href="#move-queixada" data-view="queixada">下颌踢</a><a href="#move-armada" data-view="armada">回旋踢</a><a href="#move-compasso" data-view="compasso">罗盘半月踢</a><a href="#move-parafuso" data-view="parafuso">螺旋踢</a><a href="#move-presa" data-view="presa">锁定半月踢</a><a href="#move-pulada" data-view="pulada">跳跃回旋踢</a><a href="#move-rasteira" data-view="rasteira">扫腿</a></div><h4>闪避与地面</h4><div><a href="#move-cocorinha" data-view="cocorinha">蹲闪</a><a href="#move-lateral" data-view="lateral">侧闪</a><a href="#move-tras" data-view="tras">后撤闪</a><a href="#move-baixa" data-view="baixa">低位闪</a><a href="#move-negativa" data-view="negativa">低姿防守</a><a href="#move-rins" data-view="rins">肾跌 QDR</a><a href="#move-ponte" data-view="ponte">桥</a><a href="#move-leao" data-view="leao">狮子</a><a href="#move-role" data-view="role">转身 Rolê</a></div><h4>翻转与倒立</h4><div><a href="#move-au" data-view="au">侧手翻</a><a href="#move-batido" data-view="batido">击打式侧手翻</a><a href="#move-costas" data-view="costas">背向侧手翻</a><a href="#move-bananeira" data-view="bananeira">手倒立</a><a href="#move-macaco" data-view="macaco">后桥翻</a></div><h4>稳姿反击</h4><div><a href="#move-pisao" data-view="pisao">地面蹬踢</a><a href="#move-queixadaChao" data-view="queixadaChao">地面下颌踢</a><a href="#move-passando" data-view="passando">过步锤踢</a><a href="#move-rasteiraCostas" data-view="rasteiraCostas">背向扫腿</a><a href="#move-chuteChao" data-view="chuteChao">地面侧踢</a><a href="#move-cortaCapim" data-view="cortaCapim">割草扫腿</a><a href="#move-escorpiao" data-view="escorpiao">蝎式反踢</a></div>
     <p>普通追击 −10　招牌 −20<br>起手、防守和低位移动免费。<br>回到 Ginga 半秒后每秒恢复 15 点。</p>
     </div><div class="move-pages"><div class="chapter" id="move-ginga" data-source="ginga">
     <h3>摇摆步 <span>Ginga</span><a class="demo" href="https://www.capoeirahub.cn/#action/ginga" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
     <div class="supers" hidden>
-      <h4>大招 <span>单独的方向键先走一步，跟着动作逐招接。绿色末拍限 8 帧，不额外消耗耐力。</span></h4>
+      <h4>大招 <span>单列方向先走一步。绿色末拍限 8 帧，优先于同键派生，不额外消耗耐力。</span></h4>
       <div><div class="super-card" data-fighter="Mascote" hidden>
     <div><strong>日蚀</strong>Mascote<small>整套伤害上限 46</small></div>
     <div class="super-keys"><kbd hidden>1P　W › F › W+F › G › <mark>S+F</mark></kbd><kbd hidden>2P　↑ › J › ↑+J › K › <mark>↓+J</mark></kbd></div>
@@ -199,20 +205,20 @@ footer a{color:inherit}
     <p>进步、前半月踢、锁定半月踢、换腿重踢</p><p>时机　前两脚快接，第二脚收住时停一拍再蹬地。</p><p>反制　第二脚中段向左，看到最后蹬地再横移。</p></div></div></div>
     <div class="row-title"><strong>起手动作</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
-    <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
-    <span>锤踢</span><small>中→</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
-    <span>下颌踢</span><small>高→</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
-    <span>螺旋踢</span><small>高→</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="au" href="#move-au">
-    <span>侧手翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-    <p class="guide-note">进退改变换重心的节奏，绕步能避开已锁定的踢击线。</p>
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇和假收时可改招。站姿按 Ginga 键位，低姿防守、转身或肾跌发起的地面踢按原支撑键位。</p>
 
     <h4>移动与防守</h4><div class="basics">
     <div><a class="demo" href="https://www.capoeirahub.cn/#action/passada-para-tras" target="_blank" rel="noopener">接近 / 后撤 ↗</a><kbd>D / A</kbd><kbd>← / →</kbd></div>
@@ -221,22 +227,23 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-frente" data-source="frente">
     <h3>前半月踢 <span>Meia Lua de Frente</span><a class="demo" href="https://www.capoeirahub.cn/#action/meia-lua-frente" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　高 →　基础伤害 8</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="presa" href="#move-presa">
-    <span>锁定半月踢</span><small>中←</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
-    <span>锤踢</span><small>中→</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
-    <span>下颌踢</span><small>高→</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
-    <span>螺旋踢</span><small>高→</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>锁定半月踢</span><small>中 ←</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-    <p class="guide-note">假踢　起腿初段松开方向，1P 按 G、2P 按 K 收腿。</p>
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。起腿时松开方向，1P 按 G、2P 按 K 假收。假收本身没有闪避保护。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Mascote" hidden>
     <div><strong>Mascote</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
@@ -255,22 +262,23 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-martelo" data-source="martelo">
     <h3>锤踢 <span>Martelo</span><a class="demo" href="https://www.capoeirahub.cn/#action/martelo" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 →　基础伤害 11</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
-    <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
-    <span>锤踢</span><small>中→</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
-    <span>下颌踢</span><small>高→</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
-    <span>螺旋踢</span><small>高→</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="au" href="#move-au">
-    <span>侧手翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-    <p class="guide-note">假踢　起腿初段松开方向，1P 按 G、2P 按 K 收腿。</p>
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。起腿时松开方向，1P 按 G、2P 按 K 假收。假收本身没有闪避保护。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Boiadeiro" hidden>
     <div><strong>Boiadeiro</strong><small>力量 5 · 112%　耐力 1 · 60</small></div>
@@ -283,22 +291,23 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-queixada" data-source="queixada">
     <h3>下颌踢 <span>Queixada</span><a class="demo" href="https://www.capoeirahub.cn/#action/queixada" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　高 →　基础伤害 10</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="presa" href="#move-presa">
-    <span>锁定半月踢</span><small>中←</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
-    <span>锤踢</span><small>中→</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
-    <span>下颌踢</span><small>高→</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
-    <span>螺旋踢</span><small>高→</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>锁定半月踢</span><small>中 ←</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="au" href="#move-au">
-    <span>侧手翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-    <p class="guide-note">假踢　起腿初段松开方向，1P 按 G、2P 按 K 收腿。</p>
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。起腿时松开方向，1P 按 G、2P 按 K 假收。假收本身没有闪避保护。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Sessenta" hidden>
     <div><strong>Sessenta</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
@@ -317,22 +326,23 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-armada" data-source="armada">
     <h3>回旋踢 <span>Armada</span><a class="demo" href="https://www.capoeirahub.cn/#action/armada" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　高 →　基础伤害 12</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
-    <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
-    <span>锤踢</span><small>中→</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
-    <span>下颌踢</span><small>高→</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
-    <span>螺旋踢</span><small>高→</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="pulada" href="#move-pulada">
-    <span>跳跃回旋踢</span><small>高→</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>跳跃回旋踢</span><small>高 →</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-    <p class="guide-note">假踢　起腿初段松开方向，1P 按 G、2P 按 K 收腿。</p>
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。起腿时松开方向，1P 按 G、2P 按 K 假收。假收本身没有闪避保护。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Suave" hidden>
     <div><strong>Suave</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
@@ -345,16 +355,17 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-compasso" data-source="compasso">
     <h3>罗盘半月踢 <span>Meia Lua de Compasso</span><a class="demo" href="https://www.capoeirahub.cn/#action/meia-lua-compasso" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　高 ←　基础伤害 15</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
-    <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-    <p class="guide-note">假踢　起腿初段松开方向，1P 按 G、2P 按 K 收腿。</p>
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。起腿时松开方向，1P 按 G、2P 按 K 假收。假收本身没有闪避保护。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Montanha" hidden>
     <div><strong>Montanha</strong><small>力量 5 · 112%　耐力 1 · 60</small></div>
@@ -364,22 +375,23 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-parafuso" data-source="parafuso">
     <h3>螺旋踢 <span>Parafuso</span><a class="demo" href="https://www.capoeirahub.cn/#action/parafuso" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　高 →　基础伤害 15</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
-    <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
-    <span>锤踢</span><small>中→</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
-    <span>下颌踢</span><small>高→</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
-    <span>螺旋踢</span><small>高→</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="au" href="#move-au">
-    <span>侧手翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-    <p class="guide-note">假踢　起腿初段松开方向，1P 按 G、2P 按 K 收腿。</p>
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。起腿时松开方向，1P 按 G、2P 按 K 假收。假收本身没有闪避保护。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Águia" hidden>
     <div><strong>Águia</strong><small>力量 4 · 106%　耐力 2 · 70</small></div>
@@ -389,48 +401,51 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-presa" data-source="presa">
     <h3>锁定半月踢 <span>Meia Lua Presa</span><a class="demo" href="https://www.capoeirahub.cn/#action/meia-lua-presa" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 ←　基础伤害 13</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
 
 
   </div><div class="chapter" id="move-pulada" data-source="pulada">
     <h3>跳跃回旋踢 <span>Armada Pulada</span><a class="demo" href="https://www.capoeirahub.cn/#action/armada-pulada" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　高 →　基础伤害 16</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
-    <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
-    <span>锤踢</span><small>中→</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
-    <span>下颌踢</span><small>高→</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
-    <span>螺旋踢</span><small>高→</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="au" href="#move-au">
-    <span>侧手翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
-
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
 
 
   </div><div class="chapter" id="move-rasteira" data-source="rasteira">
     <h3>扫腿 <span>Rasteira</span><a class="demo" href="https://www.capoeirahub.cn/#action/rasteira" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　低 →　基础伤害 12</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Manteiga" hidden>
     <div><strong>Manteiga</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
@@ -440,15 +455,21 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-cocorinha" data-source="cocorinha">
     <h3>蹲闪 <span>Cocorinha</span><a class="demo" href="https://www.capoeirahub.cn/#action/cocorinha" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
+
     <div class="row-title"><strong>可停留 2 秒 · 闪避时间不延长</strong><span>1P</span><span>2P</span></div>
-    <div class="branches"><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="macaco" href="#move-macaco">
-    <span>后桥翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
-    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。</p>
+    <span>后桥翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪避成功后反击起手更快，伤害不变。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Corujinha" hidden>
     <div><strong>Corujinha</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
@@ -464,16 +485,21 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-lateral" data-source="lateral">
     <h3>侧闪 <span>Esquiva lateral</span><a class="demo" href="https://www.capoeirahub.cn/#action/esquiva" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
+
     <div class="row-title"><strong>可停留 2 秒 · 闪避时间不延长</strong><span>1P</span><span>2P</span></div>
-    <div class="branches"><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="batido" href="#move-batido">
-    <span>击打式侧手翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>击打式侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪过来腿后，沿原方向按特技会优先反击。换到另一侧再按左右＋特技可接低姿防守。</p>
+    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪避成功后反击起手更快，伤害不变。闪过来腿后，沿原方向按特技会优先反击。换到另一侧再按左右＋特技可接低姿防守。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Espiã" hidden>
     <div><strong>Espiã</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
@@ -486,16 +512,21 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-tras" data-source="tras">
     <h3>后撤闪 <span>Esquiva para trás</span><a class="demo" href="https://www.capoeirahub.cn/#action/baixa" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
+
     <div class="row-title"><strong>可停留 2 秒 · 闪避时间不延长</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
-    <span>前半月踢</span><small>高→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="costas" href="#move-costas">
-    <span>背向侧手翻</span><small>中→</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>背向侧手翻</span><small>中 →</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪过来腿后，沿原方向按特技会优先反击。换到另一侧再按左右＋特技可接低姿防守。</p>
+    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪避成功后反击起手更快，伤害不变。闪过来腿后，沿原方向按特技会优先反击。换到另一侧再按左右＋特技可接低姿防守。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Tchua" hidden>
     <div><strong>Tchua</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
@@ -508,16 +539,21 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-baixa" data-source="baixa">
     <h3>低位闪 <span>Esquiva baixa</span><a class="demo" href="https://www.capoeirahub.cn/#action/baixa-de-frente" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
+
     <div class="row-title"><strong>可停留 2 秒 · 闪避时间不延长</strong><span>1P</span><span>2P</span></div>
-    <div class="branches"><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <div class="branches"><a class="branch" data-command="frente" data-next="presa" href="#move-presa">
+    <span>锁定半月踢</span><small>中 ←</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="bananeira" href="#move-bananeira">
-    <span>手倒立</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
-    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪过来腿后，沿原方向按特技会优先反击。换到另一侧再按左右＋特技可接低姿防守。</p>
+    <span>手倒立</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪避成功后反击起手更快，伤害不变。闪过来腿后，沿原方向按特技会优先反击。换到另一侧再按左右＋特技可接低姿防守。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Tchua" hidden>
     <div><strong>Tchua</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
@@ -530,27 +566,35 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-negativa" data-source="negativa">
     <h3>低姿防守 <span>Negativa</span><a class="demo" href="https://www.capoeirahub.cn/#action/negative-role" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
+
     <div class="row-title"><strong>可停留 2 秒 · 闪避时间不延长</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="frente" data-next="rasteira" href="#move-rasteira">
-    <span>扫腿</span><small>低→</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>扫腿</span><small>低 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="pisao" href="#move-pisao">
+    <span>地面蹬踢</span><small>中 ↓</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixadaChao" href="#move-queixadaChao">
+    <span>地面下颌踢</span><small>中 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a></div>
-    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。撑稳后可转身、扫腿、肾跌或低位闪。闪过低扫再出腿更快。</p>
+    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪避成功后反击起手更快，伤害不变。松开方向再踢可扫腿。向前踢是地面蹬踢，向后踢是地面下颌踢。</p>
 
 
   </div><div class="chapter" id="move-rins" data-source="rins">
     <h3>肾跌 QDR <span>Queda de Rins</span><a class="demo" href="https://www.capoeirahub.cn/#action/queda-de-rins" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
+
     <div class="row-title"><strong>可停留 2 秒 · 闪避时间不延长</strong><span>1P</span><span>2P</span></div>
-    <div class="branches"><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <div class="branches"><a class="branch" data-command="frente" data-next="chuteChao" href="#move-chuteChao">
+    <span>地面侧踢</span><small>中 ↓</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="armada" data-next="escorpiao" href="#move-escorpiao">
+    <span>蝎式反踢</span><small>高 ←</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="cortaCapim" href="#move-cortaCapim">
+    <span>割草扫腿</span><small>低 →</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="ponte" href="#move-ponte">
     <span>桥</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。无论从哪一招进入肾跌，都能在手撑稳后换招。接桥需要按特技键。</p>
+    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪避成功后反击起手更快，伤害不变。肘撑时可接地面侧踢、割草扫腿或蝎式反踢。接桥需要按特技键。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="carnaval" hidden>
     <div><strong>carnaval</strong><small>力量 3 · 100%　耐力 3 · 80</small></div>
@@ -559,6 +603,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-ponte" data-source="ponte">
     <h3>桥 <span>Ponte</span><a class="demo" href="https://www.capoeirahub.cn/#action/ponte" target="_blank" rel="noopener">动作示范 ↗</a></h3>
+
 
     <div class="row-title"><strong>可接动作 · 自动或手动提前</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
@@ -569,6 +614,7 @@ footer a{color:inherit}
 
   </div><div class="chapter" id="move-leao" data-source="leao">
     <h3>狮子 <span>Leão</span></h3>
+
 
     <div class="row-title"><strong>可接动作 · 自动或手动提前</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
@@ -581,17 +627,21 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-role" data-source="role">
     <h3>转身 Rolê <span>Rolê</span><a class="demo" href="https://www.capoeirahub.cn/#action/role" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
+
     <div class="row-title"><strong>可停留 2 秒 · 闪避时间不延长</strong><span>1P</span><span>2P</span></div>
-    <div class="branches"><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
-    <span>回旋踢</span><small>高→</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
-    <span>罗盘半月踢</span><small>高←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <div class="branches"><a class="branch" data-command="frente" data-next="rasteira" href="#move-rasteira">
+    <span>扫腿</span><small>低 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="passando" href="#move-passando">
+    <span>过步锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="rasteiraCostas" href="#move-rasteiraCostas">
+    <span>背向扫腿</span><small>低 ←</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
     <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
     <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
     <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="au" href="#move-au">
-    <span>侧手翻</span><small>中↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。转身后可接向右的回旋踢或向左的罗盘半月踢。直接按闪避键可蹲闪。</p>
+    <p class="guide-note">稳姿时按方向键移重心，连点两次同一方向回到 Ginga。闪避成功后反击起手更快，伤害不变。转身后直接踢可向右扫腿，向后踢可向左背扫。也可接过步锤踢或双向高扫。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Lagartixa" hidden>
     <div><strong>Lagartixa</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
@@ -604,13 +654,14 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-au" data-source="au">
     <h3>侧手翻 <span>Aú</span><a class="demo" href="https://www.capoeirahub.cn/#action/au" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 ↓　基础伤害 8</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Passarinho" hidden>
     <div><strong>Passarinho</strong><small>力量 1 · 88%　耐力 5 · 100</small></div>
@@ -620,37 +671,40 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-batido" data-source="batido">
     <h3>击打式侧手翻 <span>Aú Batido</span><a class="demo" href="https://www.capoeirahub.cn/#action/au-batido" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 ↓　基础伤害 16</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
 
 
   </div><div class="chapter" id="move-costas" data-source="costas">
     <h3>背向侧手翻 <span>Aú de Costas</span><a class="demo" href="https://www.capoeirahub.cn/#action/au-de-costas" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 →　基础伤害 11</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
 
 
   </div><div class="chapter" id="move-bananeira" data-source="bananeira">
     <h3>手倒立 <span>Bananeira</span><a class="demo" href="https://www.capoeirahub.cn/#action/bananeira" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 ↓　基础伤害 11</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
-
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
     <h4 hidden>角色限定 <span>招牌消耗 20 点耐力，每次回到 Ginga 前限用一次</span></h4>
     <div class="variants" hidden><div class="variant" data-fighter="Boneca" hidden>
     <div><strong>Boneca</strong><small>力量 2 · 94%　耐力 4 · 90</small></div>
@@ -660,13 +714,119 @@ footer a{color:inherit}
   </div><div class="chapter" id="move-macaco" data-source="macaco">
     <h3>后桥翻 <span>Macaco</span><a class="demo" href="https://www.capoeirahub.cn/#action/macaco" target="_blank" rel="noopener">动作示范 ↗</a></h3>
 
-    <div class="row-title"><strong>手动派生</strong><span>1P</span><span>2P</span></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 ↓　基础伤害 12</strong><span>1P</span><span>2P</span></div>
     <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
     <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
     <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
     <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
     <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
 
+
+  </div><div class="chapter" id="move-pisao" data-source="pisao">
+    <h3>地面蹬踢 <span>Pisão de Chão</span><a class="demo" href="https://www.capoeirahub.cn/#action/negativa-pisao-de-chao" target="_blank" rel="noopener">动作参考 ↗</a></h3>
+    <div class="basics"><div><a data-next="negativa" href="#move-negativa">从低姿防守接入 ›</a><kbd>D+F</kbd><kbd>←+J</kbd></div></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 ↓　基础伤害 10</strong><span>1P</span><span>2P</span></div>
+    <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
+    <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
+    <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
+
+
+  </div><div class="chapter" id="move-queixadaChao" data-source="queixadaChao">
+    <h3>地面下颌踢 <span>Queixada de Chão</span><a class="demo" href="https://www.capoeirahub.cn/#action/queixada-de-chao-meio-role" target="_blank" rel="noopener">动作参考 ↗</a></h3>
+    <div class="basics"><div><a data-next="negativa" href="#move-negativa">从低姿防守接入 ›</a><kbd>A+F</kbd><kbd>→+J</kbd></div></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 →　基础伤害 11</strong><span>1P</span><span>2P</span></div>
+    <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
+    <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
+    <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
+
+
+  </div><div class="chapter" id="move-passando" data-source="passando">
+    <h3>过步锤踢 <span>Martelo Passando</span><a class="demo" href="https://www.capoeirahub.cn/#action/martelo-passando" target="_blank" rel="noopener">动作参考 ↗</a></h3>
+    <div class="basics"><div><a data-next="role" href="#move-role">从转身 Rolê接入 ›</a><kbd>D+F</kbd><kbd>←+J</kbd></div></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 →　基础伤害 12</strong><span>1P</span><span>2P</span></div>
+    <div class="branches"><a class="branch" data-command="frente" data-next="frente" href="#move-frente">
+    <span>前半月踢</span><small>高 →</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="martelo" data-next="martelo" href="#move-martelo">
+    <span>锤踢</span><small>中 →</small><kbd>D+F</kbd><kbd>←+J</kbd></a><a class="branch" data-command="queixada" data-next="queixada" href="#move-queixada">
+    <span>下颌踢</span><small>高 →</small><kbd>A+F</kbd><kbd>→+J</kbd></a><a class="branch" data-command="armada" data-next="armada" href="#move-armada">
+    <span>回旋踢</span><small>高 →</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="compasso" href="#move-compasso">
+    <span>罗盘半月踢</span><small>高 ←</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="parafuso" data-next="parafuso" href="#move-parafuso">
+    <span>螺旋踢</span><small>高 →</small><kbd>S › D+F</kbd><kbd>↓ › ←+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
+    <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
+    <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
+    <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="au" href="#move-au">
+    <span>侧手翻</span><small>中 ↓</small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a><a class="branch" data-command="rasteira" data-next="rasteira" href="#move-rasteira">
+    <span>扫腿</span><small>低 →</small><kbd>S+H</kbd><kbd>↓+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
+
+
+  </div><div class="chapter" id="move-rasteiraCostas" data-source="rasteiraCostas">
+    <h3>背向扫腿 <span>Rasteira de Costas</span><a class="demo" href="https://www.capoeirahub.cn/#action/rasteira-de-costas" target="_blank" rel="noopener">动作参考 ↗</a></h3>
+    <div class="basics"><div><a data-next="role" href="#move-role">从转身 Rolê接入 ›</a><kbd>A+F</kbd><kbd>→+J</kbd></div></div>
+
+    <div class="row-title"><strong>出招后可接　·　低 ←　基础伤害 12</strong><span>1P</span><span>2P</span></div>
+    <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
+    <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
+    <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
+
+
+  </div><div class="chapter" id="move-chuteChao" data-source="chuteChao">
+    <h3>地面侧踢 <span>Chute de Chão</span><a class="demo" href="https://www.capoeirahub.cn/#action/bencao-de-chao-meio-role" target="_blank" rel="noopener">动作参考 ↗</a></h3>
+    <div class="basics"><div><a data-next="rins" href="#move-rins">从肾跌 QDR接入 ›</a><kbd>F</kbd><kbd>J</kbd></div></div>
+
+    <div class="row-title"><strong>出招后可接　·　中 ↓　基础伤害 10</strong><span>1P</span><span>2P</span></div>
+    <div class="branches"><a class="branch" data-command="frente" data-next="chuteChao" href="#move-chuteChao">
+    <span>地面侧踢</span><small>中 ↓</small><kbd>F</kbd><kbd>J</kbd></a><a class="branch" data-command="armada" data-next="escorpiao" href="#move-escorpiao">
+    <span>蝎式反踢</span><small>高 ←</small><kbd>W+F</kbd><kbd>↑+J</kbd></a><a class="branch" data-command="compasso" data-next="cortaCapim" href="#move-cortaCapim">
+    <span>割草扫腿</span><small>低 →</small><kbd>S+F</kbd><kbd>↓+J</kbd></a><a class="branch" data-command="cocorinha" data-next="cocorinha" href="#move-cocorinha">
+    <span>蹲闪</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="lateral" data-next="lateral" href="#move-lateral">
+    <span>侧闪</span><small></small><kbd>W/S+G</kbd><kbd>↑/↓+K</kbd></a><a class="branch" data-command="tras" data-next="tras" href="#move-tras">
+    <span>后撤闪</span><small></small><kbd>A+G</kbd><kbd>→+K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
+    <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="ponte" href="#move-ponte">
+    <span>桥</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。本作将地面前蹬改编为肾跌后的侧踢。</p>
+
+
+  </div><div class="chapter" id="move-cortaCapim" data-source="cortaCapim">
+    <h3>割草扫腿 <span>Corta Capim</span><a class="demo" href="https://www.capoeirahub.cn/#action/corta-capim" target="_blank" rel="noopener">动作参考 ↗</a></h3>
+    <div class="basics"><div><a data-next="rins" href="#move-rins">从肾跌 QDR接入 ›</a><kbd>S+F</kbd><kbd>↓+J</kbd></div></div>
+
+    <div class="row-title"><strong>出招后可接　·　低 →　基础伤害 11</strong><span>1P</span><span>2P</span></div>
+    <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
+    <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
+    <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
+
+
+  </div><div class="chapter" id="move-escorpiao" data-source="escorpiao">
+    <h3>蝎式反踢 <span>Escorpião</span><a class="demo" href="https://www.capoeirahub.cn/#action/escorpiao" target="_blank" rel="noopener">动作参考 ↗</a></h3>
+    <div class="basics"><div><a data-next="rins" href="#move-rins">从肾跌 QDR接入 ›</a><kbd>W+F</kbd><kbd>↑+J</kbd></div></div>
+
+    <div class="row-title"><strong>出招后可接　·　高 ←　基础伤害 13</strong><span>1P</span><span>2P</span></div>
+    <div class="branches"><a class="branch" data-command="cocorinha" data-next="rins" href="#move-rins">
+    <span>肾跌 QDR</span><small></small><kbd>G</kbd><kbd>K</kbd></a><a class="branch" data-command="baixa" data-next="baixa" href="#move-baixa">
+    <span>低位闪</span><small></small><kbd>D+G</kbd><kbd>←+K</kbd></a><a class="branch" data-command="au" data-next="role" href="#move-role">
+    <span>转身 Rolê</span><small></small><kbd>H</kbd><kbd>L</kbd></a><a class="branch" data-command="negativa" data-next="negativa" href="#move-negativa">
+    <span>低姿防守</span><small></small><kbd>A/D+H</kbd><kbd>←/→+L</kbd></a></div>
+    <p class="guide-note">前摇时可改招，站姿用 Ginga 键位，地面踢用原支撑键位。</p>
 
 
   </div></div></article>

@@ -92,6 +92,69 @@ test('a high left sweep draws a readable low dodge and a delayed reply through t
   }
 })
 
+test('the same low sweep can draw a direct counter or a change of support before the reply', () => {
+  const replies = new Set()
+  for (let seed = 257; seed < 321; seed++) {
+    const m = duel(2,seed), bot = m.players[1]
+    step(m, [{ button:'trick', depth:1 }])
+    let avoided = false
+    for (let t = 0; t < 120; t++) {
+      const events = step(m)
+      if (events.some(e => e.type === 'evade')) {
+        assert.deepEqual([bot.action,bot.side], ['negativa',1])
+        avoided = true
+      }
+      if (avoided && events.some(e => e.player === 1 && e.type === 'hit')) {
+        replies.add(bot.from+'.'+bot.action)
+        assert.equal(bot.stamina, bot.maxStamina-10)
+        break
+      }
+    }
+  }
+  for (const route of [
+    'negativa.rasteira','negativa.pisao','negativa.queixadaChao',
+    'role.passando','role.rasteiraCostas',
+    'rins.chuteChao','rins.cortaCapim','rins.escorpiao',
+  ]) assert.ok(replies.has(route),route)
+})
+
+test('the CPU reads height and direction from the actual ground kick, not its standing command', () => {
+  for (const [button, direction, strike, guard, side] of [
+    ['trick',{ dir:-1 },'rasteiraCostas','negativa',-1],
+    ['dodge',{ depth:1 },'cortaCapim','negativa',1],
+    ['dodge',{ depth:-1 },'escorpiao','baixa',-1],
+  ]) {
+    const m = duel(0,260), [player,bot] = m.players
+    for (let i = 0; i < 5; i++) step(m, [{ dir:1 }])
+    step(m, [{ button:'trick', dir:1 }])
+    for (let i = 0; i < 12; i++) step(m)
+    step(m, [{ button }])
+    for (let i = 0; i < 16; i++) step(m)
+    step(m, [{ button:'kick', ...direction }])
+    for (let i = 0; i < 45 && !player.contact; i++) step(m)
+    assert.deepEqual([player.action, player.contact, bot.action, bot.side], [strike,'evade',guard,side])
+  }
+})
+
+test('a feint buys one change of line, not repeated cancels before contact', () => {
+  const m = duel(2,261), [player,bot] = m.players
+  for (let t = 0; t < 60 && !bot.feint; t++) step(m)
+  assert.ok(bot.feint)
+  const first = bot.action
+  for (let t = 0; t < 14 && bot.feint; t++) step(m)
+  const reply = bot.action
+  assert.ok(MOVES[reply]?.damage)
+  assert.notEqual(MOVES[first].sweep,MOVES[reply].sweep)
+  assert.equal(bot.stamina,bot.maxStamina)
+  assert.equal(player.hp,100)
+  for (let t = 0; t < 40 && !bot.contact; t++) {
+    step(m)
+    assert.equal(bot.action,reply)
+    assert.equal(bot.feint,false)
+  }
+  assert.ok(bot.contact)
+})
+
 test('slow practice uses different kicks with breathing room, while faster exchanges change sweep and feint', () => {
   const times = []
   for (const level of [0,1,2]) {

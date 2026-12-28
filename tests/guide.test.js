@@ -38,8 +38,34 @@ test('both players see the input for the command and follow its actual outcome f
       assert.ok(branch.includes(moveNames[next]), path)
       assert.deepEqual(keys(branch), commandKeys[command], path)
       assert.equal(branch.includes('>自动<'), automatic[source]?.move === next, path)
+      const move = MOVES[next]
+      if (move.damage) {
+        const height = { high:'高', mid:'中', low:'低' }[move.height]
+        assert.ok(branch.includes(height+' '+['←','↓','→'][move.sweep+1]), path)
+      }
     }
     assert.deepEqual(commands.sort(), Object.keys(expected).sort(), source)
+  }
+})
+
+test('ground counters link back to the required support and never appear as Ginga openers', () => {
+  const pages = Object.fromEntries(chapters.map(([page,id])=>[id,page]))
+  assert.match(pages.ginga,/前摇和假收时可改招.*Ginga.*原支撑/)
+  for (const [target, source, chord, slug] of [
+    ['pisao','negativa',['D+F','←+J'],'negativa-pisao-de-chao'],
+    ['queixadaChao','negativa',['A+F','→+J'],'queixada-de-chao-meio-role'],
+    ['passando','role',['D+F','←+J'],'martelo-passando'],
+    ['rasteiraCostas','role',['A+F','→+J'],'rasteira-de-costas'],
+    ['chuteChao','rins',['F','J'],'bencao-de-chao-meio-role'],
+    ['cortaCapim','rins',['S+F','↓+J'],'corta-capim'],
+    ['escorpiao','rins',['W+F','↑+J'],'escorpiao'],
+  ]) {
+    assert.ok(!pages.ginga.includes('data-next="'+target+'"'),target)
+    assert.ok(pages[source].includes('data-next="'+target+'"'),source)
+    assert.ok(pages[target].includes('href="#move-'+source+'"'),target)
+    assert.ok(pages[target].includes('#action/'+slug+'"'),target)
+    assert.ok(pages[target].includes('基础伤害 '+MOVES[target].damage),target)
+    assert.deepEqual(keys(pages[target]).slice(0,2),chord,target)
   }
 })
 

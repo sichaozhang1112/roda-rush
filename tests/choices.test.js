@@ -4,6 +4,7 @@ import { automatic, createMatch, followups, holdFrame, MOVES, opening, step } fr
 import { choicesFor, respondingTo } from '../src/choices.js'
 import { keys, pressKey, readInput } from '../src/input.js'
 import { moveLabel } from '../src/moves.js'
+import { supers, superWindow } from '../src/supers.js'
 
 function run(m, ticks, inputs) {
   for (let t = 0; t < ticks; t++) step(m, inputs)
@@ -43,13 +44,18 @@ function press(m, i, chord) {
     pressKey(keys[i][n],held,queues)
   }
   for (const code of keys[i].slice(4)) held.delete(code)
-  while (queues[i].length) step(m, { [i]: readInput(keys[i],held,queues[i],m.players[i]) })
+  do {
+    step(m, { [i]: readInput(keys[i],held,queues[i],m.players[i]) })
+  } while (queues[i].length)
+}
+
+function variants(key) {
+  const [direction, ...buttons] = key.split('+')
+  return key.includes('/') ? direction.split('/').map(d=>[d,...buttons].join('+')) : [key]
 }
 
 function playChoice(m, i, key, target) {
-  const [direction, ...buttons] = key.split('+')
-  const variants = key.includes('/') ? direction.split('/').map(d=>[d,...buttons].join('+')) : [key]
-  for (const variant of variants) {
+  for (const variant of variants(key)) {
     const copy = structuredClone(m), before = m.players[i], after = copy.players[i]
     for (const chord of variant.split(' › ')) press(copy,i,chord)
     for (let t = 0; t < 60 && after.started === before.started; t++) step(copy)
@@ -160,6 +166,56 @@ test('the practice wind-up shows the feint that overrides plain crouch', () => {
   assert.deepEqual(plain.map(c=>[c.command,c.target,c.name]),[['feint','feint','假收']])
   press(m,0,'G')
   assert.ok(m.players[0].feint)
+  assert.ok(options(m,0).some(c=>c.changing && c.key==='G' && c.target==='cocorinha'))
+  press(m,0,'G')
+  assert.equal(m.players[0].action,'cocorinha')
+})
+
+test('practice distinguishes changing a wind-up from linking after contact, on both keyboards', () => {
+  for (const i of [0,1]) {
+    const m = createMatch('training',[0,0],0,i)
+    const [kick, trick] = i ? ['J','L'] : ['F','H']
+    press(m,i,kick)
+    run(m,3)
+    const early = options(m,i)
+    assert.ok(early.every(c=>c.changing && c.target!=='frente'))
+    assert.equal(early.find(c=>c.key===trick).name,'侧手翻')
+    playChoice(m,i,trick,'au')
+    run(m,7)
+    const landed = fullList(m,i)
+    assert.ok(!landed.some(c=>c.changing))
+    assert.equal(landed.find(c=>c.key===trick).name,'肾跌 QDR')
+    playChoice(m,i,trick,'rins')
+  }
+})
+
+test('a replacement shows the actual kick from the last support, even with the follow-up already paid', () => {
+  for (const i of [0,1]) for (const [support,pair,target,arc] of [
+    ['negativa',['D+F','←+J'],'pisao','中 ↓'],
+    ['negativa',['A+F','→+J'],'queixadaChao','中 →'],
+    ['role',['D+F','←+J'],'passando','中 →'],
+    ['role',['A+F','→+J'],'rasteiraCostas','低 ←'],
+    ['rins',['F','J'],'chuteChao','中 ↓'],
+    ['rins',['S+F','↓+J'],'cortaCapim','低 →'],
+    ['rins',['W+F','↑+J'],'escorpiao','高 ←'],
+  ]) {
+    const m = closeMatch(), f = m.players[i]
+    settle(m,i,i?'←+L':'D+H')
+    if (support==='role') settle(m,i,i?'L':'H')
+    if (support==='rins') settle(m,i,i?'K':'G')
+    f.stamina = 10
+    const check = () => {
+      const row = options(m,i).find(c=>c.key===pair[i])
+      assert.deepEqual([row.target,row.name,row.arc],[target,moveLabel(target),arc])
+    }
+    check()
+    press(m,i,target==='chuteChao' ? (i?'↑+J':'W+F') : (i?'J':'F'))
+    run(m,3)
+    assert.equal(f.stamina,0)
+    check()
+    assert.ok(options(m,i).every(c=>c.changing && c.target!==f.action))
+    playChoice(m,i,pair[i],target)
+  }
 })
 
 test('a held Rolê reads an incoming leg and offers a single matching escape, even without stamina', () => {
@@ -246,6 +302,40 @@ test('a route gives exact side keys and a fleeting final chord, then restores or
       playChoice(m,i,auto.key,target)
       for (let t = 0; t < 20 && m.players[i].action !== target; t++) step(m)
       assert.equal(m.players[i].action,target,'the same move starts automatically without a key')
+    }
+  }
+})
+
+test('only the super owns its final chord during the window, including one half of a directional pair', () => {
+  for (const i of [0,1]) for (const [index,move] of Object.values(supers).entries()) {
+    const m = closeMatch(index), f = m.players[i]
+    const commands = move.keys[i].split(' › '), last = commands.at(-1)
+    const until = ready => {
+      for (let t = 0; t < 90 && !ready(); t++) step(m)
+      assert.ok(ready(),move.fighter+' '+f.action)
+    }
+    run(m,20)
+    for (const [j,action] of move.route.entries()) {
+      if (action==='feint') run(m,4)
+      else if (f.duration) until(()=>Object.keys(followups(f)).length)
+      if (f.duration) {
+        const next = options(m,i).find(c=>c.key===commands[j])
+        assert.equal(next?.target,action,move.fighter+' '+commands[j])
+      }
+      press(m,i,commands[j])
+      until(()=>action==='feint' ? f.feint : f.action===action)
+    }
+    until(()=>superWindow(f) && !m.freeze)
+    const matches = () => options(m,i).filter(c=>variants(c.key).includes(last))
+    const rows = matches()
+    assert.deepEqual(rows.map(c=>[c.command,c.name,c.arc]),[['super',move.name,'末拍']],move.fighter)
+    playChoice(m,i,last,'super')
+    until(()=>!superWindow(f))
+    assert.ok(options(m,i).every(c=>c.command!=='super'))
+    const ordinary = {Lagartixa:'rasteira', Vizinho:'martelo', Tchua:'queixada', Luneta:'frente'}[move.fighter]
+    if (ordinary) {
+      assert.deepEqual(matches().map(c=>c.target),[ordinary],move.fighter)
+      playChoice(m,i,last,ordinary)
     }
   }
 })

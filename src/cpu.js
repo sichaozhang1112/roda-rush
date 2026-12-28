@@ -1,4 +1,4 @@
-import { MOVES, canSign, canFeint, moveSpec, followups, opening, defense, holdFrame } from './combat.js'
+import { MOVES, canSign, canFeint, moveSpec, followups, cancellations, opening, defense, holdFrame } from './combat.js'
 
 // Ginga between initiatives, reaction to a visible leg, and time taken to
 // answer a successful escape. All delays count live ticks, excluding hitstop.
@@ -26,7 +26,7 @@ export function cpu(m) {
   const distance = Math.hypot(self.x-enemy.x, self.z-enemy.z)
 
   function attack() {
-    const next = self.duration ? followups(self) : null
+    const next = self.feint ? cancellations(self) : self.duration ? followups(self) : null
     const move = key => MOVES[next ? next[key] : key]
     const options = Object.keys(attacks).filter(key => {
       const spec = move(key)
@@ -50,11 +50,17 @@ export function cpu(m) {
     }
     if (plan.links && (self.evaded || self.contact === 'hit' || self.feint)) {
       if (self.evaded && plan.reply-- > 0) return {}
+      // Let the knee visibly retract before spending one planned link on
+      // the replacement. The next wind-up runs through to contact.
+      if (self.feint && self.retract < 6) return {}
       plan.links--
       if (level && self.stamina >= 30 && canSign(self) && roll() < .4) {
         return { button:'signature', depth:self.profile.to === 'lateral' ? plan.side : 0 }
       }
-      if (!self.feint) return attack() || {}
+      if (self.evaded && self.action === 'negativa' && plan.links && roll() < .3) {
+        return roll() < .5 ? attacks.au : { button:'dodge' }
+      }
+      return attack() || {}
     }
     return {}
   }

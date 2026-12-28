@@ -29,13 +29,24 @@ const sources = {
   // Split the same take at the hand change so Rolê starts in Negativa.
   negativa:   [43,  0, [22,54,61,24]],
   role:       [43,  0, [58,70,83,99]],
-  rasteira:   [22,  0, [66,71,75,98]]
+  rasteira:   [22,  0, [66,71,75,98]],
+  // Use the kick inside each sequence. Negativa and Rolê supply the entry.
+  pisao:          [213, -8, [29,47,51,74]],
+  queixadaChao:   [211,  0, [56,65,69,80]],
+  passando:       [194,  8, [23,31,34,59]],
+  rasteiraCostas: [214, -6, [40,50,54,71]],
+  chuteChao:      [209, -5, [20,30,35,49]],
+  cortaCapim:     [47,   0, [19,28,31,40]],
+  escorpiao:      [216,-67, [45,60,63,73]],
 }
 
 const moves = {}
 for (const [name,[id,degrees,keys]] of Object.entries(sources)) {
   const {xyz} = JSON.parse(readFileSync(process.argv[2]+'/'+id+'.json','utf8'))
   const data = Buffer.from(xyz,'base64')
+  // count describes the preview samples, not the packed 22-joint track.
+  const count = data.length / (22*6)
+  if (!Number.isInteger(count) || Math.max(...keys)>=count) throw Error('Incomplete skeleton '+id)
   const start = Math.min(...keys)
   const frames = []
   for (let frame=start; frame<=Math.max(...keys); frame++) {
@@ -60,7 +71,12 @@ for (const [name,[id,degrees,keys]] of Object.entries(sources)) {
       p[i+2].addScaledVector(target.clone().sub(p[i]),.5)
       p[i] = target
     }
-    frames.push(p.flatMap(point=>point.toArray().map(Math.round)))
+    // Use the opposite supporting side to keep the game's screen sweep.
+    const mirror = name==='queixadaChao' || name==='rasteiraCostas'
+    frames.push(p.flatMap((point,i)=>{
+      const {x,y,z} = mirror ? p[i^1] : point
+      return [x,y,mirror ? -z : z].map(Math.round)
+    }))
   }
   // Shorten the long balanced hold, retaining both the kick-up and descent.
   if (name==='bananeira') {

@@ -1,4 +1,5 @@
 import { finalChord } from './supers.js'
+import { canCancel, cancelClosing } from './combat.js'
 
 export const keys = [
   ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],
@@ -36,7 +37,8 @@ export function pressKey(code, held, inputs) {
 export function readInput(list, held, queue, fighter) {
   // A down press in a planted stance selects the branch. It cannot start
   // a Parafuso roll or count as a separate step out ahead of that chord.
-  if (fighter?.hold && !queue[0]?.button && queue[1]?.button) queue.shift()
+  if (fighter && !queue[0]?.button && queue[1]?.button &&
+      (fighter.hold || (!queue[1].dir && canCancel(fighter)))) queue.shift()
   const next = queue[0]
   if (!next) return direction(list, held)
   const command = next.button ? next : queue[1]
@@ -48,7 +50,9 @@ export function readInput(list, held, queue, fighter) {
   // so an invalid chord never becomes two unrelated attacks.
   // Releasing, tapping again or pressing dodge ends the wait immediately.
   const key = next.button === 'kick' ? list[4] : next.button === 'trick' ? list[6] : null
-  if (held.has(key) && (next.wait || 0) < 2 && !queue.some((entry,i) => i && entry.button)) {
+  // Do not let the two-tick chord grace move a cancellation past impact.
+  if (held.has(key) && (next.wait || 0) < 2 && !queue.some((entry,i) => i && entry.button) &&
+      !(fighter && cancelClosing(fighter))) {
     next.wait = (next.wait || 0) + 1
     return { ...direction(list, held), waiting:true }
   }

@@ -1,5 +1,5 @@
-import { automatic, canFeint, canSign, commandFor, defense, followups, MOVES, moveSpec } from './combat.js'
-import { commandKeys, moveLabel, signatureKeys } from './moves.js'
+import { automatic, cancellations, canFeint, canSign, commandFor, defense, followups, MOVES, moveSpec } from './combat.js'
+import { commandKeys, moveArc, moveLabel, signatureKeys } from './moves.js'
 import { supers, superWindow, superInput } from './supers.js'
 
 // Keep the familiar first four positions when the list expands.
@@ -12,8 +12,6 @@ const preferred = {
   tras: ['au', 'frente', 'negativa', 'cocorinha'],
   baixa: ['au', 'compasso', 'negativa', 'cocorinha'],
 }
-const heights = { high:'高', mid:'中', low:'低' }
-const arc = move => move.damage ? heights[move.height]+' '+['←','↓','→'][move.sweep+1] : ''
 
 export function respondingTo(enemy) {
   if (!enemy || enemy.feint || enemy.contact) return null
@@ -30,28 +28,36 @@ function directed(key, side) {
 
 export function choicesFor(f, i, enemy) {
   if (f.pending.length) return []
-  const available = followups(f)
+  const changes = cancellations(f)
+  const changing = Object.keys(changes).length > 0
+  const available = changing ? changes : followups(f)
+  const route = supers[f.profile.name]
+  const finale = superWindow(f) ? route.keys[i].split(' › ').at(-1) : ''
   const order = preferred[f.action] || ['au', 'frente', 'armada', 'compasso']
   const options = []
   for (const command of new Set([...order, ...Object.keys(available)])) {
     const target = available[command]
     if (!target) continue
-    // The static dummy accepts links during wind-up. A plain dodge still
-    // retracts the kick first, just as it does in a match.
-    if (command === 'cocorinha' && canFeint(f)) {
-      options.push({ command:'feint', target:'feint', key:commandKeys.cocorinha[i], name:'假收', arc:'', auto:false })
+    if (target === 'feint' || (command === 'cocorinha' && canFeint(f))) {
+      options.push({ command:'feint', target:'feint', key:commandKeys.cocorinha[i], name:'假收', arc:'', auto:false, changing })
       continue
     }
-    if (command === 'martelo' && f.roll) continue
+    if (command === 'martelo' && f.roll && commandFor(f,{button:'kick',dir:f.face}) !== command) continue
     let key = commandKeys[command][i]
     if (command === 'parafuso' && f.roll) key = commandKeys.martelo[i]
     // Holding the successful dodge direction can still select a counter,
     // even when the counter itself is too expensive.
-    if (command === 'negativa' && f.side && commandFor(f,{button:'trick', dir:f.side}) !== command) {
+    if (!changing && command === 'negativa' && f.side && commandFor(f,{button:'trick', dir:f.side}) !== command) {
       key = directed(key, -f.side)
     }
+    // A final chord can own just one direction of a two-sided dodge.
+    if (key === finale) continue
+    if (finale && key.includes('/')) {
+      if (directed(key,-1) === finale) key = directed(key,1)
+      else if (directed(key,1) === finale) key = directed(key,-1)
+    }
     const auto = automatic[f.action]?.move === target
-    options.push({ command, target, key, name:moveLabel(target), arc:arc(MOVES[target]), auto, highlight:false })
+    options.push({ command, target, key, name:moveLabel(target), arc:moveArc(MOVES[target]), auto, changing })
   }
 
   const first = []
@@ -67,29 +73,29 @@ export function choicesFor(f, i, enemy) {
     if (dodge?.evade && dodge.height === attack.height &&
         (answer.target !== 'role' || f.side === attack.sweep) && !superInput(f,input)) {
       answer.key = directed(answer.key, attack.sweep)
-      answer.arc = arc(attack)
+      answer.arc = moveArc(attack)
       best = answer
       first.push(answer)
       options.splice(j,1)
       if (j >= 4) options.splice(3,0,options.shift())
     }
   }
-  const route = supers[f.profile.name]
-  if (superWindow(f)) {
-    const key = route.keys[i].split(' › ').at(-1)
-    first.push({ command:'super', target:'super', key, name:route.name, arc:'末拍', auto:false })
+  if (finale) {
+    first.push({ command:'super', target:'super', key:finale, name:route.name, arc:'末拍', auto:false })
   }
   if (canSign(f)) {
     const key = signatureKeys(f.profile,i).split(' › ').at(-1)
     first.push({ command:'signature', target:f.profile.to, key, name:moveLabel(f.profile.to), arc:'招牌', auto:false })
   }
-  if (f.routeStep && f.routeStep < route.route.length) {
-    const target = route.route[f.routeStep]
+  // Replacing an attack abandons its route. Only a prescribed retraction
+  // continues the sequence during wind-up.
+  const target = route.route[f.routeStep]
+  if (f.routeStep && target && (!changing || target === 'feint')) {
     const key = route.keys[i].split(' › ')[f.routeStep]
     const j = options.findIndex(o => o.target === target)
     if (j >= 0) {
       const [next] = options.splice(j,1)
-      first.push({ ...next, key, arc:'接招' })
+      first.push({ ...next, key, route:true, arc:next.arc || '接招' })
     } else if (target === 'feint' && canFeint(f)) {
       first.push({ command:'feint', target, key, name:'假收', arc:'接招', auto:false })
     }

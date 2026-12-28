@@ -258,21 +258,22 @@ test('any fighter can withdraw a kick early for free, but only the fox can drop 
   }
 })
 
-test('a late dodge cannot retract a committed kick, and an early chord cannot auto-trigger on hit', () => {
-  for (const input of [signature, dodge]) {
-    const m = match(0, 0)
-    const [f, target] = m.players
-    until(m, () => opening(target))
-    step(m, [kick])
-    run(m, 13)
-    step(m, [input])
-    assert.equal(f.feint, false)
-    until(m, () => f.contact === 'hit')
-    assert.equal(canSign(f), true)
-    run(m, 16)
-    assert.equal(f.action, 'frente')
-    assert.equal(f.stamina, f.maxStamina)
-  }
+test('an early chord cannot auto-trigger on hit and a confirmed hit cannot be retracted', () => {
+  const m = match(0, 0)
+  const [f, target] = m.players
+  until(m, () => opening(target))
+  step(m, [kick])
+  run(m, 13)
+  step(m, [signature])
+  until(m, () => f.contact === 'hit')
+  assert.equal(canSign(f), true)
+  const hp=target.hp
+  step(m, [dodge])
+  assert.equal(f.feint, false)
+  assert.equal(f.action, 'frente')
+  until(m, () => f.action === 'cocorinha')
+  assert.equal(target.hp, hp)
+  assert.equal(f.stamina, f.maxStamina)
 })
 
 test('Vizinho cannot reuse the signature after landing another Frente until returning to Ginga', () => {

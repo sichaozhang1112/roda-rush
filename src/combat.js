@@ -20,6 +20,13 @@ export const MOVES = {
   bananeira: { height: 'mid',  sweep: 0,  frames: 44, start: 12, end: 18, reach: 1.36, width: .52, advance: .20, damage: 11, stun: 17, push: .26, stop: 5 },
   macaco:    { height: 'mid',  sweep: 0,  frames: 41, start: 11, end: 18, reach: 1.45, width: .51, advance: .23, damage: 12, stun: 18, push: .28, stop: 5 },
   rasteira:  { height: 'low',  sweep: 1,  frames: 44, start: 15, end: 21, reach: 1.26, width: .64, advance: .25, damage: 12, stun: 22, push: .15, stop: 5 },
+  pisao:     { height: 'mid',  sweep: 0,  frames: 36, start: 12, end: 16, reach: 1.38, width: .28, advance: 0, damage: 10, stun: 18, push: .35, stop: 5, leg: 1 },
+  queixadaChao: { height:'mid', sweep:1, frames:40, start:14, end:19, reach:1.33, width:.54, advance:0, damage:11, stun:19, push:.18, stop:5, leg:0 },
+  passando:  { height: 'mid',  sweep: 1,  frames: 42, start: 15, end: 20, reach: 1.40, width: .42, advance: 0, damage: 12, stun: 20, push: .32, stop: 6, leg: 1 },
+  rasteiraCostas: { height:'low', sweep:-1, frames:44, start:15, end:21, reach:1.32, width:.68, advance:0, damage:12, stun:22, push:.26, stop:7, leg:1 },
+  chuteChao: { height: 'mid',  sweep: 0,  frames: 36, start: 12, end: 16, reach: 1.33, width: .28, advance: 0, damage: 10, stun: 17, push: .26, stop: 5, leg: 1 },
+  cortaCapim:{ height: 'low',  sweep: 1,  frames: 42, start: 14, end: 20, reach: 1.34, width: .69, advance: 0, damage: 11, stun: 21, push: .21, stop: 6, leg: 1 },
+  escorpiao: { height: 'high', sweep:-1,  frames: 44, start: 16, end: 21, reach: 1.32, width: .38, advance: 0, damage: 13, stun: 21, push: .26, stop: 6, leg: 0 },
   cocorinha: { height: 'mid',  frames: 29, evade: 19, advance: 0 },
   lateral:   { height: 'mid',  frames: 31, evade: 19, advance: 0, shift: .63 },
   tras:      { height: 'high', frames: 32, evade: 19, advance: -.41 },
@@ -39,6 +46,8 @@ const standing = {
   martelo: 'martelo', queixada: 'queixada', parafuso: 'parafuso', au: 'au', rasteira: 'rasteira',
 }
 const inverted = { cocorinha: 'rins', negativa: 'negativa', baixa: 'baixa', au: 'role' }
+const upright = { ...shifts, frente:'frente', martelo:'martelo', queixada:'queixada', armada:'armada', compasso:'compasso' }
+const elbow = { ...shifts, frente:'chuteChao', compasso:'cortaCapim', armada:'escorpiao', au:'ponte' }
 export const links = {
   frente: { ...standing, frente: 'presa', au: 'rins' },
   queixada: { ...standing, frente: 'presa' },
@@ -47,16 +56,17 @@ export const links = {
   compasso: { ...inverted, frente: 'frente', armada: 'armada', rasteira: 'rasteira' },
   presa: { ...inverted, compasso: 'compasso', armada: 'armada' },
   au: inverted, batido: inverted, costas: inverted, bananeira: inverted, macaco: inverted,
-  lateral: { ...shifts, compasso: 'compasso', au: 'batido' },
-  tras: { ...shifts, frente: 'frente', au: 'costas' },
-  baixa: { ...shifts, compasso: 'compasso', au: 'bananeira' },
-  cocorinha: { ...shifts, au: 'macaco' },
-  rins: { ...shifts, au: 'ponte' },
+  lateral: { ...upright, au: 'batido' },
+  tras: { ...upright, au: 'costas' },
+  baixa: { ...shifts, frente:'presa', martelo:'martelo', armada:'armada', compasso:'compasso', rasteira:'rasteira', au:'bananeira' },
+  cocorinha: { ...shifts, frente:'frente', martelo:'martelo', queixada:'queixada', compasso:'compasso', rasteira:'rasteira', au:'macaco' },
+  rins: elbow, chuteChao: elbow,
   ponte: { cocorinha: 'rins', au: 'leao' },
   leao: { negativa: 'negativa', cocorinha: 'cocorinha', au: 'role' },
-  negativa: { cocorinha: 'rins', baixa: 'baixa', frente: 'rasteira', au: 'role' },
-  rasteira: inverted,
-  role: { ...shifts, armada: 'armada', compasso: 'compasso', au: 'au' },
+  negativa: { cocorinha:'rins', baixa:'baixa', frente:'rasteira', martelo:'pisao', queixada:'queixadaChao', compasso:'compasso', au:'role' },
+  rasteira: inverted, rasteiraCostas: inverted, cortaCapim: inverted, escorpiao: inverted,
+  pisao: inverted, queixadaChao: inverted, passando: standing,
+  role: { ...shifts, frente:'rasteira', martelo:'passando', queixada:'rasteiraCostas', armada:'armada', compasso:'compasso', au:'au' },
 }
 
 // The feet or hands have finished travelling by these samples. Only the
@@ -78,6 +88,29 @@ export const followCost = 10, signatureCost = 20
 
 export function canFeint(f) {
   return !f.feint && !f.signature && feintKicks.includes(f.action) && f.frame <= MOVES[f.action].start * .6
+}
+
+// A wind-up can change intent, but the replacement must start on the
+// current support. The first active frame commits even on a miss.
+export function canCancel(f) {
+  const m = MOVES[f.action]
+  // An immediate sequence on a stationary dummy precedes the first sample.
+  return !!(m?.damage && !f.contact && f.frame < m.start && !f.pending.length &&
+    (!f.practice || f.frame || f.feint))
+}
+
+export function cancelClosing(f) {
+  return canCancel(f) && (f.feint ? f.retract >= 12 : f.frame + 2*pace(f) >= MOVES[f.action].start)
+}
+
+export function cancellations(f) {
+  if (!canCancel(f)) return {}
+  const options = { ...(links[f.support] || standing) }
+  if (canFeint(f)) options.cocorinha = 'feint'
+  for (const [key,target] of Object.entries(options)) {
+    if (!f.feint && target === f.action) delete options[key]
+  }
+  return options
 }
 
 // Only the current and immediately preceding supports can qualify a variant.
@@ -208,6 +241,9 @@ function pose(f, action, duration = 0) {
   f.t = f.frame = 0
   f.duration = duration
   f.from = ''
+  f.support = ''
+  f.lowTarget = false
+  f.price = 0
   f.contact = ''
   f.evaded = false
 }
@@ -273,10 +309,10 @@ function drill(m) {
 
 export function commandFor(f, {dir = 0, depth = 0, button}) {
   const forward = dir * f.face
+  const options = canCancel(f) ? links[f.support] || standing : links[f.action]
   let move = 'au'
   if (button === 'kick') {
-    if (f.action === 'negativa') move = 'frente'
-    else if (forward > 0 && f.roll) move = 'parafuso'
+    if (forward > 0 && f.roll && (!f.duration || options?.parafuso)) move = 'parafuso'
     else if (depth) move = depth > 0 ? 'compasso' : 'armada'
     else move = forward > 0 ? 'martelo' : forward < 0 ? 'queixada' : 'frente'
   } else if (button === 'dodge') {
@@ -285,8 +321,8 @@ export function commandFor(f, {dir = 0, depth = 0, button}) {
     // Keep the direction held for an H/L counter. From a support pose,
     // left/right + H/L explicitly plants into Negativa instead.
     const counter = f.evaded && dir === f.side && MOVES[links[f.action]?.au]?.damage
-    if (dir && !counter && (!f.duration || links[f.action]?.negativa)) move = 'negativa'
-    else if (depth > 0 && (!f.duration || links[f.action]?.rasteira)) move = 'rasteira'
+    if (dir && !counter && (!f.duration || options?.negativa)) move = 'negativa'
+    else if (depth > 0 && (!f.duration || options?.rasteira)) move = 'rasteira'
   }
   return move
 }
@@ -318,16 +354,21 @@ function buffer(f, input, freeze) {
     f.pending.push({ signature: f.profile, side: depth || dir })
     return
   }
-  if (f.feint) return
-  if (button === 'dodge' && !dir && !depth && canFeint(f)) {
+  if (button === 'dodge' && !dir && !depth && canFeint(f) && !f.pending.length) {
     f.roll = f.retract = f.pending.length = 0
     f.feint = true
-    if (f.from) f.stamina += followCost
+    if (f.price === followCost) f.stamina += followCost
     trackFeint(f)
     return
   }
   const move = commandFor(f, input)
   f.roll = 0
+  if (canCancel(f)) {
+    const target = cancellations(f)[move]
+    if (target) f.pending.push({ replace:target, side:dir || depth })
+    return
+  }
+  if (f.feint) return
   // A match accepts one intent at a time, including during hitstop.
   // The dummy still accepts a whole sequence for rehearsing the motions.
   if ((!f.practice || f.hold) && (f.pending.length || (f.duration && !followups(f)[move]))) return
@@ -385,10 +426,11 @@ function update(m, input, player, events, axis, exposed) {
     events.push({type:'whiff', player, move:'super'})
   } else if (pending || exit) {
     const special = pending?.signature
-    const linked = special?.to || links[f.action]?.[pending?.move] || exit
+    const replace = pending?.replace
+    const linked = replace || special?.to || links[f.action]?.[pending?.move] || exit
     const done = f.frame >= f.duration
     const current = MOVES[f.action]
-    const quick = !special && quickLink(f)
+    const quick = !special && !replace && quickLink(f)
     // A signature earns its own trajectory, not an unanswerable stun chain.
     let transfer = current?.damage ? (quick ? current.start + 4 : current.end + 3) :
       plant[f.action] || (f.evaded ? 5 : 8)
@@ -397,21 +439,34 @@ function update(m, input, player, events, axis, exposed) {
       else if (current.damage) transfer = f.hitFrame + (MOVES[linked].damage ? 9 : 4)
       transfer = Math.min(f.duration-1, transfer + (special.delay || 0))
     }
-    const ready = f.frame >= transfer
+    const ready = replace || f.frame >= transfer
     if (linked ? ready : done) {
       const move = linked || pending.move
-      const cost = special ? signatureCost : linked && MOVES[move].damage ? followCost : 0
-      if (f.stamina < cost) {
+      // Replace the original charge exactly once. A retraction already
+      // refunded it, and a signature's spent 20 can never be reclaimed.
+      const prepaid = replace && f.price === followCost && !f.feint ? followCost : 0
+      const paidLink = replace ? f.price === followCost : linked
+      const cost = special ? signatureCost : paidLink && MOVES[move].damage ? followCost : 0
+      if (f.stamina + prepaid < cost) {
         f.pending.length = 0
       } else {
         const from = f.action
+        const support = replace ? f.support : from === 'chuteChao' ? 'rins' :
+          ['negativa','role','rins'].includes(from) ? from : ''
         const counter = f.evaded
         const enemy = m.players[1-player]
         const reacting = current?.evade && MOVES[enemy.action]?.damage && f.started >= enemy.started
         const performed = pending && pending.issued === f.started && !exit
-        trackAction(f, performed ? pending.input : null, move)
+        if (replace) resetRoute(f)
+        else trackAction(f, performed ? pending.input : null, move)
         pose(f, move, MOVES[move].frames)
-        f.stamina -= cost
+        f.stamina += prepaid - cost
+        f.price = cost
+        f.support = support
+        // Choose the middle of the opponent's current silhouette on launch.
+        // A later dodge cannot steer the thrust onto a new line.
+        f.lowTarget = move==='pisao' && !enemy.dummy &&
+          ['negativa','rins','chuteChao','cortaCapim','escorpiao','rasteira','rasteiraCostas'].includes(enemy.action)
         if (special) {
           f.signature = special
           f.signed = true
@@ -420,7 +475,8 @@ function update(m, input, player, events, axis, exposed) {
         f.from = linked ? from : ''
         f.quick = !!linked && quick
         f.yaw = axis + player * Math.PI
-        if (move === 'role' || move === 'leao') f.side = current.sweep || f.side || f.face
+        if (MOVES[move].leg !== undefined) f.side = f.side || f.face
+        else if (move === 'role' || move === 'leao') f.side = current.sweep || f.side || f.face
         else if (special?.shift) f.side = pending.side || f.side || f.face
         else f.side = move === 'rins' ? 0 : move === 'ponte' ? -f.face : pending.side
         f.opened = exposed || counter || f.practice || !!special
@@ -455,6 +511,9 @@ function update(m, input, player, events, axis, exposed) {
   const spec = moveSpec(f)
   if (spec) {
     const travel = spec.start || spec.travel || 13
+    // From a seated Negativa the palm is already planted at the right
+    // distance. Folding onto that elbow does not take a second step back.
+    if (f.action === 'rins' && f.from === 'negativa') return 0
     if (f.frame < travel) {
       const stride = spec.advance * pace(f) / travel
       f.x += Math.cos(f.yaw) * stride
@@ -526,7 +585,17 @@ function contact(f, target, player, spec) {
   const x = Math.cos(f.yaw), z = Math.sin(f.yaw)
   function inArc(tx, tz) {
     const dx = tx - f.x, dz = tz - f.z
-    return Math.hypot(dx, dz) <= spec.reach && dx*x + dz*z > 0 && Math.abs(dz*x - dx*z) <= spec.width
+    if (Math.hypot(dx, dz) > spec.reach || dx*x + dz*z <= 0) return false
+    const lateral = (dz*x - dx*z) * f.face
+    if (Math.abs(lateral) > spec.width) return false
+    // A ground arc reaches the near edge, centre and far edge on
+    // successive ticks. Only the portion crossed by the foot can hit.
+    if (spec.leg !== undefined && spec.sweep) {
+      const phase = (f.frame - start)/(end - start)
+      const foot = spec.sweep * (2*phase - 1) * (spec.width - .20)
+      return Math.abs(lateral-foot) <= .20
+    }
+    return true
   }
   const dodge = MOVES[target.action]
   if (spec.kind === 'throw') {
@@ -669,6 +738,7 @@ function resolve(m, { type, player, move }, spec) {
   }
   target.pending.length = 0
   pose(target, 'hurt', spec.stun)
+  target.started = m.ticks
 }
 
 function finish(m) {

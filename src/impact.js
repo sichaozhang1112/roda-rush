@@ -13,7 +13,8 @@ export function impact(target,move,superMove,bursts) {
   const x=target.x+Math.cos(target.yaw)*along-Math.sin(target.yaw)*across
   const z=target.z+Math.sin(target.yaw)*along+Math.cos(target.yaw)*across
   const spec=MOVES[move] || superMove
-  bursts.push({x,y:moon?.14:target.grabbed?.32:height[spec?.height] || 1,z,power:move==='super'?1.6:spec.damage/13,moon,t:0})
+  const foot=spec?.leg===undefined ? null : {player:target.face===1?1:0,leg:spec.leg,move}
+  bursts.push({x,y:moon?.14:target.grabbed?.32:height[spec?.height] || 1,z,power:move==='super'?1.6:spec.damage/13,moon,foot,t:0})
 }
 
 export function sound(type,move) {
@@ -188,9 +189,9 @@ export function drawEffects(c,{project,feet},game,dt,bursts) {
     }
     const move=MOVES[action]
     if(!move?.damage || p.feint || frame<move.start-5 || frame>move.end+5) return
-    const low=action==='compasso'||action==='presa'||action==='rasteira'
+    const low=action==='compasso'||action==='presa'||move.height==='low'
     const power=move.damage>=15
-    const leg=action==='au'?Number(frame>21):Number(['frente','compasso','presa','parafuso','bananeira','macaco','rasteira'].includes(action))
+    const leg=move.leg ?? (action==='au'?Number(frame>21):Number(['frente','compasso','presa','parafuso','bananeira','macaco','rasteira'].includes(action)))
     const toe=feet[i][leg]
     const [x,y]=project(p.x,p.y+(move.height==='low'?.2:.89),p.z)
     const [tx,ty]=project(toe.x,toe.y,toe.z)
@@ -222,6 +223,16 @@ export function drawEffects(c,{project,feet},game,dt,bursts) {
   })
   for(let i=bursts.length-1;i>=0;i--) {
     const burst=bursts[i]
+    if(burst.foot) {
+      const {player,leg,move}=burst.foot
+      if(game.players[player].action===move) {
+        const toe=feet[player][leg]
+        burst.x=toe.x
+        burst.y=toe.y
+        burst.z=toe.z
+      }
+      burst.foot=null
+    }
     burst.t+=dt
     const {x,y,z,power,t}=burst
     if(t>.34) {bursts.splice(i,1);continue}

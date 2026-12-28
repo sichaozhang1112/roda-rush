@@ -176,9 +176,9 @@ test('waiting for overlapping fingers does not invent a prior forward step', () 
   for (let i=0;i<6;i++) step(m,[readInput(keys[0],held,queue[0],m.players[0])])
   assert.equal(m.players[0].action,'martelo')
   tap(m,0,'G')
-  tap(m,0,'W+H')
   assert.equal(m.players[0].feint,true)
-  assert.notEqual(m.players[0].action,'super')
+  tap(m,0,'W+H')
+  assert.equal(m.players[0].action,'au','without a prior step the trick is an ordinary feint exit')
 })
 
 test('the last legal beat wins over the automatic transition from the bridge', () => {

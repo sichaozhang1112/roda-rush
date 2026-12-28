@@ -28,10 +28,12 @@ export function showDecisions(game,partner) {
     panel.classList.toggle('dense',choices.length>8)
     label(title,f.feint?'假动作':titles[f.action].split(' · ')[0])
     const route=supers[f.profile.name]
-    const preparing=f.routeStep===route.route.length && (f.feint?f.retract:f.frame)<route.window
+    const progress=f.feint?f.retract:f.hold?f.elapsed:f.frame
+    const preparing=f.routeStep===route.route.length && progress<route.window
+    const changing=choices.some(c=>c.changing)
     const cue=respondingTo(enemy)?'对方起脚':f.evaded?'反击':preparing?'准备 '+route.keys[i].split(' › ').at(-1)+' '+route.name:
-      choices.some(c=>c.arc==='接招')?route.name:f.contact==='graze'?'擦中':f.action==='role'?'选出腿方向':'可接'
-    label(note,moveNames[f.action]+' · '+cue)
+      choices.some(c=>c.route)?route.name:f.contact==='graze'?'擦中':f.action==='role'?'选出腿方向':changing?'':'可接'
+    label(note,[moveNames[f.action],changing && '可改招',cue].filter(Boolean).join(' · '))
     fill.parentElement.hidden=!f.hold
     fill.style.transform='scaleX('+f.hold/holdTicks+')'
     while(branches.childElementCount<choices.length) branches.append(branches.firstElementChild.cloneNode(true))

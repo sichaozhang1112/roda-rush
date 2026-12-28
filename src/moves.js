@@ -4,7 +4,9 @@ export const titles = {
   lateral:'Esquiva lateral',tras:'Esquiva para trás',baixa:'Esquiva baixa',au:'Aú',
   presa:'Meia Lua Presa',pulada:'Armada Pulada',batido:'Aú Batido',costas:'Aú de Costas',
   bananeira:'Bananeira',macaco:'Macaco',rins:'Queda de Rins',ponte:'Ponte · 桥',
-  negativa:'Negativa',role:'Rolê',rasteira:'Rasteira',leao:'Leão · 狮子'
+  negativa:'Negativa',role:'Rolê',rasteira:'Rasteira',leao:'Leão · 狮子',
+  pisao:'Pisão de Chão',queixadaChao:'Queixada de Chão',passando:'Martelo Passando',
+  rasteiraCostas:'Rasteira de Costas',chuteChao:'Chute de Chão',cortaCapim:'Corta Capim',escorpiao:'Escorpião'
 }
 
 export const moveNames = {
@@ -13,9 +15,13 @@ export const moveNames = {
   cocorinha:'蹲闪', lateral:'侧闪', tras:'后撤闪', baixa:'低位闪', negativa:'低姿防守',
   au:'侧手翻', batido:'击打式侧手翻', costas:'背向侧手翻', bananeira:'手倒立',
   macaco:'后桥翻', rins:'肾跌', ponte:'桥', leao:'狮子', role:'转身', rasteira:'扫腿',
+  pisao:'地面蹬踢', queixadaChao:'地面下颌踢', passando:'过步锤踢', rasteiraCostas:'背向扫腿',
+  chuteChao:'地面侧踢', cortaCapim:'割草扫腿', escorpiao:'蝎式反踢',
 }
 
 export const moveLabel = key => key === 'rins' ? '肾跌 QDR' : key === 'role' ? '转身 Rolê' : moveNames[key]
+const heights = { high:'高', mid:'中', low:'低' }
+export const moveArc = move => move.damage ? heights[move.height]+' '+['←','↓','→'][move.sweep+1] : ''
 
 // These are command names. Their destinations depend on the current posture.
 export const commandKeys = {

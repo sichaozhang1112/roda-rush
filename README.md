@@ -74,8 +74,32 @@ Lagartixa 的「贴地风车」用 S › D+H › H › F（2P 用 ↓ › ←+L 
 | --- | --- | --- |
 | 高段向左 / 向右 | A+G / D+G | ←+K / →+K |
 | 中段向左 / 向右 | W+G / S+G | ↑+K / ↓+K |
-| 中段直落，蹲闪 | G | K |
-| 低段向右，Negativa | D+H | →+L |
+| 中段直线或直落，蹲闪 | G | K |
+| 低段向左 / 向右，Negativa | A+H / D+H | ←+L / →+L |
+
+### 防守反击
+
+28 个角色共用下表。先进入左列姿势，稳住后任选一招。每格按「1P / 2P」排列，箭头标在招名后表示画面中的扫向。↓ 表示直线或直落。防守姿势也可以主动做，实战中只有确实闪过来腿并及时回应才会缩短反击起手，伤害不变。也可以先移重心，等对手靠近再按普通速度出招。
+
+| 当前姿势 | F / J | D+F / ←+J | A+F / →+J | W+F / ↑+J | S+F / ↓+J | S+H / ↓+L | H / L |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 蹲闪 | 前半月踢 高→ | 锤踢 中→ | 下颌踢 高→ | — | 罗盘半月踢 高← | 扫腿 低→ | 后桥翻 中↓ |
+| 侧闪 | 前半月踢 高→ | 锤踢 中→ | 下颌踢 高→ | 回旋踢 高→ | 罗盘半月踢 高← | — | 击打式侧手翻 中↓ |
+| 后撤闪 | 前半月踢 高→ | 锤踢 中→ | 下颌踢 高→ | 回旋踢 高→ | 罗盘半月踢 高← | — | 背向侧手翻 中→ |
+| 低位闪 | 锁定半月踢 中← | 锤踢 中→ | — | 回旋踢 高→ | 罗盘半月踢 高← | 扫腿 低→ | 手倒立 中↓ |
+| Negativa | 扫腿 低→ | 地面蹬踢 中↓ | 地面下颌踢 中→ | — | 罗盘半月踢 高← | — | 转身 Rolê |
+| Rolê | 扫腿 低→ | 过步锤踢 中→ | 背向扫腿 低← | 回旋踢 高→ | 罗盘半月踢 高← | — | 侧手翻 中↓ |
+| 肾跌 QDR | 地面侧踢 中↓ | — | — | 蝎式反踢 高← | 割草扫腿 低→ | — | 桥 |
+
+「—」表示没有额外的方向派生。在 Negativa 中松开方向再按踢击才能扫腿。Negativa 中按 G / K 进肾跌，Rolê 和肾跌中按 G / K 蹲闪。完整换姿与角色限定路线可按 Tab 查阅。若走完大招前置，同一组按键只在末拍的 8 帧内优先发动大招，错过末拍后仍可按表反击。
+
+### 前摇和假收时改招
+
+普通攻击在首次进入命中判定前，可以直接改成另一种攻击、闪避或特技。站姿按 Ginga 起手键位，从 Negativa、Rolê 或肾跌起腿时按原支撑的派生键位。命中窗口一开，即使踢空也要依照收势衔接。侧手翻以第一腿为界，大招发动后不能中途撤销。
+
+例如 1P 起锤踢后，前摇时按 A+G 可直接改后撤闪。也可以松开方向按 G 假收，再按 W+F 改回旋踢、按 H 改侧手翻或按 G 蹲闪。2P 对应 ←+J 起锤踢、→+K 后撤闪、K 假收、↑+J 回旋踢、L 侧手翻、K 蹲闪。
+
+「可改招」会替换尚未生效的动作，「可接」会继续已经做出的动作。换招会中断原大招路径，指定的假收除外。起手换招仍免费，普通追击换一脚只付一次 10 点，改为防守或假收会退回该段费用，假收后再接攻击会重新计费。已用招牌的 20 点不退。
 
 ## 连续换招
 
@@ -111,7 +135,7 @@ Lagartixa 的「贴地风车」用 S › D+H › H › F（2P 用 ↓ › ←+L 
 
 切换假人会重新开始本侧练习，重置会保留当前假人类型。也可以点击各自计分栏下的按钮。Tab 查招和 Esc 暂停会同时停住两边，暂停菜单可以一起重置或重选角色。
 
-- **静止假人**固定在原位，受击回弹。可以提前输入整组连招，闪避进入姿势后就能接特技。试试 W+F → F → W+F，三次连续命中共造成 32 点伤害。
+- **静止假人**固定在原位，受击回弹。首个动作刚启动、尚未推进到下一帧时可预存整组连招。进入前摇后可按练习提示改招。试试 W+F 命中后接 F，再接 W+F，三次连续命中共造成 32 点伤害。
 - **主动假人**会靠近，轮流用罗盘半月踢、前半月踢、锤踢、侧手翻和扫腿，使用对战判定。第一招是向左的高扫。1P 用 A+G 后撤闪，再按 H 接背向侧手翻。2P 用 ←+K 低位闪，再按 L 接手倒立。
 
 ![练习室三连踢](media/training.jpg)
@@ -120,7 +144,17 @@ Lagartixa 的「贴地风车」用 S › D+H › H › F（2P 用 ↓ › ←+L 
 
 [10 秒无声对战实录](media/preview.mp4) 展示了绕行和连续派生。游戏使用 Three.js 实时渲染，角色在圆形场地的两个地面轴上移动，镜头跟随双方连线旋转。进攻起手锁定方向。按每秒 60 步计算距离、攻击宽度、命中帧和闪避窗口。判定是游戏近似，伤害、时机和按键均为本作设定。
 
-[Ginga](https://www.capoeirahub.cn/#action/ginga) 按站点三维示范的 70 帧循环和支撑脚节奏编排，移动时维持步法。22 个动作由 Capoeira Hub 的公开三维骨架轨迹适配。[Negativa 和 Rolê](https://www.capoeirahub.cn/#action/negative-role) 取自同一段动作，在换手支撑时衔接。[Rasteira](https://www.capoeirahub.cn/#action/rasteira) 保留贴地扫腿的轨迹。狮子由程序根据桥式和 Rolê 编排，翻身时以同侧手脚为支点。来源编号、朝向与取帧记录在 [import-moves.js](scripts/import-moves.js)。每段取双侧肩、肘、腕、髋、膝、踝、脚尖的位置，按角色比例和游戏接触帧调整。倒地、受击与胜利是游戏反馈动画。
+[Ginga](https://www.capoeirahub.cn/#action/ginga) 按站点三维示范的 70 帧循环和支撑脚节奏编排，移动时维持步法。29 段动作使用 Capoeira Hub 的公开三维骨架轨迹。[Negativa 和 Rolê](https://www.capoeirahub.cn/#action/negative-role) 取自同一段动作，在换手支撑时衔接。[Rasteira](https://www.capoeirahub.cn/#action/rasteira) 保留贴地扫腿的轨迹。狮子由程序根据桥式和 Rolê 编排，翻身时以同侧手脚为支点。来源编号、朝向与取帧记录在 [import-moves.js](scripts/import-moves.js)。每段取双侧肩、肘、腕、髋、膝、踝、脚尖的位置，按角色比例和游戏接触帧调整。倒地、受击与胜利是游戏反馈动画。
+
+| 新动作 | Hub 三维参考与取帧 | 游戏适配 |
+| --- | --- | --- |
+| 地面蹬踢 | [213 · Negativa + Pisão de Chão](https://www.capoeirahub.cn/#action/negativa-pisao-de-chao) 29–74 | 保留蹬腿，调整到中段，锁定支撑掌和脚 |
+| 地面下颌踢 | [211 · Queixada de Chão + Meio Rolê](https://www.capoeirahub.cn/#action/queixada-de-chao-meio-role) 56–80 | 镜像扫向，调整落手与高度 |
+| 过步锤踢 | [194 · Martelo Passando](https://www.capoeirahub.cn/#action/martelo-passando) 23–59 | 用 Rolê 起身过渡到过步抬膝 |
+| 背向扫腿 | [214 · Rasteira de Costas](https://www.capoeirahub.cn/#action/rasteira-de-costas) 40–71 | 镜像为向左贴地扫 |
+| 地面侧踢 | [209 · Benção de Chão + Meio Rolê](https://www.capoeirahub.cn/#action/bencao-de-chao-meio-role) 20–49 | 游戏改编，地面前蹬的伸膝轨迹接在 [26 · 肾跌](https://www.capoeirahub.cn/#action/queda-de-rins) 的肘撑上 |
+| 割草扫腿 | [47 · Corta Capim](https://www.capoeirahub.cn/#action/corta-capim) 19–40 | 保留低扫弧线，换成肘撑发力 |
+| 蝎式反踢 | [216 · Escorpião](https://www.capoeirahub.cn/#action/escorpiao) 45–73 | 从肘撑勾腿至高段，收回低位 |
 
 ## 构建与发布
 
@@ -134,7 +168,7 @@ Lagartixa 的「贴地风车」用 S › D+H › H › F（2P 用 ↓ › ←+L 
 | 新功能 | b 加一 | minor |
 | 在原有基础上修改 | c 加一 | patch |
 
-从 `v0.0.9` 升为 `v0.1.0` 时，新增稳姿停留、重心移动、实时派生提示和三档电脑难度。`v0.1.1` 调整派生提示，使用 `npm version patch --no-git-tag-version`。本次 `v0.2.0` 新增双人分屏练习室，实战隐藏按键提示，使用 `npm version minor --no-git-tag-version` 同步更新版本和锁文件。
+从 `v0.0.9` 升为 `v0.1.0` 时，新增稳姿停留、重心移动、实时派生提示和三档电脑难度。`v0.1.1` 调整派生提示，使用 `npm version patch --no-git-tag-version`。`v0.2.0` 新增双人分屏练习室，实战隐藏按键提示。`v0.3.0` 新增七姿势方向反击、地面踢和前摇改招，使用 `npm version minor --no-git-tag-version` 同步更新版本和锁文件。
 
 测试后重新构建，将源码与 `docs/` 一起提交到 `main`。GitHub Pages 从 `main` 的 `/docs` 目录发布。用对应的 `vX.Y.Z` 标签创建 GitHub Release 并附上该次构建的离线 HTML。
 

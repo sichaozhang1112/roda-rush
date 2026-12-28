@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { pose, stepsIntoKick } from './pose.js'
+import { bend, pose, stepsIntoKick } from './pose.js'
+import { MOVES } from './combat.js'
 import { victoryDetails } from './victory.js'
 import { roster } from './roster.js'
 import * as birds from './heads/birds.js'
@@ -577,8 +578,29 @@ export function fighter(index) {
   }
 
   const feet=[v(),v()]
-  let last, started, previous, sampled, victoryTime
+  // Rotate the trunk through a hand change. A linear blend between opposing
+  // axes shortens the spine and folds the shoulders into the pelvis.
+  function torso(p) {
+    const up=mid(p[0],p[1]).sub(mid(p[6],p[7])).normalize()
+    const forward=up.clone().cross(p[0].clone().sub(p[1])).normalize()
+    return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(forward,up,forward.clone().cross(up)))
+  }
+  let last, started, previous, sampled, victoryTime, planted, lastElapsed
   function update(f, time, flash) {
+    const hurt=f.action==='hurt'
+    const transfer=last!==f.action || started!==f.started
+    const turnTicks=transfer ? f.elapsed : f.elapsed-lastElapsed
+    const oldFacing=root.rotation.y
+    lastElapsed=f.elapsed
+    if(transfer) {
+      // An orbit changes the new move's local axes. Keep the preceding
+      // sample in world coordinates so the supporting hand cannot teleport.
+      planted=sampled && (hurt || (f.from && f.from===last && !f.superMove))
+      previous=planted ? sampled.map(q=>q.applyMatrix4(root.matrix)) : sampled
+      last=f.action
+      started=f.started
+      if(f.action==='win') victoryTime=time-f.frame/60
+    }
     root.position.set(f.x,f.y,f.z)
     root.rotation.y=-f.yaw
     root.scale.z=f.face
@@ -586,19 +608,32 @@ export function fighter(index) {
     paint.uniforms.flash.value=flash
     const p=pose(f,time)
     const won=f.action==='win', caught=f.action==='caught', special=f.action==='super'
-    if(last!==f.action || started!==f.started) {
-      previous=sampled
-      last=f.action
-      started=f.started
-      if(won) victoryTime=time-f.frame/60
-    }
-    const linked=!!f.from || special || caught || won
+    const linked=!!f.from || special || caught || won || hurt
     const frame=caught ? Math.max(0,f.frame-f.superMove.start) : f.frame
     // The chasing Martelo plants the first foot before lifting the other.
-    const transition=won ? 12 : caught ? 4 : linked && !stepsIntoKick(f) ? 7 : 5
-    if(previous && frame<transition && f.action!=='hurt') {
+    const transition=won ? 12 : caught ? 4 : hurt ? 8 : planted && !f.signature ? Math.min(10,MOVES[f.action].start || 10) :
+      linked && !stepsIntoKick(f) ? 7 : 5
+    if(previous && frame<transition) {
       const blend=linked ? .5+.5*Math.cos(Math.PI*frame/transition) : (4-frame)*.2
-      p.forEach((q,i)=>q.lerp(previous[i],blend))
+      if(planted) {
+        const local=root.matrix.clone().invert()
+        const origin=previous.map(q=>q.clone().applyMatrix4(local))
+        const turn=torso(p).slerp(torso(origin),blend)
+        p.forEach((q,i)=>q.lerp(origin[i],blend))
+        if(frame>0) {
+          const center=mid(p[6],p[7])
+          // Let the shoulders turn before lifting out of a low support.
+          const rise=center.y-(origin[6].y+origin[7].y)/2
+          if(rise>0) center.y-=rise*blend*.5
+          for(const i of [0,1]) {
+            const side=i ? -1 : 1
+            p[i].set(0,.456,.196*side).applyQuaternion(turn).add(center)
+            p[6+i].set(0,0,.1*side).applyQuaternion(turn).add(center)
+            bend(p[i],p[2+i],p[4+i],.266,true)
+            bend(p[6+i],p[8+i],p[10+i],.402,true)
+          }
+        }
+      } else p.forEach((q,i)=>q.lerp(previous[i],blend))
     }
     sampled=p
     const hip=mid(p[6],p[7]), shoulder=mid(p[0],p[1])
@@ -614,12 +649,19 @@ export function fighter(index) {
     head.position.copy(crown)
     // Let the head follow the full rotation through an inverted handstand.
     const roll=-Math.atan2(spine.x,spine.y)
+    const prior=planted && turnTicks>=0 && head.quaternion.clone()
     head.rotation.set(0,-.49,roll*(1-.51*Math.max(0,spine.y))+.13,'ZYX')
     // A roll about the spine changes the facing even if its slope stays fixed.
     if(f.action==='leao') head.quaternion.slerp(chest.quaternion,Math.min(1,f.frame/5))
     if(f.from==='leao') head.quaternion.slerp(chest.quaternion,Math.min(1,(1-f.t)*4))
     if(caught || special) head.quaternion.slerp(chest.quaternion,Math.min(1,frame/transition))
     if(f.action==='ko') head.rotation.z+=f.t*.55
+    if(prior) {
+      // A low turn can cross the pole of atan2. Carry the gaze across
+      // the change of facing and keep it still through impact freeze.
+      prior.premultiply(new T.Quaternion().setFromAxisAngle(up,(oldFacing-root.rotation.y)*f.face))
+      head.quaternion.copy(prior.rotateTowards(head.quaternion,.36*turnTicks))
+    }
     const detail=won ? victoryDetails(f) : {}
     if(won) {
       time=victoryTime+Math.min(93,f.frame)/60
