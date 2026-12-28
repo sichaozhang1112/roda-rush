@@ -670,6 +670,6 @@ footer a{color:inherit}
 
 
   </div></div></article>
-<footer><span>练习室按 T 切换假人，R 重置。N 切换配乐，M 静音。</span><a href="https://www.capoeirahub.cn/#actions">Capoeira Hub 动作库 ↗</a></footer>
+<footer><span>练习室 · 1P 按 T 切换假人，R 重置。分屏时 2P 按 I 切换假人，O 重置。N 切换配乐，M 静音。</span><a href="https://www.capoeirahub.cn/#actions">Capoeira Hub 动作库 ↗</a></footer>
 </main><script>(()=>{function h(t){let c=document.querySelector(".supers");c.hidden=document.querySelector('[data-view="ginga"] span').hidden=!t.some(Boolean);for(let e of c.querySelectorAll(".super-card")){let n=e.dataset.fighter;e.hidden=!t.includes(n),e.style.order=t.indexOf(n),e.querySelectorAll("kbd").forEach((r,d)=>r.hidden=t[d]!==n)}for(let e of document.querySelectorAll(".variants")){let n=e.closest(".chapter").dataset.source,r=new Set;for(let o of e.children){let u=o.dataset.fighter,s=[];o.querySelectorAll("kbd").forEach((l,i)=>{l.hidden=t[i]!==u||l.textContent==="\u2014",l.hidden||(r.add(i),s.push(i+1+"P"))}),o.hidden=!s.length,o.querySelector("strong").textContent=s.join(" / ")+" "+u}e.hidden=e.previousElementSibling.hidden=!r.size;let d=document.querySelector(`[data-view="${n}"]`);d.dataset.players=[...r].sort().map(o=>o+1+"P").join("/")}}var a=[...document.querySelectorAll(".guide-players select")];for(let t of a)t.onchange=()=>{if(h(a.map(e=>e.value)),!t.value)return;[...document.querySelectorAll(".variant:not([hidden])")].find(e=>e.dataset.fighter===t.value&&!e.querySelectorAll("kbd")[a.indexOf(t)].hidden)?.closest(".chapter").scrollIntoView({block:"nearest"})};})();
 </script></html>

@@ -8,7 +8,7 @@ import { moveNames, moveLabel, signatureKeys, titles } from './moves.js'
 import { stage } from './stage.js'
 import { keys, pressKey, readInput } from './input.js'
 import { roster, columns, nextChoice } from './roster.js'
-import { impact, drawEffects, sound, clearEffects } from './impact.js'
+import { impact, drawEffects, sound } from './impact.js'
 
 const el = id => document.getElementById(id)
 const picks = [...document.querySelectorAll('.pick')]
@@ -25,17 +25,21 @@ const levels=[...document.querySelectorAll('#difficulty button')]
 const music=el('music')
 const cheer=el('cheer')
 cheer.volume=.42
-let venue=0, difficulty=0, applause=0
+let venue=0, difficulty=0
 const tracks=[...music.querySelectorAll('source')]
 let trackIndex=0, userTrack=false
 music.volume=.44
-let game, world, panel='', prior='', selection=0, bank=0, last=0
-let shake=0, flashes=[0,0]
-const fx=el('effects').getContext('2d')
+let game, partner, world, panel='', prior='', selection=0, bank=0, last=0
+const views=['effects','effects2'].map(id=>({fx:el(id).getContext('2d'),bursts:[],flashes:[0,0],shake:0,applause:0}))
+const labs=[...document.querySelectorAll('#duo-tools [data-player]')].map(node=>({
+  stats:node.querySelectorAll('strong'), toggle:node.querySelector('span'), buttons:node.querySelectorAll('button')
+}))
+const scores=['lastDamage','comboDamage','best']
 const choices=[0,1]
 const name=i=>roster[choices[i]].name.toUpperCase()
 const selecting=()=>game?.phase==='select'
-const practice=()=>!!game?.training
+const split=()=>game?.mode==='duo' || !!partner
+const practice=()=>!!game?.training || split()
 
 function choose(index) {
   selection=index
@@ -55,8 +59,8 @@ function resetCheer() {
   cheer.pause()
   cheer.currentTime=0
 }
-function react(strong) {
-  applause=Math.max(applause,strong?1.28:.78)
+function react(view,strong) {
+  view.applause=Math.max(view.applause,strong?1.28:.78)
   if(music.muted || !cheer.paused || document.hidden) return
   cheer.currentTime=0
   cheer.play().catch(()=>{})
@@ -87,11 +91,12 @@ function menu(next='') {
     const [a,b]=game.players
     el('options').querySelector('h2').textContent=over ? name(game.winner)+' WINS!' : '暂停'
     el('options').querySelector('p').textContent=over ? name(0)+'　'+a.wins+'  :  '+b.wins+'　'+name(1) :
+      split() ? '双人练习室　·　'+name(0)+'　/　'+name(1) :
       practice() ? '练习室　·　'+name(0) :
       '第 '+game.round+' 回合　·　'+(game.mode==='cpu'?'人机对战':'双人对战')
     el('resume').hidden=over
     el('resume').textContent=practice()?'继续练习':'继续对战'
-    el('rematch').textContent=over?'再来一局':practice()?'重置练习':'重新对战'
+    el('rematch').textContent=over?'再来一局':split()?'重置双方练习':practice()?'重置练习':'重新对战'
     ;(over ? el('rematch') : el('resume')).focus({preventScroll:true})
   } else if(panel==='commands') el('back').focus({preventScroll:true})
   else document.activeElement.blur()
@@ -133,14 +138,14 @@ function setChoice(i,index) {
   const from=move.trigger==='armada'?'向右闪':moveNames[move.from]
   profile.querySelector('span').textContent=from+' → '+moveNames[move.to]
   profile.querySelector('em').textContent=move.condition
-  profile.querySelector('small').textContent=signatureKeys(move,i)
+  profile.querySelector('small').textContent=practice()?signatureKeys(move,i):''
   picks[i].querySelector('span').textContent=choice.name
   picks[i].querySelector('.faces').dataset.position=(index+1)+' / '+roster.length
   picks[i].style.setProperty('--accent',choice.color)
   picks[i].querySelectorAll('.faces button').forEach((b,j)=>b.setAttribute('aria-pressed',j===choices[i]))
   sides[i].name.textContent=name(i)
   sides[i].node.style.setProperty('--portrait','url('+world.portraits[choices[i]]+')')
-  if(practice()) setDummy()
+  if(game.training) setDummy()
   else world.setFighters(choices)
 }
 function makeRoster() {
@@ -161,32 +166,65 @@ function makeRoster() {
   })
 }
 function selectFighters(mode) {
+  partner=null
   game=createMatch(mode,choices,difficulty)
   game.phase='select'
-  el('fight').className=practice()?'training':mode
+  el('fight').className=game.training?'training':mode
   chooseVenue(venue)
-  el('select').classList.toggle('training',practice())
-  el('select').querySelector('h2').textContent=practice()?'练习室 · 选择角色和场地':'选择角色和场地'
+  el('select').classList.toggle('training',!!game.training)
+  el('select').querySelector('h2').textContent=split()?'双人练习室 · 各练各的假人':practice()?'单人练习室 · 选择角色和场地':'选择角色和场地'
+  el('versus').textContent=split()?'DUO':'VS'
   el('battle').querySelector('span').textContent=practice()?'练习':'开战'
   if(!userTrack) selectTrack(practice()?1:0)
   game.players.forEach((f,i)=>{
     f.x=-1.45*f.face
     f.frame=30
-    if(!i || !practice()) setChoice(i,choices[i])
+    if(!i || !game.training) setChoice(i,choices[i])
   })
-  picks[1].querySelector('b').textContent=el('opponent').textContent=practice()?'LAB':mode==='cpu'?'CPU':'2P'
-  fx.clearRect(0,0,1600,900)
+  picks[1].querySelector('b').textContent=el('opponent').textContent=game.training?'LAB':mode==='cpu'?'CPU':'2P'
+  views[0].fx.canvas.width=1600
   menu()
   world.render(game,0)
 }
+function clearView(view) {
+  view.shake=view.applause=view.bursts.length=0
+  view.flashes.fill(0)
+  view.fx.clearRect(0,0,view.fx.canvas.width,900)
+}
+// Keep each student's original player slot and keys in their own match.
+function startLane(i,mode) {
+  const indices=choices.slice()
+  indices[1-i]=choices[i]===1?0:1
+  const match=createMatch(mode,indices,difficulty,i)
+  if(i) partner=match
+  else game=match
+  if(mode==='training') indices[1-i]=-1
+  const view=views[i]
+  view.world.setFighters(indices)
+  clearView(view)
+  inputs[i].length=0
+  keys[i].forEach(key=>held.delete(key))
+  labs[i].toggle.textContent=mode==='drill'?'换静止假人':'让假人出招'
+}
+function changeLane(i,toggle) {
+  const {mode}=i?partner:game
+  startLane(i,toggle?(mode==='drill'?'training':'drill'):mode)
+}
 function begin() {
   const resetting=practice() && !selecting()
-  game=createMatch(game.mode,choices,difficulty)
+  if(split()) {
+    views[1].world??=stage(el('world2'),el('sky2'))
+    views[1].world.setVenue(venue)
+    views[0].fx.canvas.width=800
+    startLane(0,resetting?game.mode:'training')
+    startLane(1,resetting?partner.mode:'training')
+  } else {
+    game=createMatch(game.mode,choices,difficulty)
+    clearView(views[0])
+  }
   if(!resetting) music.currentTime=0
-  shake=bank=applause=0
+  bank=0
   resetCheer()
-  flashes=[0,0]
-  clearEffects()
   menu()
   sound('start')
   display()
@@ -199,7 +237,7 @@ function pause() {
   else if(panel==='pause') menu()
 }
 function home() {
-  game=null
+  game=partner=null
   menu()
 }
 const moveIndex=[...document.querySelectorAll('#commands [data-view]')]
@@ -223,7 +261,8 @@ function guide() {
   if(panel==='commands') return menu(prior)
   prior=panel
   menu('commands')
-  const players=!game || selecting() ? [] : game.players.slice(0,game.mode==='pvp'?2:1)
+  const players=!game || selecting() ? [] : partner ? [game.players[0],partner.players[1]] :
+    game.players.slice(0,game.mode==='pvp'?2:1)
   showSignatures(players.map(f=>f.profile.name))
   showMove(players.find(f=>MOVES[f.action])?.action || 'ginga')
 }
@@ -250,7 +289,11 @@ el('home').onclick=el('cancel').onclick=home
 el('back').onclick=()=>menu(prior)
 el('reset').onclick=el('rematch').onclick=el('battle').onclick=begin
 el('dummy').onclick=toggleDummy
-el('reselect').onclick=()=>selectFighters(game.mode)
+el('reselect').onclick=()=>selectFighters(split()?'duo':game.mode)
+labs.forEach(({buttons},i)=>{
+  buttons[0].onclick=()=>changeLane(i,true)
+  buttons[1].onclick=()=>changeLane(i,false)
+})
 el('resume').onclick=()=>menu()
 el('track').onclick=()=>{
   userTrack=true
@@ -320,7 +363,11 @@ window.addEventListener('keydown',e=>{
     }
     return
   }
-  if(practice() && k==='KeyT' && !e.repeat) return toggleDummy()
+  if(partner && !e.repeat) {
+    if(k==='KeyT' || k==='KeyR') return changeLane(0,k==='KeyT')
+    if(k==='KeyI' || k==='KeyO') return changeLane(1,k==='KeyI')
+  }
+  if(game.training && !partner && k==='KeyT' && !e.repeat) return toggleDummy()
   if(selecting()) {
     if(e.repeat) return
     if(/^(Digit|Numpad)[1-4]$/.test(k)) {
@@ -337,7 +384,7 @@ window.addEventListener('keydown',e=>{
       const direction=list.indexOf(k)
       if(direction>=0 && direction<4) {
         e.preventDefault()
-        if(i===1 && practice()) return
+        if(i===1 && game.training) return
         setChoice(i,nextChoice(choices[i],direction))
       }
     })
@@ -347,7 +394,7 @@ window.addEventListener('keydown',e=>{
     }
     return
   }
-  if(practice() && k==='KeyR' && !e.repeat) return begin()
+  if(game.training && !partner && k==='KeyR' && !e.repeat) return begin()
   if(keys.some(list=>list.includes(k))) {
     e.preventDefault()
     if(!e.repeat) press(k)
@@ -371,13 +418,13 @@ for(const b of document.querySelectorAll('[data-key]')) {
 function label(node,value) {
   if(node.textContent!==value) node.textContent=value
 }
-function hint(p,i) {
+function hint(p,i,match) {
+  if(match.student!==i) return ''
   if(p.action==='super') {
     if(p.grabbed) return '抓取成功'
     if(p.superMove.kind==='bait') return p.countered?'反击':'等来招'
     return p.contact==='evade'?'被闪过':'大招'
   }
-  if(i && game.mode!=='pvp') return p.contact==='graze'?'擦中':''
   const route=supers[p.profile.name]
   if(p.duration && p.routeStep && !p.pending.length) {
     const next=route.keys[i].split(' › ')[p.routeStep]
@@ -388,7 +435,7 @@ function hint(p,i) {
   }
   if(p.feint) return '收膝'
   if(automatic[p.action] && !p.pending.length) return '自动　'+moveLabel(automatic[p.action].move)
-  const enemy=game.players[1-i], attack=enemy.superMove?superStrike(enemy):MOVES[enemy.action]
+  const enemy=match.players[1-i], attack=enemy.superMove?superStrike(enemy):MOVES[enemy.action]
   if(enemy.action==='super' && !p.duration && !enemy.contact) {
     if(enemy.superMove.kind==='bait' && !enemy.countered) return '等诱招结束'
     if(attack?.kind==='throw' && enemy.frame<=attack.start) return '后退或蹲闪　'+(i?'K':'G')
@@ -402,29 +449,32 @@ function hint(p,i) {
   return '闪避　'+(key?key+'+':'')+response+' '+moveLabel(commandFor(p,{dir,depth,button}))
 }
 function display() {
-  const {players,phase,ticks,winner,round,seconds}=game
-  if(game.training) {
-    for(const id of ['lastDamage','comboDamage','best']) label(el(id),String(game.training[id]))
+  const {phase,ticks,winner,round,seconds}=game
+  if(partner) {
+    labs.forEach(({stats},i)=>scores.forEach((key,j)=>label(stats[j],String((i?partner:game).training[key]))))
+  } else if(game.training) {
+    for(const id of scores) label(el(id),String(game.training[id]))
   } else {
     label(el('seconds'),String(seconds).padStart(2,'0'))
     label(el('round'),'ROUND '+round)
   }
-  players.forEach((p,i)=>{
+  sides.forEach((side,i)=>{
+    const match=i && partner?partner:game
+    const p=match.players[i]
     if(p.dummy) return
-    const side=sides[i]
     for(const node of side.hp) node.style.transform='scaleX('+p.hp/100+')'
-    const ready=phase==='fight' && (!i || game.mode==='pvp') && canSign(p)
-    if(!i || !game.training) {
+    const ready=match.student===i && canSign(p)
+    if(!match.training || match.student===i) {
       side.energy.style.transform='scaleX('+p.stamina/p.maxStamina+')'
       label(side.amount,'耐力 '+Math.floor(p.stamina)+' / '+p.maxStamina)
       label(side.signature,p.profile.title)
     }
-    const lastBeat=phase==='fight' && (!i || game.mode==='pvp') && superWindow(p)
+    const lastBeat=match.student===i && superWindow(p)
     side.node.classList.toggle('ready',ready)
     side.node.classList.toggle('last-beat',lastBeat)
     side.node.classList.toggle('special',!!p.signature || p.action==='super')
     label(side.move,p.action==='super'?p.superMove.name:p.action==='caught'?'被抓取':p.feint?'假动作':titles[p.action] || '')
-    label(side.next,phase==='fight'?hint(p,i):'')
+    label(side.next,phase==='fight'?hint(p,i,match):'')
     side.wins.forEach((dot,j)=>dot.classList.toggle('won',j<p.wins))
     label(side.combo,p.combo>1 && phase==='fight'?p.combo+' HITS!':'')
   })
@@ -436,27 +486,35 @@ function display() {
     title=winner===null?'DRAW':ticks<21?(seconds?'K.O.!':'TIME!'):name(winner)+' WINS!'
   }
   label(el('call'),title)
-  showDecisions(game)
+  showDecisions(game,partner)
 }
 
-function tick() {
-  const controls=keys.map((list,i)=>readInput(list,held,inputs[i],game.players[i]))
-  for(const e of step(game,controls)) {
-    if(e.type==='hit' || e.type==='evade') react(e.type==='hit')
-    if(e.type==='graze' || e.type==='grab' || e.type==='catch') applause=Math.max(applause,.78)
+function tick(match,view) {
+  const controls=keys.map((list,i)=>partner && i!==match.student ? {} : readInput(list,held,inputs[i],match.players[i]))
+  for(const e of step(match,controls)) {
+    if(e.type==='hit' || e.type==='evade') react(view,e.type==='hit')
+    if(e.type==='graze' || e.type==='grab' || e.type==='catch') view.applause=Math.max(view.applause,.78)
     if(e.type==='hit') {
-      impact(game.players[1-e.player],e.move,game.players[e.player].superMove)
+      impact(match.players[1-e.player],e.move,match.players[e.player].superMove,view.bursts)
       const power=['pulada','parafuso','batido','super'].includes(e.move)?1.15:.7
-      shake=.115*power
-      flashes[1-e.player]=.62*power
+      view.shake=.115*power
+      view.flashes[1-e.player]=.62*power
     }
     sound(e.type,e.move)
   }
-  if(game.phase==='fight' && game.ticks===0) sound('fight')
-  if(game.phase==='finish' && game.ticks===0) {
+  if(match.phase==='fight' && match.ticks===0) sound('fight')
+  if(match.phase==='finish' && match.ticks===0) {
     sound('ko')
-    if(game.winner!==null) react(true)
+    if(match.winner!==null) react(view,true)
   }
+}
+
+function render(match,view,dt) {
+  view.applause=Math.max(0,view.applause-1.18*dt)
+  view.world.render(match,dt,view.shake,view.flashes,Math.min(1,view.applause))
+  drawEffects(view.fx,view.world,match,dt,view.bursts)
+  view.shake*=Math.exp(-16*dt)
+  view.flashes=view.flashes.map(v=>v*Math.exp(-20*dt))
 }
 
 function frame(now) {
@@ -466,14 +524,12 @@ function frame(now) {
   else if(game && !panel) {
     bank+=dt
     while(bank>=1/60) {
-      tick()
+      tick(game,views[0])
+      if(partner) tick(partner,views[1])
       bank-=1/60
     }
-    applause=Math.max(0,applause-1.18*dt)
-    world.render(game,dt,shake,flashes,Math.min(1,applause))
-    drawEffects(fx,world,game,dt)
-    shake*=Math.exp(-16*dt)
-    flashes=flashes.map(v=>v*Math.exp(-20*dt))
+    render(game,views[0],dt)
+    if(partner) render(partner,views[1],dt)
     display()
     if(game.phase==='over') menu('over')
   }
@@ -481,7 +537,7 @@ function frame(now) {
 }
 
 try {
-  world=stage(el('world'))
+  world=views[0].world=stage(el('world'))
   makeRoster()
   requestAnimationFrame(frame)
 } catch(e) {

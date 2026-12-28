@@ -16,10 +16,11 @@ function label(node,text) {
   if(node.textContent!==text) node.textContent=text
 }
 
-export function showDecisions(game) {
+export function showDecisions(game,partner) {
   panels.forEach(({panel,title,note,fill,branches},i)=>{
-    const f=game.players[i], enemy=game.players[1-i]
-    const visible=game.phase==='fight' && f.duration && (!i || game.mode==='pvp')
+    const match=i && partner?partner:game
+    const f=match.players[i], enemy=match.players[1-i]
+    const visible=match.phase==='fight' && match.student===i && f.duration
     const choices=visible ? choicesFor(f,i,enemy) : []
     panel.hidden=!choices.length
     if(panel.hidden) return

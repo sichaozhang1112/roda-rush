@@ -169,18 +169,19 @@ function fighter(i, profile, wins = 0) {
   }
 }
 
-export function createMatch(mode, choices = [0,0], difficulty = 0) {
+export function createMatch(mode, choices = [0,0], difficulty = 0, student = 0) {
   const m = {
     mode, difficulty, cpu: null, players: [0,1].map(i => fighter(i, signatures[choices[i] ?? 0])), round: 1, seconds: 60, remaining: 3600,
     phase: 'intro', ticks: 0, winner: null, freeze: 0, seed: 257, think: 0, grab: null,
   }
   if (mode === 'training' || mode === 'drill') {
     m.phase = 'fight'
+    m.student = student
     m.training = { lastDamage: 0, comboDamage: 0, best: 0 }
     m.players[0].x = -.65
     m.players[1].x = .65
     if (mode === 'training') {
-      m.players[0].practice = m.players[1].dummy = true
+      m.players[student].practice = m.players[1-student].dummy = true
     } else {
       m.think = 60
       m.lesson = 0
@@ -255,17 +256,19 @@ function advance(f, dir = 0, depth = 0) {
 // during the exchange. Use the same inputs and contact rules as a match.
 const drills = [
   { button: 'kick', depth: 1 }, { button: 'kick' },
-  { button: 'kick', dir: -1 }, { button: 'trick' },
+  { button: 'kick', dir: 1 }, { button: 'trick' },
   { button: 'trick', depth: 1 },
 ]
 
 function drill(m) {
-  const [student, trainer] = m.players
+  const student = m.players[m.student], trainer = m.players[1-m.student]
   if (trainer.duration || (student.duration && !student.hold)) return {}
-  if (Math.hypot(student.x - trainer.x, student.z - trainer.z) > 1.32) return { dir: -1 }
+  if (Math.hypot(student.x - trainer.x, student.z - trainer.z) > 1.32) return { dir: trainer.face }
   if (m.think-- > 0) return {}
   m.think = 48
-  return drills[m.lesson++ % drills.length]
+  const input = drills[m.lesson++ % drills.length]
+  // Mirror approach and retreat, keeping the sweep and depth in screen space.
+  return input.dir ? { ...input, dir: input.dir * trainer.face } : input
 }
 
 export function commandFor(f, {dir = 0, depth = 0, button}) {
@@ -494,9 +497,10 @@ function position(players, steps) {
 
   const axis = direction(a,b)
   const overlap = Math.hypot(b.x - a.x, b.z - a.z) < gap
-  if (overlap && b.dummy) {
-    a.x = b.x - Math.cos(axis) * gap
-    a.z = b.z - Math.sin(axis) * gap
+  if (overlap && (a.dummy || b.dummy)) {
+    const [student, dummy] = a.dummy ? [b,a] : [a,b]
+    student.x = dummy.x - student.face * Math.cos(axis) * gap
+    student.z = dummy.z - student.face * Math.sin(axis) * gap
   } else if (overlap) {
     // Fit a segment of length gap inside the ring, including at a tangent.
     const x = Math.cos(axis), z = Math.sin(axis)
@@ -562,7 +566,7 @@ function damageTarget(m, player, damage, type) {
   const f = m.players[player], target = m.players[1 - player]
   if (f.routeStep) f.routeDamage += damage
   if (!m.training) target.hp = Math.max(0, target.hp - damage)
-  if (m.training && player === 0) {
+  if (m.training && player === m.student) {
     m.training.lastDamage = damage
     m.training.comboDamage = (f.combo ? m.training.comboDamage : 0) + damage
     m.training.best = Math.max(m.training.best, f.combo + Number(type === 'hit'))
@@ -719,7 +723,7 @@ export function step(m, inputs = []) {
   }
   const controls = [inputs[0] || {}, inputs[1] || {}]
   if (m.mode === 'cpu') controls[1] = m.freeze ? {} : cpu(m)
-  if (m.mode === 'drill') controls[1] = m.freeze ? {} : drill(m)
+  if (m.mode === 'drill') controls[1-m.student] = m.freeze ? {} : drill(m)
   m.players.forEach((f, i) => {
     if (!f.dummy) buffer(f, controls[i], m.freeze)
   })

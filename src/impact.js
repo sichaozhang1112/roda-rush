@@ -3,12 +3,8 @@ import { superStrike } from './finishers.js'
 import { grapplePose } from './grapples.js'
 
 let audio, noise
-const bursts=[]
-export function clearEffects() {
-  bursts.length=0
-}
 
-export function impact(target,move,superMove) {
+export function impact(target,move,superMove,bursts) {
   const height={high:1.4,mid:1.05,low:.2}
   const moon=target.grabbed && superMove?.fighter==='Vizinho'
   const contact=moon && grapplePose(target)
@@ -65,13 +61,13 @@ function cue(c,project,game,p,i) {
   const attack=move?.damage && !p.feint && (!p.contact || game.freeze || move.period) && p.frame<=move.end
   if(!attack) {
     const other=game.players[1-i]
-    if((!i && game.mode!=='pvp') || other.duration || !opening(p)) return
+    if((game.mode!=='pvp' && i===(game.student??0)) || other.duration || !opening(p)) return
     if(Math.hypot(other.x-p.x,other.z-p.z)>MOVES.armada.reach+MOVES.armada.advance) return
   }
   const [x,y]=project(p.x,p.superMove?2.56:2.03,p.z)
   c.save()
   const offset=move?.fighter==='Águia'?185:48
-  c.translate(Math.max(110,Math.min(1490,x-offset*p.face)),Math.max(164,y))
+  c.translate(Math.max(110,Math.min(c.canvas.width-110,x-offset*p.face)),Math.max(164,y))
   c.transform(1,0,-.15,1,0,0)
   c.textAlign='center'
   c.textBaseline='middle'
@@ -95,7 +91,9 @@ function cue(c,project,game,p,i) {
     c.fillStyle=active?'#ffdd3f':'#120f1c'
     c.fillRect(-100,-26,200,52)
     c.fillStyle=active?'#120f1c':'#fff6d8'
-    c.fillText(move.kind==='throw'?'抓投 · 蹲闪':move.height==='high'?'诱招 · 等高踢':'诱招 · 等中踢',0,0)
+    const label=move.kind==='throw'?'抓投':'诱招'
+    const response=move.kind==='throw'?'蹲闪':move.height==='high'?'等高踢':'等中踢'
+    c.fillText(game.training?label+' · '+response:label,0,0)
     c.fillStyle=accent
     c.fillRect(-100,20,200*progress,6)
     c.restore()
@@ -113,8 +111,8 @@ function cue(c,project,game,p,i) {
     c.translate(39,-2)
     c.scale(dir,1)
   } else {
-    c.fillText('蹲',52,0)
-    c.translate(13,-2)
+    if(game.training) c.fillText('蹲',52,0)
+    c.translate(game.training?13:39,-2)
     c.rotate(Math.PI/2)
     c.scale(.55,.8)
   }
@@ -166,8 +164,8 @@ function superEffect(c,project,p,i) {
   c.restore()
 }
 
-export function drawEffects(c,{project,feet},game,dt) {
-  c.clearRect(0,0,1600,900)
+export function drawEffects(c,{project,feet},game,dt,bursts) {
+  c.clearRect(0,0,c.canvas.width,c.canvas.height)
   game.players.forEach((p,i)=>{
     const {action,frame}=p
     if(action==='super') return superEffect(c,project,p,i)

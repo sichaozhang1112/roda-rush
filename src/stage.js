@@ -155,7 +155,7 @@ export function seatSide(x,z,angle) {
   return z*Math.cos(angle)-x*Math.sin(angle)>0 ? -1 : 1
 }
 
-export function stage(canvas) {
+export function stage(canvas,bg) {
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
@@ -214,9 +214,9 @@ export function stage(canvas) {
       scene.add(fighters[i].root)
     })
   }
-  // Render the actual models on transparent backgrounds for both selection and HUD.
+  // The first court supplies selection and HUD portraits for both students.
   const studio=new T.Scene(), lens=new T.PerspectiveCamera(33,1,.1,4)
-  renderer.setSize(192,192,false)
+  if(!bg) renderer.setSize(192,192,false)
   function portrait(model,offset=v(.4,0,1.14)) {
     studio.add(model.root)
     model.update({x:0,y:0,z:0,yaw:0,face:1,frame:30,t:.5,action:'idle'},1.02,0)
@@ -227,8 +227,8 @@ export function stage(canvas) {
     studio.remove(model.root)
     return canvas.toDataURL()
   }
-  const portraits=roster.map((_,index)=>portrait(modelFor(index,0)))
-  const dummyPortrait=portrait(modelFor(-1,1),v(1.04,.05,.62))
+  const portraits=bg ? [] : roster.map((_,index)=>portrait(modelFor(index,0)))
+  const dummyPortrait=bg ? null : portrait(modelFor(-1,1),v(1.04,.05,.62))
   const blob=texture(128,128,c=>{
     const g=c.createRadialGradient(64,64,0,64,64,64)
     g.addColorStop(0,'#24132fcb')
@@ -265,7 +265,7 @@ export function stage(canvas) {
     trail.glow.opacity=.18*weight
     trail.update({...f,frame:Math.max(0,f.frame-6),x:f.x-.31*weight*Math.cos(f.yaw),z:f.z-.31*weight*Math.sin(f.yaw)},time-.1,0)
   }
-  const sky=panorama(document.getElementById('sky'))
+  const sky=panorama(bg || document.getElementById('sky'))
   const view=.41
   const band=createBand(), crowd=createCrowd()
   band.root.scale.y=.85
@@ -298,7 +298,7 @@ export function stage(canvas) {
     band.update(beat)
     crowd.update(beat,cheer)
   }
-  let x=0, z=0, yaw=0, distance=5, lift=0, room=0, time=0
+  let x=0, z=0, yaw=0, distance=5, lift=0, room=0, time=0, split=false
   function framePlayers(m,dt,shake) {
     if(m.phase==='select') {
       camera.position.set(0,1.3,6.06)
@@ -322,12 +322,15 @@ export function stage(canvas) {
     const rightX=Math.cos(angle), rightZ=Math.sin(angle)
     const winner=m.phase==='finish' && m.winner!==null ? m.players[m.winner] : null
     const special=m.players.some(f=>f.action==='super')
-    // Leave room for the full list through chained attacks and holds.
-    const choosing=m.players.some((f,i)=>(!i || m.mode==='pvp') && MOVES[f.action])
+    // Only the student's moves open a branch list. In a narrow court keep
+    // the ordinary stance close, leaving extra space for airborne finishers.
+    const choosing=m.training && MOVES[m.players[m.student].action]
     room+=((choosing ? 1 : 0)-room)*smooth
-    const zoom=winner ? 5.42 : Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+2.36)/(camera.aspect*.62))
+    const padding=split ? (special ? 2.78 : 1.82) : 2.36
+    const zoom=winner ? 5.42 : Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+padding)/(camera.aspect*.62))
     const diving=m.players.some(f=>f.superMove?.fighter==='Águia')
-    const height=winner ? .22 : diving ? .47 : special ? .28 : Math.max(a.y,b.y)*.52
+    const inverted=split && m.players.some(f=>f.action==='bananeira' || f.action==='batido')
+    const height=winner ? .22 : diving ? .47 : special || inverted ? .28 : Math.max(a.y,b.y)*.52
     lift+=(height-lift)*smooth
     distance+=(zoom+lift*1.5+.95*intro+.65*room-distance)*smooth
     // Offset the focal point for perspective magnification of the nearer player.
@@ -347,9 +350,13 @@ export function stage(canvas) {
   function render(m,dt,shake=0,flashes=[0,0],cheer=0) {
     if(!fighters.length) setFighters([0,1])
     const width=canvas.clientWidth,height=canvas.clientHeight
-    const ratio=Math.min(devicePixelRatio,1.6)
+    split=width<height
+    const ratio=Math.min(devicePixelRatio,split?1.25:1.6)
     if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)) {
       renderer.setSize(Math.round(width*ratio),Math.round(height*ratio),false)
+      const size=split?1024:1536
+      sun.shadow.mapSize.set(size,size)
+      sun.shadow.map?.setSize(size,size)
       camera.aspect=width/height
       camera.updateProjectionMatrix()
     }
@@ -380,7 +387,7 @@ export function stage(canvas) {
   }
   function project(x,y,z=0) {
     const p=v(x,y,z).project(camera)
-    return [(p.x+1)*800,(1-p.y)*450]
+    return [(p.x+1)*(split ? 400 : 800),(1-p.y)*450]
   }
   return {render,project,feet,setFighters,setVenue,portraits,dummyPortrait}
 }

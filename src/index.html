@@ -15,9 +15,16 @@
     <symbol id="target" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="4"/></symbol>
   </svg>
   <section id="fight" hidden>
-    <div id="sky"></div>
-    <canvas id="world"></canvas>
-    <canvas id="effects" width="1600" height="900"></canvas>
+    <div class="court">
+      <div id="sky" class="sky"></div>
+      <canvas id="world"></canvas>
+      <canvas id="effects" width="1600" height="900"></canvas>
+    </div>
+    <div class="court" id="second">
+      <div id="sky2" class="sky"></div>
+      <canvas id="world2"></canvas>
+      <canvas id="effects2" width="800" height="900"></canvas>
+    </div>
     <div class="hud">
       <div class="side p1">
         <div class="bar"><i></i><em></em></div>
@@ -45,6 +52,16 @@
         <button id="dummy"><span>让假人出招</span> <kbd>T</kbd></button>
         <button id="reset">重置练习 <kbd>R</kbd></button>
       </div>
+      <div id="duo-tools">
+        <div data-player="0" role="group" aria-label="1P 练习">
+          <div class="stats"><div>单次伤害<strong>0</strong></div><div>连招伤害<strong>0</strong></div><div>最高连击<strong>0</strong></div></div>
+          <button><span>让假人出招</span> <kbd>T</kbd></button><button>重置 <kbd>R</kbd></button>
+        </div>
+        <div data-player="1" role="group" aria-label="2P 练习">
+          <div class="stats"><div>单次伤害<strong>0</strong></div><div>连招伤害<strong>0</strong></div><div>最高连击<strong>0</strong></div></div>
+          <button><span>让假人出招</span> <kbd>I</kbd></button><button>重置 <kbd>O</kbd></button>
+        </div>
+      </div>
       <button id="pause" aria-label="暂停" title="暂停 · Esc"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
       <button id="guide"><svg><use href="#book"/></svg><span>招式表</span><kbd>Tab</kbd><b>全部派生</b></button>
       <template id="decision">
@@ -66,10 +83,11 @@
   <section id="start">
     <div class="brand">CAPOEIRA <b>HUB</b> <small>v{{version}}</small></div>
     {{logo}}
-    <nav aria-label="选择对战模式">
+    <nav aria-label="选择游戏模式">
       <button class="mode selected" data-mode="cpu"><svg><use href="#person"/></svg><span>人机对战</span><b>PVE</b></button>
       <button class="mode" data-mode="pvp"><svg><use href="#pair"/></svg><span>双人对战</span><b>PVP</b></button>
-      <button class="mode" data-mode="training"><svg><use href="#target"/></svg><span>练习室</span><b>LAB</b></button>
+      <button class="mode" data-mode="training"><svg><use href="#target"/></svg><span>单人练习室</span><b>LAB</b></button>
+      <button class="mode" data-mode="duo"><svg viewBox="0 0 40 32"><use href="#target" width="22" height="22"/><use href="#target" x="18" y="10" width="22" height="22"/></svg><span>双人练习室</span><b>DUO</b></button>
       <button id="help"><svg><use href="#book"/></svg>招式表</button>
     </nav>
   </section>

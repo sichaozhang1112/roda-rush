@@ -4,7 +4,7 @@
 :root{--black:#120f1c;--white:#fff6d8;--yellow:#ffdd3f;--teal:#22f7e1;--red:#ff6336;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--white);background:#0b0911}
 body{margin:0;display:grid;place-items:center;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
 #game{position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;container-type:inline-size;isolation:isolate;overflow:hidden;touch-action:none}
-section,canvas,.hud,#sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+section,canvas,.hud,.court,.sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 button{font:inherit;font-weight:900;color:inherit;cursor:pointer;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;gap:.65cqw;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:hover,button:focus-visible{color:var(--yellow)}
 button svg{width:1.6cqw;height:1.6cqw;fill:currentColor}
@@ -39,10 +39,17 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 #help{margin-top:.28cqw}
 #game{--bahia:url('{{stage}}');--rio:url('{{rio}}');--iguacu:url('{{iguacu}}');--olinda:url('{{olinda}}')}
 #fight{background:#88dffd;--panorama:var(--bahia)}
-#sky{inset:-35% 0 auto;width:100%;height:114%}
-#fight[data-venue="1"] #sky{--panorama:var(--rio);top:-16%;height:108%}
-#fight[data-venue="2"] #sky{--panorama:var(--iguacu);top:-22%;height:108%}
-#fight[data-venue="3"] #sky{--panorama:var(--olinda);top:-17%;height:108%}
+.sky{inset:-35% 0 auto;height:114%}
+#fight[data-venue="1"] .sky{--panorama:var(--rio);top:-16%;height:108%}
+#fight[data-venue="2"] .sky{--panorama:var(--iguacu);top:-22%;height:108%}
+#fight[data-venue="3"] .sky{--panorama:var(--olinda);top:-17%;height:108%}
+#second,#duo-tools{display:none}
+.duo:not(.selecting) .court{width:50%}
+.duo:not(.selecting) #second{display:block;left:50%}
+.duo:not(.selecting) .sky{width:200%;left:-50%}
+#fight.duo[data-venue="1"]:not(.selecting) .sky{left:-85%}
+.duo .hud:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:.28cqw;translate:-50% 0;background:var(--black)}
+#fight:is(.cpu,.pvp) :is(.technique,#guide),#fight:is(.cpu,.pvp) ~ #select .profile small{display:none}
 .hud{font-family:Anton;background:linear-gradient(#0e112b45,transparent 17%,transparent 81%,#190f244d);pointer-events:none}
 .hud button{pointer-events:auto}
 #pause{position:absolute;top:10cqw;right:2.5cqw;width:2.6cqw;height:2.6cqw;transform:skewX(-10deg);opacity:.9}
@@ -59,6 +66,20 @@ nav{position:absolute;top:28.9cqw;left:50%;transform:translateX(-50%);display:gr
 .training #practice-tools{display:flex;position:absolute;right:2.7cqw;bottom:1.6cqw;gap:.3cqw;transform:skew(-10deg)}
 #practice-tools button{background:var(--black);font:800 1.12cqw Arial;padding:.5cqw 1.22cqw}
 #dummy kbd{color:var(--yellow)}
+.duo :is(.bar,.wins,#clock){display:none}
+.duo .name{top:2.22cqw}
+.duo .reserve{top:5.4cqw;width:19%}
+.duo #pause{left:50%;top:3cqw;translate:-50% 0}
+.duo #duo-tools{display:block}
+#duo-tools [data-player]{position:absolute;top:1.5cqw;display:grid;grid-template-columns:1.6fr 1fr;gap:.24cqw;width:17.4cqw;transform:skew(-6deg);font:800 .94cqw Arial;text-align:center}
+#duo-tools [data-player="0"]{right:53%;--main:var(--teal)}
+#duo-tools [data-player="1"]{left:53%;--main:var(--red)}
+#duo-tools .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:.2cqw}
+#duo-tools .stats div{padding:.28cqw 0;background:var(--black);border-bottom:.2cqw solid var(--main)}
+#duo-tools strong{display:block;color:var(--main);font:1.84cqw/1.14 Anton}
+#duo-tools button{background:#171426ee;padding:.34cqw;gap:.44cqw;font-size:1cqw}
+#duo-tools button:hover{background:#342f47}
+#duo-tools kbd{color:var(--yellow)}
 .side{--main:var(--teal);--deep:#009b98;position:absolute;inset:0}
 .p2{transform:scaleX(-1);--main:var(--red);--deep:#cb203a}
 .bar,.portrait{position:absolute;background:var(--black);border:.28cqw solid var(--black);transform:skewX(-11deg);box-shadow:0 .22cqw 0 #ffdc94}
