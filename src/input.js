@@ -1,0 +1,47 @@
+export const keys = [
+  ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],
+  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
+]
+
+function direction([left,right,up,down], held) {
+  return { dir: Number(held.has(right)) - Number(held.has(left)),
+           depth: Number(held.has(down)) - Number(held.has(up)) }
+}
+
+// Sample each tap on press, even when several arrive between rendered frames.
+export function pressKey(code, held, inputs) {
+  if (held.has(code)) return
+  held.add(code)
+  keys.forEach((list,i) => {
+    const n = list.indexOf(code)
+    if (n < 3) return
+    const queue = inputs[i], input = direction(list, held)
+    if (n === 3) return queue.push(input)
+    const button = ['kick','dodge','trick'][n-4]
+    if (button !== 'dodge' && held.has(list[n === 4 ? 6 : 4])) {
+      const first = queue.findLastIndex(entry => entry.button)
+      if (queue[first]?.button === (button === 'kick' ? 'trick' : 'kick')) {
+        // A queued down stroke belongs to this chord, not a later roll.
+        const start = first > 0 && !queue[first-1].button ? first-1 : first
+        queue.splice(start, queue.length - start, { ...input, button: 'signature' })
+        return
+      }
+    }
+    queue.push({ ...input, button })
+  })
+}
+
+export function readInput(list, held, queue) {
+  const next = queue[0]
+  if (!next) return direction(list, held)
+  // Recognize overlapping fingers even when the signature is unavailable,
+  // so an invalid chord never becomes two unrelated attacks.
+  // Releasing, tapping again or pressing dodge ends the wait immediately.
+  const key = next.button === 'kick' ? list[4] : next.button === 'trick' ? list[6] : null
+  if (held.has(key) && (next.wait || 0) < 2 && !queue.some((entry,i) => i && entry.button)) {
+    next.wait = (next.wait || 0) + 1
+    return direction(list, held)
+  }
+  if (next.wait) delete next.wait
+  return queue.shift()
+}

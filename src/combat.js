@@ -1,3 +1,5 @@
+import { signatures, powerPercent, staminaLimit } from './signatures.js'
+
 // Fixed 60 Hz. Distances are in metres, with each fighter facing the other.
 export const MOVES = {
   // Screen direction through contact. The rig mirrors depth for player two.
@@ -34,7 +36,7 @@ const standing = {
   martelo: 'martelo', queixada: 'queixada', parafuso: 'parafuso', au: 'au', rasteira: 'rasteira',
 }
 const inverted = { cocorinha: 'rins', negativa: 'negativa', baixa: 'baixa', au: 'role' }
-const links = {
+export const links = {
   frente: { ...standing, frente: 'presa', au: 'rins' },
   queixada: { ...standing, frente: 'presa' },
   armada: { ...standing, au: 'pulada' },
@@ -58,20 +60,57 @@ const links = {
 // the clip is already returning to its standing guard.
 const lift = { rins: 27, negativa: 32, rasteira: 36, role: 31 }
 const plant = { negativa: 12, rins: 15, ponte: 16, leao: 16, role: 14 }
+export const automatic = {
+  ponte: { frame: 22, move: 'leao' },
+  leao: { frame: 21, move: 'role' },
+}
+export const feintKicks = ['frente','martelo','queixada','armada','compasso','parafuso']
+export const followCost = 10, signatureCost = 20
+
+export function canFeint(f) {
+  return !f.feint && !f.signature && feintKicks.includes(f.action) && f.frame <= MOVES[f.action].start * .6
+}
+
+// Only the current and immediately preceding supports can qualify a variant.
+// Tchua follows the screen-right sweep, which is a retreat for player two.
+export function canSign(f) {
+  const p = f.profile
+  if (!p || f.signed || f.pending.length || f.stamina < signatureCost || f.frame > lift[f.action]) return false
+  if (p.trigger === 'armada') return f.action === (f.face === 1 ? 'baixa' : 'tras') && f.avoided === 'armada'
+  if (f.action !== p.from) return false
+  switch (p.trigger) {
+    case 'hit': return f.contact === 'hit'
+    case 'evade': return f.evaded
+    case 'perfect': return f.evaded && f.evadeFrame < 3
+    case 'far': return f.contact === 'hit' && f.hitDistance >= gap + .75 * (MOVES.queixada.reach - gap)
+    case 'second': return f.contact === 'hit' && f.hitFrame >= 26
+    case 'feint': return f.feint
+    case 'roleEvade': return f.from === 'negativa' && f.avoided === 'rasteira'
+    case 'negativaEvade': return f.from === 'negativa' && f.previousEvade === 'rasteira'
+    case 'bananeira': return f.from === 'baixa' && !!f.previousEvade && f.contact === 'hit'
+    case 'auHit': return f.from === 'au' && f.previousHit
+    default: return false
+  }
+}
 
 export function followups(f) {
   const move = MOVES[f.action]
-  if (!move || f.frame > lift[f.action]) return {}
+  if (!move || f.feint || f.frame > lift[f.action]) return {}
   if (move.damage) {
     if (!f.practice && !f.contact && f.frame < move.start) return {}
   } else if (!f.evaded && f.frame < (f.action === 'negativa' ? 12 : 8)) return {}
-  return links[f.action]
+  if (f.stamina >= followCost) return links[f.action]
+  return Object.fromEntries(Object.entries(links[f.action]).filter(([,next]) => !MOVES[next].damage))
 }
 
 // Timing rewards clean contact, never the mere fact of chaining. After
 // three uninterrupted hits the next wind-up gives the defender a turn.
 function quickLink(f) {
   return f.practice || f.evaded || (f.contact === 'hit' && f.combo < 3)
+}
+
+function moveSpec(f) {
+  return f.signature ? { ...MOVES[f.action], ...f.signature } : MOVES[f.action]
 }
 
 export function gingaPhase(face, time) {
@@ -104,9 +143,11 @@ export function opening(f) {
 export const RADIUS = 3.4
 const gap = 1.12 // Keep leaning heads apart, inside kick range.
 
-function fighter(i, wins = 0) {
+function fighter(i, profile, wins = 0) {
   const face = i ? -1 : 1
+  const maxStamina = staminaLimit(profile.stamina)
   return {
+    profile, maxStamina, stamina: maxStamina, rest: 0, signed: false, signature: null, feint: false,
     face, wins, x: -face * 1.22, y: 0, z: 0, yaw: i * Math.PI, side: 0,
     pushX: 0, pushZ: 0, hp: 100, combo: 0,
     from: '', evaded: false, pending: [], down: false, roll: 0,
@@ -114,9 +155,9 @@ function fighter(i, wins = 0) {
   }
 }
 
-export function createMatch(mode) {
+export function createMatch(mode, choices = [0,0]) {
   const m = {
-    mode, players: [fighter(0), fighter(1)], round: 1, seconds: 60, remaining: 3600,
+    mode, players: [0,1].map(i => fighter(i, signatures[choices[i] ?? 0])), round: 1, seconds: 60, remaining: 3600,
     phase: 'intro', ticks: 0, winner: null, freeze: 0, seed: 257, think: 0, intent: {},
   }
   if (mode === 'training' || mode === 'drill') {
@@ -136,6 +177,12 @@ export function createMatch(mode) {
 
 function pose(f, action, duration = 0) {
   if (action === f.action && !duration) return
+  f.previousHit = f.contact === 'hit'
+  f.previousEvade = f.avoided
+  f.avoided = ''
+  f.feint = false
+  f.signature = null
+  if (!duration) f.signed = false
   f.action = action
   f.t = f.frame = 0
   f.duration = duration
@@ -148,14 +195,22 @@ function pose(f, action, duration = 0) {
 // Frame numbers stay in clip time so the strike, foot and trail agree.
 function pace(f) {
   const spec = MOVES[f.action]
+  if (f.signature?.recovery && f.frame > spec.end && f.contact !== 'hit') {
+    return .5 * (spec.frames - spec.end) / (spec.frames - spec.end + f.signature.recovery)
+  }
   if (f.practice || !spec?.damage) return 1
   if (!f.quick && f.frame < Math.min(12, spec.start)) return .5
   if (f.frame > spec.end && f.contact !== 'hit') return .5
   return 1
 }
 
-function advance(f) {
-  f.ginga = ((f.ginga ?? gingaPhase(f.face, 0)) + .5) % 70
+function advance(f, dir = 0) {
+  // The guard shifts faster stepping in and slower stepping out.
+  f.ginga = ((f.ginga ?? gingaPhase(f.face, 0)) + .5 + (f.duration ? 0 : .1 * dir * f.face)) % 70
+  if (f.feint) {
+    f.t = f.frame / f.duration * (1 - ++f.retract / 14)
+    return
+  }
   f.frame += pace(f)
   f.t = f.duration ? Math.min(1, f.frame / f.duration) : (f.frame % 60) / 60
 }
@@ -185,6 +240,9 @@ function cpu(m) {
   m.think = 7 + Math.floor(roll() * 6)
   m.intent = {}
   if (self.duration) {
+    if (canSign(self) && roll() < .55) {
+      return { button: 'signature', depth: self.profile.to === 'lateral' ? (roll() < .5 ? -1 : 1) : 0 }
+    }
     const next = followups(self)
     if (self.pending.length || !Object.keys(next).length) return {}
     if (self.evaded) return { button: self.action === 'negativa' ? 'kick' : 'trick' }
@@ -195,7 +253,7 @@ function cpu(m) {
     if (next.au) return { button: 'trick' }
     return {}
   }
-  const incoming = MOVES[enemy.action]
+  const incoming = enemy.feint ? null : moveSpec(enemy)
   if (incoming?.damage && !enemy.contact && enemy.frame <= incoming.end) {
     if (distance > incoming.reach + incoming.advance) return {}
     // Read the leg after it starts moving. Make one decision per wind-up.
@@ -235,6 +293,19 @@ function buffer(f, {dir = 0, depth = 0, button}, freeze) {
   if (depth < 0 || forward < 0) f.roll = 0
   f.down = depth > 0
   if (!button) return
+  if (button === 'signature') {
+    f.roll = 0
+    if (!canSign(f) || (f.profile.to === 'lateral' && !depth)) return
+    f.pending.push({ signature: f.profile, side: depth || dir })
+    return
+  }
+  if (f.feint) return
+  if (button === 'dodge' && !dir && !depth && canFeint(f)) {
+    f.roll = f.retract = f.pending.length = 0
+    f.feint = true
+    if (f.from) f.stamina += followCost
+    return
+  }
   let move = 'au'
   if (button === 'kick') {
     if (f.action === 'negativa') move = 'frente'
@@ -267,7 +338,8 @@ function update(m, input, player, events, axis, exposed) {
     }
     return 0
   }
-  advance(f)
+  const resting = !f.duration
+  advance(f, input.dir)
   f.x += f.pushX
   f.z += f.pushZ
   f.pushX *= .8
@@ -276,47 +348,72 @@ function update(m, input, player, events, axis, exposed) {
   const pending = f.pending[0]
   // A back bridge rolls onto hands and feet before turning out. An explicit
   // transfer can change course while the support is still in place.
-  const exit = f.action === 'ponte' && f.frame >= 22 ? 'leao' :
-    f.action === 'leao' && f.frame >= 21 ? 'role' : ''
+  const auto = automatic[f.action]
+  const exit = auto && f.frame >= auto.frame ? auto.move : ''
   if (pending || exit) {
-    const linked = links[f.action]?.[pending?.move] || exit
+    const special = pending?.signature
+    const linked = special?.to || links[f.action]?.[pending?.move] || exit
     const done = f.frame >= f.duration
     const current = MOVES[f.action]
-    const quick = quickLink(f)
-    const transfer = current?.damage ? (quick ? current.start + 4 : current.end + 3) :
+    const quick = !special && quickLink(f)
+    // A signature earns its own trajectory, not an unanswerable stun chain.
+    let transfer = current?.damage ? (quick ? current.start + 4 : current.end + 3) :
       plant[f.action] || (f.evaded ? 5 : 8)
+    if (special) {
+      if (f.feint) transfer = 0
+      else if (current.damage) transfer = f.hitFrame + (MOVES[linked].damage ? 9 : 4)
+      transfer = Math.min(f.duration-1, transfer + (special.delay || 0))
+    }
     const ready = f.frame >= transfer
     if (linked ? ready : done) {
       const move = linked || pending.move
-      const from = f.action
-      const counter = f.evaded
-      const enemy = m.players[1-player]
-      const reacting = current?.evade && MOVES[enemy.action]?.damage && f.started >= enemy.started
-      pose(f, move, MOVES[move].frames)
-      f.started = m.ticks
-      f.from = linked ? from : ''
-      f.quick = !!linked && quick
-      f.yaw = axis + player * Math.PI
-      if (move === 'role' || move === 'leao') f.side = current.sweep || f.side || f.face
-      else f.side = move === 'rins' ? 0 : move === 'ponte' ? -f.face : pending.side
-      f.opened = exposed || counter || f.practice
-      if (!reacting) {
-        f.originX = f.x
-        f.originZ = f.z
+      const cost = special ? signatureCost : linked && MOVES[move].damage ? followCost : 0
+      if (f.stamina < cost) {
+        f.pending.length = 0
+      } else {
+        const from = f.action
+        const counter = f.evaded
+        const enemy = m.players[1-player]
+        const reacting = current?.evade && MOVES[enemy.action]?.damage && f.started >= enemy.started
+        pose(f, move, MOVES[move].frames)
+        f.stamina -= cost
+        if (special) {
+          f.signature = special
+          f.signed = true
+        }
+        f.started = m.ticks
+        f.from = linked ? from : ''
+        f.quick = !!linked && quick
+        f.yaw = axis + player * Math.PI
+        if (move === 'role' || move === 'leao') f.side = current.sweep || f.side || f.face
+        else if (special?.shift) f.side = pending.side || f.side || f.face
+        else f.side = move === 'rins' ? 0 : move === 'ponte' ? -f.face : pending.side
+        f.opened = exposed || counter || f.practice || !!special
+        if (!reacting) {
+          f.originX = f.x
+          f.originZ = f.z
+        }
+        f.pending.shift()
+        events.push({ type: 'whiff', player, move })
       }
-      f.pending.shift()
-      events.push({ type: 'whiff', player, move })
     } else if (!linked && --pending.life <= 0) f.pending.shift()
   }
-  if (f.duration && f.frame >= f.duration) pose(f, 'idle')
-  const spec = MOVES[f.action]
+  if (f.feint && f.retract >= 14 || f.duration && f.frame >= f.duration) pose(f, 'idle')
+  if (!resting || f.duration) f.rest = 0
+  else if (++f.rest > 30) f.stamina = Math.min(f.maxStamina, f.stamina + .25)
+  if (f.feint) return 0
+  const spec = moveSpec(f)
   if (spec) {
     const travel = spec.start || spec.travel || 13
     if (f.frame < travel) {
       const stride = spec.advance * pace(f) / travel
       f.x += Math.cos(f.yaw) * stride
       f.z += Math.sin(f.yaw) * stride
-      if (spec.shift) return f.side * spec.shift / travel
+      if (spec.shift) return f.side * spec.shift * pace(f) / travel
+    } else if (spec.retreat && f.frame > spec.end) {
+      const stride = spec.retreat * pace(f) / (spec.frames - spec.end)
+      f.x -= Math.cos(f.yaw) * stride
+      f.z -= Math.sin(f.yaw) * stride
     }
     return 0
   }
@@ -369,10 +466,9 @@ function position(players, steps) {
   })
 }
 
-function contact(f, target, player) {
+function contact(f, target, player, spec) {
   const move = f.action
-  const spec = MOVES[move]
-  if (!spec?.damage || f.contact) return
+  if (!spec?.damage || f.contact || f.feint) return
   const { start, end } = attackWindow(f)
   if (f.frame < start || f.frame > end) return
   const x = Math.cos(f.yaw), z = Math.sin(f.yaw)
@@ -394,16 +490,20 @@ function contact(f, target, player) {
   return { type: guarded ? 'graze' : 'hit', player, move }
 }
 
-function resolve(m, { type, player, move }) {
+function resolve(m, { type, player, move }, spec) {
   const f = m.players[player], target = m.players[1 - player]
-  const spec = MOVES[move]
   f.contact = type
   if (type === 'evade') {
     target.evaded = true
+    target.avoided = move
+    target.evadeFrame = target.frame
     m.freeze = Math.max(m.freeze, 3)
     return
   }
-  const damage = type === 'graze' ? Math.round(spec.damage / 4) : spec.damage
+  f.hitDistance = Math.hypot(target.x - f.x, target.z - f.z)
+  f.hitFrame = f.frame
+  const percent = powerPercent[f.profile.power]
+  const damage = Math.round(spec.damage * (type === 'graze' ? 25 : percent) / 100)
   if (!m.training) target.hp = Math.max(0, target.hp - damage)
   if (m.training && player === 0) {
     m.training.lastDamage = damage
@@ -440,7 +540,7 @@ export function step(m, inputs = []) {
   m.ticks++
   const [a, b] = m.players
   if (m.phase === 'intro') {
-    m.players.forEach(advance)
+    for (const f of m.players) advance(f)
     if (m.ticks >= 96) {
       m.phase = 'fight'
       m.ticks = 0
@@ -458,7 +558,7 @@ export function step(m, inputs = []) {
         m.ticks = 0
       } else {
         Object.assign(m, createMatch(m.mode), {
-          round: m.round + 1, players: [fighter(0, a.wins), fighter(1, b.wins)], seed: m.seed,
+          round: m.round + 1, players: [fighter(0, a.profile, a.wins), fighter(1, b.profile, b.wins)], seed: m.seed,
         })
       }
     }
@@ -482,10 +582,11 @@ export function step(m, inputs = []) {
   if (b.action !== 'hurt') a.combo = 0
   if (a.action !== 'hurt') b.combo = 0
   // Compute both contacts before applying hitstun so trades don't favour P1.
-  for (const hit of [contact(a, b, 0), contact(b, a, 1)]) {
+  const strikes = m.players.map(moveSpec)
+  for (const hit of [contact(a, b, 0, strikes[0]), contact(b, a, 1, strikes[1])]) {
     if (!hit) continue
     events.push(hit)
-    resolve(m, hit)
+    resolve(m, hit, strikes[hit.player])
   }
   if (m.training) return events
   m.seconds = Math.ceil(--m.remaining / 60)

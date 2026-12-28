@@ -23,6 +23,7 @@
         <div class="bar"><i></i><em></em></div>
         <div class="portrait"></div>
         <div class="name"><b>1P</b><span></span></div><div class="wins"><i></i><i></i></div>
+        <div class="reserve"><span></span><i><em></em></i><b></b></div>
         <div class="technique"><strong></strong><small></small></div>
         <div class="combo"></div>
       </div>
@@ -30,6 +31,7 @@
         <div class="bar"><i></i><em></em></div>
         <div class="portrait"></div>
         <div class="name"><b id="opponent">CPU</b><span></span></div><div class="wins"><i></i><i></i></div>
+        <div class="reserve"><span></span><i><em></em></i><b></b></div>
         <div class="technique"><strong></strong><small></small></div>
         <div class="combo"></div>
       </div>
@@ -67,12 +69,20 @@
     <h2>选择角色</h2>
     <div id="versus">VS</div>
     <div class="pick">
-      <h3><b>1P</b> <span></span></h3>
+      <h3 class="fighter-name"><b>1P</b> <span></span></h3>
+      <div class="profile">
+        <strong></strong><div>力量 <i></i>　耐力 <i></i></div>
+        <div><span></span><em></em></div><small></small>
+      </div>
       <div class="faces" aria-label="玩家一"></div>
       <p><kbd>A</kbd> <kbd>D</kbd> 选择　<kbd>W</kbd> <kbd>S</kbd> 换行</p>
     </div>
     <div class="pick opponent">
-      <h3><b>CPU</b> <span></span></h3>
+      <h3 class="fighter-name"><b>CPU</b> <span></span></h3>
+      <div class="profile">
+        <strong></strong><div>力量 <i></i>　耐力 <i></i></div>
+        <div><span></span><em></em></div><small></small>
+      </div>
       <div class="faces" aria-label="对手"></div>
       <p><kbd>←</kbd> <kbd>→</kbd> 选择　<kbd>↑</kbd> <kbd>↓</kbd> 换行</p>
       <div id="practice-info">
@@ -85,11 +95,11 @@
   </section>
   <section id="overlay" hidden>
     <div id="commands" hidden>
-      <div class="guide-heading"><h2>招式表</h2><p>＋ 同时按　› 依次输入　/ 二选一</p>
+      <div class="guide-heading"><h2>招式表</h2><p>选当前动作查派生，点下一招继续查　　＋ 同时按　› 依次按　/ 二选一</p>
         <button id="back">返回 <kbd>Esc</kbd></button>
       </div>
       {{commands}}
-      <p>按当前姿势持续接招。桥会自动翻到四点支撑，再接 Rolê。练习室按 T 切换假人。◇ 为游戏设计的衔接。</p>
+      <p>「自动」无需按键，按所列键可提前衔接。其余动作停手后回到 Ginga。　踢击 F / J　闪避 G / K　特技 H / L</p>
     </div>
     <div id="options" hidden>
       <h2></h2><p></p>

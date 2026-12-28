@@ -1,5 +1,9 @@
-import { createMatch, step, followups, defense, MOVES } from './combat.js'
+import { createMatch, step, followups, defense, canSign, MOVES } from './combat.js'
+import { signatures } from './signatures.js'
+import { showSignatures } from './guide.js'
+import { moveNames, signatureKeys, titles, commandKeys } from './moves.js'
 import { stage } from './stage.js'
+import { keys, pressKey, readInput } from './input.js'
 import { roster, columns, nextChoice } from './roster.js'
 import { impact, drawEffects, sound, clearEffects } from './impact.js'
 
@@ -7,26 +11,14 @@ const el = id => document.getElementById(id)
 const picks = [...document.querySelectorAll('.pick')]
 const sides = [...document.querySelectorAll('.side')].map(side => ({
   node:side, hp:side.querySelectorAll('.bar > *'), name:side.querySelector('.name span'),
+  energy:side.querySelector('.reserve em'), amount:side.querySelector('.reserve span'), signature:side.querySelector('.reserve b'),
   move:side.querySelector('.technique strong'), next:side.querySelector('.technique small'),
   wins:side.querySelectorAll('.wins i'), combo:side.querySelector('.combo')
 }))
-const keys = [
-  ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH'],
-  ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
-]
-const titles = {
-  idle:'Ginga',walk:'Ginga',frente:'Meia Lua de Frente',martelo:'Martelo',queixada:'Queixada',
-  armada:'Armada',compasso:'Meia Lua de Compasso',parafuso:'Parafuso',cocorinha:'Cocorinha',
-  lateral:'Esquiva lateral',tras:'Esquiva para trás',baixa:'Esquiva baixa',au:'Aú',
-  presa:'Meia Lua Presa',pulada:'Armada Pulada',batido:'Aú Batido',costas:'Aú de Costas',
-  bananeira:'Bananeira',macaco:'Macaco',rins:'Queda de Rins',ponte:'Ponte · 桥',
-  negativa:'Negativa',role:'Rolê',rasteira:'Rasteira',leao:'Leão · 狮子'
-}
-const nextKeys = [
-  {frente:'F',armada:'W+F',compasso:'S+F',cocorinha:'G',negativa:'A/D+H',au:'H'},
-  {frente:'J',armada:'↑+J',compasso:'↓+J',cocorinha:'K',negativa:'←/→+L',au:'L'}
-]
 const held=new Set(), inputs=[[],[]]
+const nextKeys=keys.map((_,i)=>Object.fromEntries(
+  ['frente','armada','compasso','cocorinha','negativa','au'].map(key=>[key,commandKeys[key][i]])
+))
 const modes=[...document.querySelectorAll('.mode')]
 const music=el('music')
 const tracks=[...music.querySelectorAll('source')]
@@ -103,6 +95,17 @@ function toggleDummy() {
 function setChoice(i,index) {
   choices[i]=index
   const choice=roster[choices[i]]
+  const profile=picks[i].querySelector('.profile'), move=signatures[index]
+  profile.querySelectorAll('i').forEach((node,j)=>{
+    const level=j?move.stamina:move.power
+    node.textContent=level
+    node.style.setProperty('--level',level)
+  })
+  profile.querySelector('strong').textContent=move.title
+  const from=move.trigger==='armada'?'向右闪':moveNames[move.from]
+  profile.querySelector('span').textContent=from+' → '+moveNames[move.to]
+  profile.querySelector('em').textContent=move.condition
+  profile.querySelector('small').textContent=signatureKeys(move,i)
   picks[i].querySelector('span').textContent=choice.name
   picks[i].querySelector('.faces').dataset.position=(index+1)+' / '+roster.length
   picks[i].style.setProperty('--accent',choice.color)
@@ -130,7 +133,7 @@ function makeRoster() {
   })
 }
 function selectFighters(mode) {
-  game=createMatch(mode)
+  game=createMatch(mode,choices)
   game.phase='select'
   el('fight').className=practice()?'training':mode
   el('select').classList.toggle('training',practice())
@@ -149,7 +152,7 @@ function selectFighters(mode) {
 }
 function begin() {
   const resetting=practice() && !selecting()
-  game=createMatch(game.mode)
+  game=createMatch(game.mode,choices)
   if(!resetting) music.currentTime=0
   shake=bank=0
   flashes=[0,0]
@@ -169,10 +172,30 @@ function home() {
   game=null
   menu()
 }
+const moveIndex=[...document.querySelectorAll('#commands [data-view]')]
+function showMove(action) {
+  for(const link of moveIndex) {
+    if(link.dataset.view===action) link.setAttribute('aria-current','true')
+    else link.removeAttribute('aria-current')
+  }
+  for(const page of el('commands').querySelectorAll('.chapter')) {
+    page.classList.toggle('shown',page.dataset.source===action)
+  }
+  el('commands').querySelector('.move-pages').scrollTop=0
+}
+el('commands').addEventListener('click',e=>{
+  const link=e.target.closest('[data-view],[data-next]')
+  if(!link) return
+  e.preventDefault()
+  showMove(link.dataset.view || link.dataset.next)
+})
 function guide() {
   if(panel==='commands') return menu(prior)
   prior=panel
   menu('commands')
+  const players=!game || selecting() ? [] : game.players.slice(0,game.mode==='pvp'?2:1)
+  showSignatures(players.map(f=>f.profile.name))
+  showMove(players.find(f=>MOVES[f.action])?.action || 'ginga')
 }
 
 modes.forEach((b,i)=>{
@@ -209,20 +232,8 @@ el('full').onclick=async()=>{
   else await document.documentElement.requestFullscreen()
 }
 
-// Capture direction at button-down. Two taps between rendered frames must
-// stay separate for rolls, double kicks and buffered branches.
-function direction([left,right,up,down]) {
-  return {dir:Number(held.has(right))-Number(held.has(left)),
-          depth:Number(held.has(down))-Number(held.has(up))}
-}
 function press(code) {
-  if(held.has(code)) return
-  held.add(code)
-  keys.forEach((list,i)=>{
-    const n=list.indexOf(code)
-    if(n===3) inputs[i].push(direction(list))
-    if(n>=4) inputs[i].push({...direction(list),button:['kick','dodge','trick'][n-4]})
-  })
+  pressKey(code,held,inputs)
 }
 window.addEventListener('keydown',e=>{
   const k=e.code
@@ -236,6 +247,13 @@ window.addEventListener('keydown',e=>{
     return
   }
   if(panel) {
+    if(panel==='commands' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) {
+      e.preventDefault()
+      const index=moveIndex.findIndex(link=>link.hasAttribute('aria-current'))
+      const delta={ArrowUp:-2,ArrowDown:2,ArrowLeft:-1,ArrowRight:1}[k]
+      showMove(moveIndex[(index+delta+moveIndex.length)%moveIndex.length].dataset.view)
+      return
+    }
     if(['ArrowDown','ArrowUp'].includes(k)) {
       const entries=[...el('overlay').querySelectorAll('button')].filter(b=>b.offsetWidth)
       const delta=k==='ArrowDown'?1:-1
@@ -299,18 +317,20 @@ for(const b of document.querySelectorAll('[data-key]')) {
 function label(node,value) {
   if(node.textContent!==value) node.textContent=value
 }
-function hint(p,i) {
+function hint(p,i,ready) {
   if(i && game.mode!=='pvp') return p.contact==='graze'?'擦中':''
+  if(ready) return '招牌　'+signatureKeys(p.profile,i).split(' › ').at(-1)+'　'+moveNames[p.profile.to]
+  if(p.feint) return '收膝'
   const links=followups(p), k=nextKeys[i]
   if(p.action==='ponte') return '转入狮子'+(links.cocorinha?'　/　'+k.cocorinha+' 肾跌':'')
   if(p.action==='leao') return '接 Rolê'+(links.negativa?'　/　'+k.negativa+' 低姿':'')
   if(p.action==='rins' && links.au) return k.cocorinha+' 蹲闪　'+k.negativa+' 低姿　'+k.au+' 桥'
-  if(p.action==='negativa' && links.au) return k.frente+' 扫腿　'+k.au+' Rolê　'+k.cocorinha+' 肾跌'
+  if(p.action==='negativa' && links.au) return (links.frente?k.frente+' 扫腿　':'')+k.au+' Rolê　'+k.cocorinha+' 肾跌'
   if(p.evaded && MOVES[links.au]?.damage) return '反击　'+k.au
   const options=Object.keys(k).filter(key=>links[key] && key!=='negativa').map(key=>k[key])
   if(options.length) return (p.contact==='graze'?'擦中　':'可接　')+options.join(' / ')
   const enemy=game.players[1-i], attack=MOVES[enemy.action]
-  if(!attack?.damage || enemy.contact || enemy.frame>attack.end || p.duration) return ''
+  if(!attack?.damage || enemy.feint || enemy.contact || enemy.frame>attack.end || p.duration) return ''
   const {dir,depth,button}=defense(attack)
   const arrows=i?['←','→','↑','↓']:['A','D','W','S']
   const key=dir ? arrows[dir<0?0:1] : depth ? arrows[depth<0?2:3] : ''
@@ -329,8 +349,16 @@ function display() {
     if(p.dummy) return
     const side=sides[i]
     for(const node of side.hp) node.style.transform='scaleX('+p.hp/100+')'
-    label(side.move,titles[p.action] || '')
-    label(side.next,phase==='fight'?hint(p,i):'')
+    const ready=phase==='fight' && (!i || game.mode==='pvp') && canSign(p)
+    if(!i || !game.training) {
+      side.energy.style.transform='scaleX('+p.stamina/p.maxStamina+')'
+      label(side.amount,'耐力 '+Math.floor(p.stamina)+' / '+p.maxStamina)
+      label(side.signature,p.profile.title)
+    }
+    side.node.classList.toggle('ready',ready)
+    side.node.classList.toggle('special',!!p.signature)
+    label(side.move,p.feint?'假动作':titles[p.action] || '')
+    label(side.next,phase==='fight'?hint(p,i,ready):'')
     side.wins.forEach((dot,j)=>dot.classList.toggle('won',j<p.wins))
     label(side.combo,p.combo>1 && phase==='fight'?p.combo+' HITS!':'')
   })
@@ -344,7 +372,7 @@ function display() {
 }
 
 function tick() {
-  const controls=keys.map((list,i)=>inputs[i].shift() || direction(list))
+  const controls=keys.map((list,i)=>readInput(list,held,inputs[i]))
   for(const e of step(game,controls)) {
     if(e.type==='hit') {
       impact(game.players[1-e.player],e.move)

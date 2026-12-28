@@ -44,6 +44,103 @@ function sample(action, t, side) {
   return p
 }
 
+// These transfers start with weight already on the hands. Skip the standing
+// approach, rejoining the capture at its usual contact frame.
+const supportedEntry = { Manteiga:9, carnaval:8, Boneca:9, Corujinha:5, Alma:7, Montanha:8, Reverso:9 }
+
+export function stepsIntoKick(f) {
+  return f.signature?.name==='Vizinho' || f.signature?.name==='Espiã'
+}
+
+function signaturePose(p, f) {
+  const {signature,action,t,side} = f
+  const {name} = signature
+  const move = MOVES[action]
+  const frame = t*move.frames, start = move.start || 10, end = move.end || move.evade
+  const reach = ease(frame/start)*ease((move.frames-frame)/(move.frames-end))
+  const across = (.5-clamp((frame-start)/(end-start)))*reach
+  // Rotate the whole kicking leg about its hip. Fold the knee for short arcs.
+  function swing(i, yaw, pitch=0) {
+    const hip = p[6+i]
+    for (let j=8+i; j<=13; j+=2) {
+      p[j].sub(hip).applyAxisAngle(v(0,1,0),yaw).applyAxisAngle(v(0,0,1),pitch).add(hip)
+    }
+  }
+  function tuck(i, amount) {
+    if (!amount) return
+    const hip = p[6+i], knee = p[8+i], ankle = p[10+i], toe = p[12+i]
+    const offset = hip.clone().sub(ankle)
+    offset.y = 0
+    ankle.addScaledVector(offset,amount)
+    toe.addScaledVector(offset,amount)
+    knee.lerp(hip.clone().lerp(ankle,.5),.8)
+  }
+
+  if (name==='Mascote') swing(0,.48*across,.11*reach)
+  if (name==='Sessenta') swing(0,.57*across)
+  if (name==='Facão') swing(1,-.54*across)
+  if (name==='Lagartixa') swing(1,.48*across)
+  if (name==='Reverso' || name==='Muralha') {
+    const i = name==='Reverso' ? 1 : 0
+    swing(i,(i ? .33 : -.31)*across)
+    tuck(i,.15*reach)
+  }
+  if (name==='Luneta' || name==='Missionária') {
+    swing(0,0,-.11*reach)
+    const leg = p[10].clone().sub(p[6])
+    leg.setLength(Math.max(0,.80-leg.length())*reach)
+    for (const j of [10,12]) p[j].add(leg)
+    p[8].lerp(p[6].clone().lerp(p[10],.5),.88*reach)
+    p[13].sub(p[11]).applyAxisAngle(v(0,1,0),.72*reach).add(p[11])
+  }
+  if (stepsIntoKick(f)) {
+    const step = clamp(frame/5)
+    const foot = name==='Vizinho' ? v(-.26,0,0) : v(0,0,-side*.23)
+    foot.multiplyScalar(1-step)
+    foot.y = .18*Math.sin(Math.PI*step)
+    p[11].add(foot)
+    p[13].add(foot)
+    if (step<1) p[9].lerp(p[7].clone().lerp(p[11],.5),.6)
+    if (name==='Espiã') swing(0,side*.18*reach)
+  }
+  if (name==='Tapa de gata' || name==='Suave') {
+    const lean = name==='Tapa de gata' ? v(-.13,-.06,0) : v(0,-.05,.12*side)
+    for (let i=0; i<8; i++) p[i].addScaledVector(lean,reach)
+  }
+  if (name==='Tchua' || name==='Passarinho') {
+    tuck(name==='Tchua' ? 0 : 1,.25*ease((frame-end)/6))
+  }
+  if (name==='Lampião') tuck(side>0 ? 0 : 1,.25*(1-ease(frame/15)))
+  if (name==='Piripiri' || name==='Ninho' || name==='Montanha') {
+    const low = name==='Montanha' ? .08 : name==='Piripiri' ? .13 : .19
+    for (let j=0; j<8; j++) p[j].y -= low*ease((move.frames-frame)/(move.frames-end))
+    if (name==='Ninho') tuck(1,.24*reach)
+  }
+  if (name==='Águia' || name==='Foguetinho') {
+    // The last foot leaves on frame 14 and lands again on frame 29.
+    const u = clamp((frame-14)/15), flight = 4*u*(1-u)
+    const high = name==='Águia'
+    for (const joint of p) joint.y += (high ? .21 : -.11)*flight
+    if (high) swing(0,0,-.13*flight)
+  }
+  if (name==='Boiadeiro' || name==='Águia') {
+    const load = .11*Math.sin(Math.PI*clamp(frame/11))
+    for (let j=0; j<8; j++) p[j].y -= load
+  }
+  if (name==='Corujinha') swing(0,0,.64*across)
+  if (name==='Boneca') {
+    // Change support from the handstand, leaving the other foot overhead.
+    p[4].lerp(v(.39,.14,.26),1-ease((frame-end)/7))
+    swing(0,0,frame<start ? 1.04-.58*reach : .92*across)
+  }
+  if (name==='carnaval') {
+    const pull = 1-ease(frame/start)
+    p[5].lerp(v(-.25,.14,-.32),pull)
+    p[3].lerp(p[1].clone().lerp(p[5],.5),.92*pull)
+    for (const i of [0,1]) tuck(i,.55*pull)
+  }
+}
+
 // Roll the captured bridge over one hand and foot. Their local coordinates
 // cancel the lateral travel while the free limbs swing over the body.
 function leao(t, side) {
@@ -139,7 +236,19 @@ export function pose(f, time) {
       const contact = MOVES.compasso.start/MOVES.compasso.frames
       if (t<contact) timeInClip = (t+contact)/2
     }
+    const plant = supportedEntry[f.signature?.name]
+    if (plant) {
+      const move = MOVES[action]
+      const contact = move.start ? move.start/move.frames : .28
+      if (t<contact) timeInClip = t+plant/move.frames*(1-t/contact)
+    } else if (stepsIntoKick(f)) {
+      // Plant the extra step before the other foot leaves the floor.
+      const {frames,start} = MOVES.martelo
+      const frame = t*frames
+      if (frame<start) timeInClip = (frame<5 ? frame/5 : 1+(frame-5)*(start-1)/(start-5))/frames
+    }
     const clip = action==='leao' ? leao(t,f.side || 1) : sample(action,timeInClip,f.side)
+    if (f.signature) signaturePose(clip,f)
     // The rig blends a linked move from the actual previous pose. Inserting
     // Ginga here would pull a cartwheel upright before Queda de Rins.
     const entry = f.from ? 1 : ease(t/.16)

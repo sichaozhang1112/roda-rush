@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { pose } from './pose.js'
+import { pose, stepsIntoKick } from './pose.js'
 import { roster } from './roster.js'
 import * as birds from './heads/birds.js'
 import * as mammals from './heads/mammals.js'
@@ -544,7 +544,8 @@ export function fighter(index) {
       started=f.started
     }
     const linked=!!f.from
-    const transition=linked ? 7 : 5
+    // The chasing Martelo plants the first foot before lifting the other.
+    const transition=linked && !stepsIntoKick(f) ? 7 : 5
     if(previous && f.frame<transition && f.action!=='hurt') {
       const blend=linked ? .5+.5*Math.cos(Math.PI*f.frame/transition) : (4-f.frame)*.2
       p.forEach((q,i)=>q.lerp(previous[i],blend))

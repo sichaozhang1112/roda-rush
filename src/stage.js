@@ -214,7 +214,7 @@ export function stage(canvas) {
   function framePlayers(m,dt,shake) {
     if(m.phase==='select') {
       camera.position.set(0,1.3,6.06)
-      camera.lookAt(0,.70,0)
+      camera.lookAt(0,.76,0)
       sky(0,.19)
       return
     }

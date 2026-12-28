@@ -1,8 +1,15 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
+import { renderGuide } from './guide.js'
+import { roster } from '../src/roster.js'
 
 const read = path => readFileSync(path, 'utf8')
-const controls = read('src/controls.html')
+const commands = renderGuide()
+const guideCss = read('src/guide.css')
+const guide = await build({ entryPoints:['src/guide.js'], bundle:true, minify:true, write:false })
+const controls = read('src/controls.html').replace('{{commands}}', commands).replace('{{guideCss}}', guideCss)
+  .replaceAll('{{players}}', roster.map(p=>`<option>${p.name}</option>`).join(''))
+  .replace('{{guideScript}}', () => guide.outputFiles[0].text)
 const result = await build({
   entryPoints: ['src/game.js'], bundle: true, minify: true, write: false, format: 'iife',
   define: { MOTION_CLIPS: read('assets/motion/moves.json') }
@@ -10,7 +17,7 @@ const result = await build({
 const data = (file, type) => 'data:' + type + ';base64,' + readFileSync(file).toString('base64')
 const assets = {
   version: JSON.parse(read('package.json')).version,
-  commands: controls.match(/<article>.*?<\/article>/s)[0],
+  commands, guideCss,
   css: read('src/style.css'), logo: read('assets/images/logo.svg'), script: result.outputFiles[0].text.replaceAll('</script', '<\\/script'),
   title: data('assets/images/faceoff.webp', 'image/webp'), stage: data('assets/images/bahia.webp', 'image/webp'),
   font: data('node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', 'font/woff2'),

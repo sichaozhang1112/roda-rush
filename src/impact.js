@@ -54,7 +54,7 @@ export function sound(type,move) {
 
 function cue(c,project,game,p,i) {
   const move=MOVES[p.action]
-  const attack=move?.damage && (!p.contact || game.freeze) && p.frame<=move.end
+  const attack=move?.damage && !p.feint && (!p.contact || game.freeze) && p.frame<=move.end
   if(!attack) {
     const other=game.players[1-i]
     if((!i && game.mode!=='pvp') || other.duration || !opening(p)) return
@@ -116,7 +116,7 @@ export function drawEffects(c,{project,feet},game,dt) {
   game.players.forEach((p,i)=>{
     const {action,frame}=p
     const move=MOVES[action]
-    if(!move?.damage || frame<move.start-5 || frame>move.end+5) return
+    if(!move?.damage || p.feint || frame<move.start-5 || frame>move.end+5) return
     const low=action==='compasso'||action==='presa'||action==='rasteira'
     const power=move.damage>=15
     const leg=action==='au'?Number(frame>21):Number(['frente','compasso','presa','parafuso','bananeira','macaco','rasteira'].includes(action))

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import clips from '../assets/motion/moves.json' with { type: 'json' }
 import { MOVES } from '../src/combat.js'
+import { signatures } from '../src/signatures.js'
 
 globalThis.MOTION_CLIPS = clips
 const { pose } = await import('../src/pose.js')
@@ -110,5 +111,59 @@ test('the lateral escape leans the torso into the requested direction', () => {
   for (const face of [-1,1]) for (const side of [-1,1]) {
     const p = pose({action:'lateral',t:.5,face,side},0)
     assert.ok(side*(p[0].z+p[1].z)>.4)
+  }
+})
+
+function variant(name, frame, face=1) {
+  const signature = signatures.find(s=>s.name===name)
+  const {from,to:action} = signature
+  return pose({action,from,signature,face,side:face,t:frame/MOVES[action].frames},0)
+}
+
+test('signature arcs keep their sweep direction and show the difference between cover and reach', () => {
+  function arc(name) {
+    const move = signatures.find(s=>s.name===name).to
+    const {start,end} = MOVES[move]
+    const i = move==='compasso' ? 13 : 12
+    return variant(name,end)[i].z-variant(name,start)[i].z
+  }
+  assert.ok(arc('Mascote')>.8 && arc('Muralha')>0 && arc('Muralha')<.4)
+  assert.ok(arc('Facão')<-.95 && arc('Reverso')<0 && arc('Reverso')>-.6)
+  for (const face of [-1,1]) {
+    const step = variant('Vizinho',3,face)
+    assert.ok(step[12].y<.1 && step[13].y>step[12].y+.07)
+    const long = variant('Luneta',13,face), chase = variant('Vizinho',13,face)
+    assert.ok(long[12].x>chase[12].x+.1)
+    assert.ok(long[13].y<.1 && chase[13].y<.1)
+    const low = variant('Piripiri',18,face)
+    assert.ok(low[4].y<.16 && low[13].y<.1 && low[7].y<.65)
+    assert.ok(variant('Ninho',18,face)[13].x<low[13].x-.1)
+  }
+})
+
+test('Águia jumps higher than Foguetinho and both land on the captured support foot', () => {
+  for (const face of [-1,1]) {
+    const high = variant('Águia',21,face), low = variant('Foguetinho',21,face)
+    assert.ok(high[6].y>low[6].y+.3)
+    assert.ok(high[13].y>low[13].y+.3 && low[13].y>.15)
+    for (const name of ['Águia','Foguetinho']) {
+      assert.ok(variant(name,14,face)[13].y<.1)
+      assert.ok(variant(name,29,face)[13].y<.1)
+    }
+  }
+})
+
+test('inverted signatures keep hand support through the transfer and Boneca cuts down on one hand', () => {
+  for (const face of [-1,1]) {
+    for (let frame=0; frame<=10; frame++) {
+      for (const name of ['Manteiga','carnaval']) {
+        const p = variant(name,frame,face)
+        assert.ok(p[4].y<.16 && p[5].y<.16,name)
+      }
+      assert.ok(variant('Montanha',frame,face)[4].y<.16)
+    }
+    const start = variant('Boneca',10,face), end = variant('Boneca',17,face)
+    assert.ok(start[4].y<.16 && end[4].y<.16 && end[5].y>.4)
+    assert.ok(start[12].y-end[12].y>.6 && end[13].y>1.7)
   }
 })
