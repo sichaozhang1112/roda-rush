@@ -4,36 +4,36 @@ import { createMatch, followups, opening, step } from '../src/combat.js'
 import { keys, pressKey, readInput } from '../src/input.js'
 import { superWindow } from '../src/supers.js'
 
-// Third edition, p. 9. Exercise the published keys independently of the engine's route table.
+// Exercise both keyboards independently of the engine's route table.
 const routes = [
-  ['Mascote', '日蚀', 46, 'W F W+F G S+F', '↑ J ↑+J K ↓+J', 'walk frente armada feint'],
-  ['Suave', '虎尾回马', 48, 'S W+G A+G A+F', '↓ ↑+K →+K →+J', 'walk lateral tras'],
-  ['Vizinho', '追月', 47, 'D D+F D+G D+F', '← ←+J ←+K ←+J', 'walk martelo baixa'],
-  ['Espiã', '盲侧', 51, 'W D+F G W+G', '↑ ←+J K ↑+K', 'walk martelo feint'],
-  ['Corujinha', '飞身十字固', 55, 'D D+F G W+H', '← ←+J K ↑+L', 'walk martelo feint'],
-  ['Sessenta', '第六十拍', 52, 'A A+F G W+F', '→ →+J K ↑+J', 'walk queixada feint'],
-  ['Tchua', '回声', 50, 'A+G W+G A+F', '→+K ↑+K →+J', 'tras lateral'],
-  ['Cochilo', '再睡五分钟', 54, 'G A+H G H A+F', 'K →+L K L →+J', 'cocorinha negativa rins ponte'],
-  ['Montanha', '山崩', 58, 'D S+F G D+H', '← ↓+J K ←+L', 'walk compasso feint'],
-  ['Boiadeiro', '一线破阵', 51, 'D G D+G D+F', '← K ←+K ←+J', 'walk cocorinha baixa'],
-  ['Reverso', '逆潮', 50, 'S W+F G S+H', '↓ ↑+J K ↓+L', 'walk armada feint'],
-  ['Luneta', '一寸穿云', 56, 'A A+G G F', '→ →+K K J', 'walk tras cocorinha'],
-  ['Lagartixa', '贴地风车', 48, 'S D+H H F', '↓ ←+L L J', 'walk negativa role'],
-  ['Foguetinho', '三级点火', 49, 'S D+F D+G W+F', '↓ ←+J ←+K ↑+J', 'walk parafuso baixa'],
-  ['Tapa de gata', '猫爪回勾', 46, 'F A+G A+F', 'J →+K →+J', 'frente tras'],
-  ['Passarinho', '三点水', 44, 'H H H D+F', 'L L L ←+J', 'au role au'],
-  ['Facão', '背鳍破浪', 50, 'W W+G S+F A+F', '↑ ↑+K ↓+J →+J', 'walk lateral compasso'],
-  ['Ninho', '破壳', 52, 'G D+H G D+F', 'K ←+L K ←+J', 'cocorinha negativa rins'],
-  ['Minha Velha', '请坐', 55, 'A D+G G A+F', '→ ←+K K →+J', 'walk baixa cocorinha'],
-  ['Missionária', '长弓', 48, 'W A+G D+F', '↑ →+K ←+J', 'walk tras'],
-  ['Águia', '鹰落', 54, 'S D+F H S+F', '↓ ←+J L ↓+J', 'walk parafuso au'],
-  ['Lampião', '空帽计', 52, 'A+F G D+H', '→+J K ←+L', 'queixada feint'],
-  ['Alma', '月下换影', 46, 'A+H H H W+F', '→+L L L ↑+J', 'negativa role au'],
-  ['Muralha', '城门落闩', 56, 'G A+G G D+F', 'K →+K K ←+J', 'cocorinha tras cocorinha'],
-  ['Manteiga', '黄油溜冰场', 45, 'S+H G H A+G', '↓+L K L →+K', 'rasteira rins ponte'],
-  ['Boneca', '八音盒', 48, 'D+G H W+F', '←+K L ↑+J', 'baixa bananeira'],
-  ['carnaval', '压轴大巡游', 49, 'H G G H W+F', 'L K K L ↑+J', 'au rins cocorinha macaco'],
-  ['Piripiri', '辣椒三响', 44, 'D F F D+F', '← J J ←+J', 'walk frente presa'],
+  ['Mascote', '日蚀', 46, 'A F A+F G D+F', '→ J →+J K ←+J', 'walk frente armada feint'],
+  ['Suave', '虎尾回马', 48, 'D A+G S+G S+F', '← →+K ↓+K ↓+J', 'walk lateral tras'],
+  ['Vizinho', '追月', 47, 'W W+F W+G W+F', '↑ ↑+J ↑+K ↑+J', 'walk martelo baixa'],
+  ['Espiã', '盲侧', 51, 'A W+F G A+G', '→ ↑+J K →+K', 'walk martelo feint'],
+  ['Corujinha', '飞身十字固', 55, 'W W+F G A+H', '↑ ↑+J K →+L', 'walk martelo feint'],
+  ['Sessenta', '第六十拍', 52, 'S S+F G A+F', '↓ ↓+J K →+J', 'walk queixada feint'],
+  ['Tchua', '回声', 50, 'S+G A+G S+F', '↓+K →+K ↓+J', 'tras lateral'],
+  ['Cochilo', '再睡五分钟', 54, 'G S+H G H S+F', 'K ↓+L K L ↓+J', 'cocorinha negativa rins ponte'],
+  ['Montanha', '山崩', 58, 'W D+F G W+H', '↑ ←+J K ↑+L', 'walk compasso feint'],
+  ['Boiadeiro', '一线破阵', 51, 'W G W+G W+F', '↑ K ↑+K ↑+J', 'walk cocorinha baixa'],
+  ['Reverso', '逆潮', 50, 'D A+F G D+H', '← →+J K ←+L', 'walk armada feint'],
+  ['Luneta', '一寸穿云', 56, 'S S+G G F', '↓ ↓+K K J', 'walk tras cocorinha'],
+  ['Lagartixa', '贴地风车', 48, 'D W+H H F', '← ↑+L L J', 'walk negativa role'],
+  ['Foguetinho', '三级点火', 49, 'D W+F W+G A+F', '← ↑+J ↑+K →+J', 'walk parafuso baixa'],
+  ['Tapa de gata', '猫爪回勾', 46, 'F S+G S+F', 'J ↓+K ↓+J', 'frente tras'],
+  ['Passarinho', '三点水', 44, 'H H H W+F', 'L L L ↑+J', 'au role au'],
+  ['Facão', '背鳍破浪', 50, 'A A+G D+F S+F', '→ →+K ←+J ↓+J', 'walk lateral compasso'],
+  ['Ninho', '破壳', 52, 'G W+H G W+F', 'K ↑+L K ↑+J', 'cocorinha negativa rins'],
+  ['Minha Velha', '请坐', 55, 'S W+G G S+F', '↓ ↑+K K ↓+J', 'walk baixa cocorinha'],
+  ['Missionária', '长弓', 48, 'A S+G W+F', '→ ↓+K ↑+J', 'walk tras'],
+  ['Águia', '鹰落', 54, 'D W+F H D+F', '← ↑+J L ←+J', 'walk parafuso au'],
+  ['Lampião', '空帽计', 52, 'S+F G W+H', '↓+J K ↑+L', 'queixada feint'],
+  ['Alma', '月下换影', 46, 'S+H H H A+F', '↓+L L L →+J', 'negativa role au'],
+  ['Muralha', '城门落闩', 56, 'G S+G G W+F', 'K ↓+K K ↑+J', 'cocorinha tras cocorinha'],
+  ['Manteiga', '黄油溜冰场', 45, 'D+H G H S+G', '←+L K L ↓+K', 'rasteira rins ponte'],
+  ['Boneca', '八音盒', 48, 'W+G H A+F', '↑+K L →+J', 'baixa bananeira'],
+  ['carnaval', '压轴大巡游', 49, 'H G G H A+F', 'L K K L →+J', 'au rins cocorinha macaco'],
+  ['Piripiri', '辣椒三响', 44, 'W F F W+F', '↑ J J ↑+J', 'walk frente presa'],
 ]
 
 function run(m, ticks, inputs) {
@@ -98,7 +98,7 @@ function start(m, player = 0) {
 }
 
 // Supply the invitation's matching attack from the other keyboard.
-const counters = { Tchua: ['W+F', '↑+J'], Cochilo: ['H', 'L'], 'Minha Velha': ['D+F', '←+J'] }
+const counters = { Tchua: ['A+F', '→+J'], Cochilo: ['H', 'L'], 'Minha Velha': ['W+F', '↑+J'] }
 
 for (const [index, [fighter, name, damage]] of routes.entries()) {
   test(fighter + ' can land ' + name + ' on both sides and retry after a hit or miss', () => {
@@ -134,7 +134,7 @@ for (const [index, [fighter, name, damage]] of routes.entries()) {
   })
 }
 
-test('each final command has eight live ticks, excluding hitstop, and cannot be stored after the window', () => {
+test('each final command has eighteen live ticks, excluding hitstop, and cannot be stored after the window', () => {
   for (const [index, [fighter]] of routes.entries()) {
     const m = match(index), f = m.players[0]
     const last = prefix(m)
@@ -144,7 +144,7 @@ test('each final command has eight live ticks, excluding hitstop, and cannot be 
       if (!m.freeze) ticks++
       step(m)
     }
-    assert.equal(ticks, 8, fighter)
+    assert.equal(ticks, 18, fighter)
     tap(m, 0, last)
     for (let i = 0; i < 20; i++) {
       step(m)
@@ -155,15 +155,15 @@ test('each final command has eight live ticks, excluding hitstop, and cannot be 
 
 test('the final pose alone, a wrong direction, or a flurry of unperformed inputs cannot launch a super', () => {
   for (const sequence of [
-    ['D+F', 'G', 'W+H'],
-    ['D', 'D+F', 'G', 'S+H'],
+    ['W+F', 'G', 'A+H'],
+    ['W', 'W+F', 'G', 'D+H'],
   ]) {
     const m = match(4)
     for (const chord of sequence) tap(m, 0, chord)
     assert.notEqual(m.players[0].action, 'super')
   }
   const m = match(27)
-  for (const chord of ['D', 'F', 'F', 'D+F']) tap(m, 0, chord)
+  for (const chord of ['W', 'F', 'F', 'W+F']) tap(m, 0, chord)
   run(m, 40)
   assert.notEqual(m.players[0].action, 'super')
 })
@@ -171,13 +171,13 @@ test('the final pose alone, a wrong direction, or a flurry of unperformed inputs
 test('waiting for overlapping fingers does not invent a prior forward step', () => {
   const m = match(4)
   const held = new Set(), queue = [[],[]]
-  pressKey('KeyD',held,queue)
+  pressKey('KeyW',held,queue)
   pressKey('KeyF',held,queue)
   for (let i=0;i<6;i++) step(m,[readInput(keys[0],held,queue[0],m.players[0])])
   assert.equal(m.players[0].action,'martelo')
   tap(m,0,'G')
   assert.equal(m.players[0].feint,true)
-  tap(m,0,'W+H')
+  tap(m,0,'A+H')
   assert.equal(m.players[0].action,'au','without a prior step the trick is an ordinary feint exit')
 })
 
@@ -185,7 +185,7 @@ test('the last legal beat wins over the automatic transition from the bridge', (
   for (const i of [0,1]) {
     const m=match(24,i), actor=m.players[i]
     const last=prefix(m,i)
-    until(m,()=>actor.frame===21)
+    until(m,()=>actor.elapsed===31)
     assert.ok(superWindow(actor))
     const skip=structuredClone(m)
     step(skip)
@@ -200,25 +200,25 @@ test('returning to Ginga or getting hit breaks the prefix even when the next pos
   for (const interrupt of [false, true]) {
     const m = match(4)
     const f = m.players[0]
-    tap(m, 0, 'D')
-    tap(m, 0, 'D+F')
+    tap(m, 0, 'W')
+    tap(m, 0, 'W+F')
     if (interrupt) {
       tap(m, 1, 'J')
       until(m, () => f.action === 'hurt')
     }
     until(m, () => !f.duration)
     assert.equal(f.routeStep, 0)
-    tap(m, 0, 'D+F')
+    tap(m, 0, 'W+F')
     run(m, 4)
     tap(m, 0, 'G')
     assert.equal(superWindow(f), false)
-    tap(m, 0, 'W+H')
+    tap(m, 0, 'A+H')
     assert.notEqual(f.action, 'super')
   }
 })
 
 test('Sessenta must wait through the first part of the feint, and can still act on the final tick', () => {
-  for (const tick of [5, 6, 13]) {
+  for (const tick of [5, 6, 23]) {
     const m = match(5), f = m.players[0]
     const last = prefix(m)
     until(m, () => f.retract === tick)
@@ -298,7 +298,7 @@ test('a retreat, sidestep or crouch beats Vizinho’s grab and the solo roll lea
     run(m, 10)
     if (escape === 'crouch') tap(m, 1-player, player ? 'G' : 'K')
     else {
-      const key = escape === 'retreat' ? (player ? 'A' : '→') : (player ? 'W' : '↑')
+      const key = escape === 'retreat' ? (player ? 'S' : '↓') : (player ? 'A' : '→')
       for (let i = 0; i < 16; i++) tap(m, 1-player, key)
     }
     until(m, () => f.frame === 27)
@@ -307,7 +307,7 @@ test('a retreat, sidestep or crouch beats Vizinho’s grab and the solo roll lea
     const distance = Math.hypot(f.x - target.x, f.z - target.z)
     assert.equal(distance > move.reach, escape === 'retreat', escape)
     if (escape === 'crouch') {
-      stepOut(m, 1-player, player ? 'D' : '←')
+      stepOut(m, 1-player, player ? 'W' : '↑')
       assert.equal(f.action, 'super')
       tap(m, 1-player, player ? 'F' : 'J')
       run(m, 19)
@@ -339,7 +339,7 @@ test('Corujinha can be ducked and punished, and can retry immediately after a hi
   run(m, 10)
   tap(m, 1, 'K')
   until(m, () => f.frame === 27)
-  stepOut(m, 1, '←')
+  stepOut(m, 1, '↑')
   assert.equal(target.hp, 100)
   assert.equal(f.action, 'super')
   tap(m, 1, 'J')
@@ -354,7 +354,7 @@ test('Corujinha can be ducked and punished, and can retry immediately after a hi
 })
 
 test('counter poses require a committed kick at the right height during the invitation', () => {
-  for (const [index, answer, wrong] of [[6, '↑+J', 'L'], [7, 'L', '↑+J'], [18, '←+J', '↓+L']]) {
+  for (const [index, answer, wrong] of [[6, '→+J', 'L'], [7, 'L', '→+J'], [18, '↑+J', '←+L']]) {
     for (const response of [answer, wrong, null]) {
       const m = match(index)
       const [f, target] = m.players
@@ -397,12 +397,12 @@ test('both passes are evadable on the same side when the defender steps back ont
     const m = match(12,player)
     const f = m.players[player], target = m.players[1-player]
     const move = start(m,player)
-    const dodge = player ? 'S+G' : '↓+K'
+    const dodge = player ? 'D+G' : '←+K'
     run(m,move.start-5)
     tap(m,1-player,dodge)
     until(m,()=>target.evaded)
     until(m,()=>f.frame===52)
-    stepOut(m,1-player,player ? 'W' : '↑')
+    stepOut(m,1-player,player ? 'A' : '→')
     run(m,14,{[1-player]:{depth:-1}})
     until(m,()=>f.frame===77)
     tap(m,1-player,dodge)

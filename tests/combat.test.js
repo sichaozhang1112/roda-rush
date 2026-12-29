@@ -145,7 +145,7 @@ test('Armada can continue past three hits but the other player can answer the fo
     step(m, {[i]: up})
     assert.deepEqual(followups(m.players[i]), {})
     const events = run(m, 28)
-    for (const [input, delay] of [[kick, 20], [up, 24]]) {
+    for (const [input, delay] of [[kick, 28], [up, 26]]) {
       assert.ok(m.freeze > 0)
       const time = m.remaining
       step(m, {[i]: input})
@@ -234,7 +234,7 @@ test('Queda de Rins can repeatedly change low support but cannot jump straight t
     }
     run(m, 10)
     step(m, {[i]: trick})
-    assert.deepEqual(run(m, 60).map(e => e.move), ['ponte','leao','role'])
+    assert.deepEqual(run(m, 75).map(e => e.move), ['ponte','leao','role'])
     assert.equal(f.from, 'leao')
     step(m, {[i]: dodge})
     assert.equal(f.from, 'role')
@@ -283,8 +283,8 @@ test('the CPU spends more time probing in Ginga than attacking a stationary oppo
 })
 
 test('waiting for an opening and confirming hits beats mashing the same kick against the CPU', () => {
-  function fight(seed, timed) {
-    const m = createMatch('cpu')
+  function fight(seed, timed, level) {
+    const m = createMatch('cpu',undefined,level)
     m.seed = seed
     const [player, cpu] = m.players
     run(m, 96)
@@ -294,17 +294,27 @@ test('waiting for an opening and confirming hits beats mashing the same kick aga
       step(m, [approach ? { dir: 1 } : attack ? kick : {}])
     }
     assert.equal(m.phase, 'finish')
-    return m.winner === 0
+    return { won:m.winner===0, ticks:3600-m.remaining }
   }
   // Same approach, kick and six-tick input cadence. Only the decision to
   // hold off changes. Allow individual losses against different CPU choices.
   let timed = 0, mashed = 0
   const rounds = 64
   for (let seed = 257; seed < 257 + rounds; seed++) {
-    if (fight(seed, false)) mashed++
-    if (fight(seed, true)) timed++
+    if (fight(seed, false, 1).won) mashed++
+    if (fight(seed, true, 1).won) timed++
   }
   assert.ok(timed > rounds/2 && mashed < rounds/2, `timed ${timed}, mashed ${mashed}`)
+
+  // Slow practice deliberately leaves time to interrupt. Both styles may
+  // now win, but reading openings should still finish rounds faster.
+  let saved = 0
+  for (let seed = 257; seed < 257 + rounds; seed++) {
+    const patient = fight(seed,true,0)
+    assert.ok(patient.won)
+    saved += fight(seed,false,0).ticks - patient.ticks
+  }
+  assert.ok(saved > 0)
 })
 
 test('CPU can close out two rounds, ignores P2 controls and stops when the match is over', () => {
@@ -362,7 +372,7 @@ test('training starts at kicking distance, uses real hitstop and remembers the l
   assert.equal(m.phase, 'fight')
   assert.deepEqual(m.training, { lastDamage: 0, comboDamage: 0, best: 0 })
   step(m, [kick])
-  assert.deepEqual(run(m, MOVES.frente.start), [{ type: 'hit', player: 0, move: 'frente' }])
+  assert.deepEqual(run(m, 18), [{ type: 'hit', player: 0, move: 'frente' }])
   assert.equal(dummy.action, 'hurt')
   assert.equal(dummy.duration, MOVES.frente.stun)
   assert.equal(m.freeze, MOVES.frente.stop)
@@ -378,7 +388,7 @@ test('training starts at kicking distance, uses real hitstop and remembers the l
   assert.equal(p.combo, 0)
   run(m, p.duration - p.frame)
   step(m, [down])
-  run(m, MOVES.compasso.start - 1)
+  run(m, 17)
   assert.equal(m.training.comboDamage, 21)
   step(m)
   assert.deepEqual(m.training, { lastDamage: 15, comboDamage: 15, best: 2 })

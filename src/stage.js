@@ -2,7 +2,6 @@ import * as T from 'three'
 import { battleCamera, battleFov } from './battle-camera.js'
 import { fighter } from './fighter.js'
 import { dummy } from './dummy.js'
-import { MOVES } from './combat.js'
 import { roster } from './roster.js'
 import { victoryDetails } from './victory.js'
 import { createArena } from './terraces.js'
@@ -301,67 +300,25 @@ export function stage(canvas,player=0) {
     band.update(beat)
     crowd.update(beat,cheer)
   }
-  let x=0, z=0, yaw=0, distance=5, lift=0, room=0, time=0, split=false
-  function framePlayers(m,dt,shake,battle) {
-    if(battle) {
-      const {angle,tilt}=follow(m,player,dt,shake)
-      sky(angle-1,venue ? .308+(tilt-.28)*.5 : tilt,venue)
-      return angle
-    }
+  let time=0, split=false, lastPlayers
+  function framePlayers(m,dt,shake) {
     if(m.phase==='select') {
       camera.position.set(0,1.3,6.06)
       camera.lookAt(0,.76,0)
       sky(0,venue ? .26 : .19,venue)
       return 0
     }
-    // Training keeps the side view and reserves space for the move list.
-    const [a,b]=m.players
-    const span=Math.hypot(b.x-a.x,b.z-a.z)
-    const axis=Math.atan2(b.z-a.z,b.x-a.x)
-    const snap=m.ticks<=6
-    const smooth=snap ? 1 : 1-Math.exp(-dt*11)
-    // Follow the shortest turn across the +/-pi seam. Bound lag so rapid
-    // opposing sidesteps cannot put one player directly behind the other.
-    const lag=Math.atan2(Math.sin(yaw-axis),Math.cos(yaw-axis))*Math.exp(-dt*18)
-    yaw=snap ? axis : axis+T.MathUtils.clamp(lag,-.16,.16)
-    const moon=m.players.find(f=>f.action==='super' && f.superMove.fighter==='Vizinho')
-    const profile=moon ? T.MathUtils.smoothstep(moon.frame,0,26)*(1-T.MathUtils.smoothstep(moon.frame,moon.duration-15,moon.duration)) : 0
-    const angle=yaw+view-.17*profile
-    const rightX=Math.cos(angle), rightZ=Math.sin(angle)
-    const special=m.players.some(f=>f.action==='super')
-    // Only the student's moves open a branch list. In a narrow court keep
-    // the ordinary stance close, leaving extra space for airborne finishers.
-    const choosing=MOVES[m.players[m.student].action]
-    room+=((choosing ? 1 : 0)-room)*smooth
-    const padding=split ? (special ? 2.78 : 1.82) : 2.36
-    const zoom=Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+padding)/(camera.aspect*.62))
-    const diving=m.players.some(f=>f.superMove?.fighter==='Águia')
-    const inverted=split && m.players.some(f=>f.action==='bananeira' || f.action==='batido')
-    const height=diving ? .47 : special || inverted ? .28 : Math.max(a.y,b.y)*.52
-    lift+=(height-lift)*smooth
-    distance+=(zoom+lift*1.5+.65*room-distance)*smooth
-    // Offset the focal point for perspective magnification of the nearer player.
-    const bias=-span*span*Math.sin(2*(angle-axis))/(8*distance)
-    x+=((a.x+b.x)/2+bias*rightX-x)*smooth
-    z+=((a.z+b.z)/2+bias*rightZ-z)*smooth
-    const rise=1.47+.10*Math.max(0,span-2.5)-.29*profile
-    const target=.88+lift-.24*room
-    const kick=shake*(Math.random()-.5)
-    camera.position.set(x-distance*rightZ,target+rise,z+distance*rightX)
-    camera.lookAt(x+kick*rightX,target+shake*(Math.random()-.5),z+kick*rightZ)
-    const tilt=Math.atan2(rise,distance)
-    sky(angle-view+(x*rightX+z*rightZ)*.035,venue ? .308+(tilt-.28)*.5 : tilt,venue)
+    const {angle,tilt}=follow(m,player,dt,shake)
+    sky(angle-1,venue ? .308+(tilt-.28)*.5 : tilt,venue)
     return angle
   }
 
-  let lastPlayers
   function render(m,dt,shake=0,flashes=[0,0],cheer=0) {
     if(!fighters.length) setFighters([0,1])
     const width=canvas.clientWidth,height=canvas.clientHeight
     split=width<height
     const ratio=Math.min(devicePixelRatio,split?1.25:1.6)
-    const battle=m.phase!=='select' && !m.training
-    const fov=battle ? battleFov(split) : 35
+    const fov=m.phase==='select' ? 35 : battleFov(split)
     if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)||camera.fov!==fov) {
       camera.fov=fov
       renderer.setSize(Math.round(width*ratio),Math.round(height*ratio),false)
@@ -372,10 +329,10 @@ export function stage(canvas,player=0) {
       camera.updateProjectionMatrix()
     }
     // Both battle views start their cosmetic clocks on the same frame.
-    if(battle && lastPlayers!==m.players) time=beat=0
+    if(m.phase!=='select' && lastPlayers!==m.players) time=beat=0
     lastPlayers=m.players
     if(!m.freeze) time+=dt
-    const angle=framePlayers(m,dt,shake,battle)
+    const angle=framePlayers(m,dt,shake)
     camera.updateMatrixWorld()
     audience(angle,dt,cheer)
     fighters.forEach((model,i)=>{
@@ -403,5 +360,5 @@ export function stage(canvas,player=0) {
     const p=v(x,y,z).project(camera)
     return [(p.x+1)*(split ? 400 : 800),(1-p.y)*450]
   }
-  return {render,project,feet,setFighters,setVenue,portraits,dummyPortrait}
+  return {render,project,feet,player,setFighters,setVenue,portraits,dummyPortrait}
 }

@@ -81,9 +81,9 @@ test('the lion needs an actual feint and a delayed final press, never a queued f
   assert.equal(superWindow(f), false)
   f.feint = true
   trackFeint(f)
-  for (let t = 1; t <= 14; t++) {
+  for (let t = 1; t <= 24; t++) {
     f.retract = t
-    assert.equal(superInput(f, {...kick, depth:-1}), t >= 6 && t < 14)
+    assert.equal(superInput(f, {...kick, depth:-1}), t >= 6 && t < 24)
   }
   f.retract = 9
   f.pending = [kick]

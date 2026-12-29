@@ -71,7 +71,7 @@ function bicycle(t) {
   for (const i of [0,1]) {
     const s = i ? -1 : 1
     const offset = t+(i?9:0)
-    const drive = beat(offset,8,9)*(i ? .42 : 1)
+    const drive = i ? .42*beat(offset,8,9) : ease((offset+11)/6)*ease(1-offset/9)
     const ankle = v(.12-.24*air,.09+.55*air,s*.16)
     ankle.lerp(v(1.01,1.23,.22*Math.sin(offset*.3)),drive)
     foot(p,i,ankle,v(.96,.19*drive,.12*s),v(.06,.07,s*.035))
@@ -150,7 +150,7 @@ export function kickPose(f,sample) {
     const bird = fighter==='Tchua'
     const recover = ease((t-28)/12)
     const p = bird ? stance(0,.75,.09,0) : clip('ponte',.45+.55*recover)
-    const answer = f.countered ? ease(t/12)*ease((20-t)/5) : 0
+    const answer = f.countered ? ease(t/(bird?12:7))*ease((20-t)/5) : 0
     const hook = f.countered ? beat(t-23,6,12) : 0
     const power = answer+hook
     if (bird) {

@@ -106,7 +106,7 @@ function prepare(index, player, valid) {
   } else {
     const side = source === 'tras' ? -forward : forward
     const [attack, response] = {
-      lateral: [{ ...kick, dir: -forward }, { ...dodge, depth: 1 }],
+      lateral: [{ ...kick, dir: -forward }, { ...dodge, depth: -1 }],
       precise: [trick, dodge], cocorinha: [trick, dodge],
       mirror: [valid ? armada : kick, { ...dodge, dir: 1 }],
     }[source] || [side > 0 ? kick : compasso, { ...dodge, dir: side }]
@@ -250,7 +250,7 @@ test('any fighter can withdraw a kick early for free, but only the fox can drop 
     step(m, [dodge])
     assert.ok(f.feint)
     assert.equal(canSign(f), name === 'Lampião')
-    run(m, 14)
+    until(m, () => !f.feint)
     assert.equal(canSign(f), false)
     run(m, 30)
     assert.equal(target.hp, 100)
@@ -281,6 +281,8 @@ test('Vizinho cannot reuse the signature after landing another Frente until retu
   const [f] = m.players
   step(m, [signature])
   until(m, () => f.signature && f.contact === 'hit')
+  // The slower follow-up can outlast hitstun. Confirm the next Ginga opening.
+  until(m, () => opening(m.players[1]))
   step(m, [kick])
   until(m, () => f.action === 'frente' && f.contact === 'hit')
   assert.equal(f.signed, true)
@@ -307,4 +309,33 @@ test('a new round preserves the fighters and the score while resetting health an
   assert.equal(m.round, 2)
   assert.deepEqual(m.players.map(f => [f.profile.name, f.stamina]), [['Montanha', 60], ['Ninho', 100]])
   assert.deepEqual(m.players.map(f => [f.hp, f.wins, f.signed]), [[100, 1, false], [100, 0, false]])
+})
+
+test('even a last-frame hit leaves eighteen live ticks to confirm the signature', () => {
+  for (const [index,input,move] of [[0,kick,'frente'],[9,{...kick,dir:1},'martelo'],[15,trick,'au'],[24,sweep,'rasteira']]) {
+    const m = match(index,0,0), [f,target] = m.players
+    until(m, () => opening(target))
+    step(m,[input])
+    until(m, () => f.frame === MOVES[move].end-1)
+    assert.equal(f.contact,'')
+    target.x = f.x+1.12
+    step(m)
+    assert.equal(f.contact,'hit',move)
+    run(m,m.freeze+17)
+    assert.ok(canSign(f),move)
+    step(m,[signature])
+    assert.ok(f.signature,move)
+  }
+})
+
+test('a late successful dodge preserves the counter without extending the dodge itself', () => {
+  const m = match(18,0), [f] = m.players
+  step(m,[{},kick])
+  step(m,[{...dodge,dir:1}])
+  until(m, () => f.evaded)
+  assert.equal(f.evadeFrame,MOVES.baixa.evade)
+  run(m,m.freeze+17)
+  assert.ok(canSign(f))
+  step(m)
+  assert.equal(canSign(f),false)
 })

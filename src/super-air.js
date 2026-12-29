@@ -133,9 +133,11 @@ function bicycle(t,low) {
   const p = body(.12,.76+(low ? .14 : .54)*jump,.2+.4*jump)
   for (let i=0; i<2; i++) {
     const s = i ? -1 : 1, beat = t-i*14
-    const kick = i && low ? 0 : ease((beat+9)/9)*ease((12-beat)/9)
+    // Finish extending before the low kick sweeps through the target.
+    const load = low ? ease((beat+14)/8) : ease((beat+9)/9)
+    const kick = i && low ? 0 : load*ease((12-beat)/9)
     const ankle = v(-.10*s,.09+.56*jump,s*.22)
-    const yaw = -.44+.88*ease((beat+5)/13)
+    const yaw = -.44+.88*ease((beat+(low?7:5))/13)
     const extension = arc(yaw, low ? 1.05 : 1.42,.80).add(v(.12,0,0))
     foot(p,i,ankle.lerp(extension,kick),arc(yaw,0,.19))
     hand(p,i,p[i].clone().add(v(.21-.57*kick,.08-.29*kick,s*.23)))

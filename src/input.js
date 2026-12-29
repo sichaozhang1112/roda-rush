@@ -6,9 +6,12 @@ export const keys = [
   ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL']
 ]
 
-function direction([left,right,up,down], held) {
-  return { dir: Number(held.has(right)) - Number(held.has(left)),
-           depth: Number(held.has(down)) - Number(held.has(up)) }
+// Both cameras look toward the opponent. Convert movement and every sampled
+// chord to the common fight axes before resolving rolls or super routes.
+function direction(list, held) {
+  const [left,right,up,down] = list
+  const axis = (a,b) => list === keys[0] ? held.has(a) - held.has(b) : held.has(b) - held.has(a)
+  return { dir: axis(up,down), depth: axis(right,left) }
 }
 
 // Sample each tap on press, even when several arrive between rendered frames.
@@ -17,14 +20,15 @@ export function pressKey(code, held, inputs) {
   held.add(code)
   keys.forEach((list,i) => {
     const n = list.indexOf(code)
-    if (n < 3) return
+    // Only the first stroke of Parafuso (D / ←) needs its own tap.
+    if (n < 4 && n !== 1-i) return
     const queue = inputs[i], input = direction(list, held)
-    if (n === 3) return queue.push(input)
+    if (n < 4) return queue.push(input)
     const button = ['kick','dodge','trick'][n-4]
     if (button !== 'dodge' && held.has(list[n === 4 ? 6 : 4])) {
       const first = queue.findLastIndex(entry => entry.button)
       if (queue[first]?.button === (button === 'kick' ? 'trick' : 'kick')) {
-        // A queued down stroke belongs to this chord, not a later roll.
+        // A queued sidestep belongs to this chord, not a later roll.
         const start = first > 0 && !queue[first-1].button ? first-1 : first
         queue.splice(start, queue.length - start, { ...input, button: 'signature' })
         return
@@ -35,10 +39,13 @@ export function pressKey(code, held, inputs) {
 }
 
 export function readInput(list, held, queue, fighter) {
-  // A down press in a planted stance selects the branch. It cannot start
-  // a Parafuso roll or count as a separate step out ahead of that chord.
-  if (fighter && !queue[0]?.button && queue[1]?.button &&
-      (fighter.hold || (!queue[1].dir && canCancel(fighter)))) queue.shift()
+  // A lateral chord must fire as quickly on either side. Keep a separate
+  // sidestep for a roll into forward + kick, except in a planted stance.
+  const [stroke,chord] = queue
+  if (stroke && !stroke.button && chord?.button) {
+    const lateral = !chord.dir && (chord.depth === stroke.depth || (fighter && canCancel(fighter)))
+    if (fighter?.hold || lateral) queue.shift()
+  }
   const next = queue[0]
   if (!next) return direction(list, held)
   const command = next.button ? next : queue[1]
@@ -58,16 +65,4 @@ export function readInput(list, held, queue, fighter) {
   }
   if (next.wait) delete next.wait
   return queue.shift()
-}
-
-// Keep the physical keys for chords, rolls and super routes. Only walking and
-// weight shifts use the local player's forward and right axes in battle.
-export function readPlayerInput(match, player, held, queue) {
-  const fighter = match.players[player]
-  const input = readInput(keys[player], held, queue, fighter)
-  if (match.training) return input
-  return { ...input, movement: {
-    dir: -input.depth * fighter.face,
-    depth: input.dir * fighter.face,
-  } }
 }

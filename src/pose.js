@@ -108,6 +108,8 @@ function signaturePose(p, f) {
     p[11].add(foot)
     p[13].add(foot)
     if (step<1) p[9].lerp(p[7].clone().lerp(p[11],.5),.6)
+    // Vizinho closes distance with the step and keeps a shorter leg extension.
+    if (name==='Vizinho') tuck(0,.11*reach)
     if (name==='Espiã') swing(0,side*.18*reach)
   }
   if (name==='Tapa de gata' || name==='Suave') {

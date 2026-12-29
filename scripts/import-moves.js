@@ -8,7 +8,8 @@ import { Vector3 } from 'three'
 // recovery. Defensive clips that end in a held position retrace the exit.
 const sources = {
   frente:     [2,   0, [ 8,25,28,45]],
-  martelo:    [19,-18, [11,31,35,50]],
+  // The foot crosses the target before it reverses into recovery.
+  martelo:    [19,-18, [11,22,26,50]],
   queixada:   [3,   0, [15,37,40,53]],
   armada:     [4,   0, [ 7,29,31,44]],
   compasso:   [5,  16, [17,36,39,55]],

@@ -1,6 +1,6 @@
-import { translate as t } from './i18n.js'
+import { language, translate as t } from './i18n.js'
 import { automatic, cancellations, canFeint, canSign, commandFor, defense, followups, MOVES, moveSpec } from './combat.js'
-import { commandKeys, moveArc, moveLabel, signatureKeys } from './moves.js'
+import { commandKeys, defenseKey, moveArc, moveLabel, signatureKeys } from './moves.js'
 import { supers, superWindow, superInput } from './supers.js'
 
 // Keep the familiar first four positions when the list expands.
@@ -19,12 +19,6 @@ export function respondingTo(enemy) {
   const move = moveSpec(enemy)
   if (!move?.damage || move.kind === 'throw' || enemy.frame >= move.end) return null
   return move
-}
-
-function directed(key, side) {
-  if (!key.includes('/')) return key
-  const [directions, button] = key.split('+')
-  return directions.split('/')[side < 0 ? 0 : 1]+'+'+button
 }
 
 export function choicesFor(f, i, enemy) {
@@ -49,16 +43,17 @@ export function choicesFor(f, i, enemy) {
     // Holding the successful dodge direction can still select a counter,
     // even when the counter itself is too expensive.
     if (!changing && command === 'negativa' && f.side && commandFor(f,{button:'trick', dir:f.side}) !== command) {
-      key = directed(key, -f.side)
+      key = defenseKey(command,i,-f.side)
     }
     // A final chord can own just one direction of a two-sided dodge.
     if (key === finale) continue
     if (finale && key.includes('/')) {
-      if (directed(key,-1) === finale) key = directed(key,1)
-      else if (directed(key,1) === finale) key = directed(key,-1)
+      const a = defenseKey(command,i,-1), b = defenseKey(command,i,1)
+      if (a === finale) key = b
+      else if (b === finale) key = a
     }
     const auto = automatic[f.action]?.move === target
-    options.push({ command, target, key, name:moveLabel(target), arc:moveArc(MOVES[target]), auto, changing })
+    options.push({ command, target, key, name:moveLabel(target), arc:moveArc(MOVES[target],language,f.face), auto, changing })
   }
 
   const first = []
@@ -73,8 +68,8 @@ export function choicesFor(f, i, enemy) {
     const dodge = MOVES[answer?.target]
     if (dodge?.evade && dodge.height === attack.height &&
         (answer.target !== 'role' || f.side === attack.sweep) && !superInput(f,input)) {
-      answer.key = directed(answer.key, attack.sweep)
-      answer.arc = moveArc(attack)
+      answer.key = defenseKey(command,i,attack.sweep)
+      answer.arc = moveArc(attack,language,f.face)
       best = answer
       first.push(answer)
       options.splice(j,1)

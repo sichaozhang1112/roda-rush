@@ -2,7 +2,7 @@ export const superText = {
   '日蚀':['Eclipse','Eclipse'],
   '迈步、前半月踢、回旋踢假收、反扫':['Step › Meia Lua de Frente › feint Armada › reverse sweep','Passo › Meia Lua de Frente › finta de Armada › varrida inversa'],
   '回旋踢抬腿时假收，换脚前反向扫出。':['Feint as you lift your leg for Armada. Sweep the other way before switching feet.','Faça a finta de Armada ao erguer a perna. Varra no sentido oposto antes de trocar de pé.'],
-  '等收腿后向左闪高扫，或直退。':['As the leg pulls back, dodge the high kick to the left or step straight back.','Quando a perna recuar, desvie do chute alto para a esquerda ou recue em linha reta.'],
+  '等收腿后按箭头闪过高扫，或直接退开。':['As the leg pulls back, follow the arrow to dodge the high kick or step back.','Quando a perna recuar, siga a seta para desviar do chute alto ou recue.'],
 
   '虎尾回马':['Tiger Tail','Cauda de Tigre'],
   '迈步、侧闪、后撤闪、背蹬':['Step › side dodge › Esquiva para trás › back kick','Passo › esquiva lateral › Esquiva para trás › coice'],
@@ -30,7 +30,7 @@ export const superText = {
   '停顿时抢攻，或等支撑脚转动再闪。':['Attack during the pause or dodge when the supporting foot turns.','Ataque na pausa ou esquive-se quando o pé de apoio girar.'],
 
   '回声':['Echo','Eco'],
-  '后撤闪、远侧闪、回勾邀招':['Esquiva para trás › dodge to the far side › bait a kick and hook back','Esquiva para trás › esquiva para o fundo › isca para o contragolpe em gancho'],
+  '后撤闪、侧闪、回勾邀招':['Esquiva para trás › Esquiva lateral › bait a kick and hook back','Esquiva para trás › esquiva lateral › isca para o contragolpe em gancho'],
   '摆开后张臂等高踢，接到才模仿回击。':['Sway away, open your arms and wait. You only mirror a high kick if you catch it.','Balance o corpo para o lado e abra os braços. Você só devolve o chute alto se conseguir interceptá-lo.'],
   '假踢骗出张臂，改出中低段或抓投。':['Feint a kick to draw the arms out. Switch to a mid or low attack, or go for a throw.','Finja um chute para fazer Tchua abrir os braços. Troque por um golpe médio, baixo ou uma queda.'],
 
@@ -52,7 +52,7 @@ export const superText = {
   '逆潮':['Undertow','Contracorrente'],
   '迈步、回旋踢、假收、反向旋翻':['Step › Armada › feint › reverse flip','Passo › Armada › finta › salto com giro inverso'],
   '抬膝收回，趁支撑脚未转正翻身踢回。':['Pull your knee back. Flip and kick the other way before your supporting foot turns forward.','Recolha o joelho. Salte e chute no sentido oposto antes que o pé de apoio volte a apontar para a frente.'],
-  '等它翻回来，再向左闪高扫。':['Wait for the spin to reverse, then dodge the high kick to the left.','Espere o giro mudar de sentido e esquive-se do chute alto para a esquerda.'],
+  '等它翻回来，再按箭头闪过高扫。':['Wait for the spin to reverse, then follow the arrow to dodge the high kick.','Espere o giro mudar de sentido e siga a seta para desviar do chute alto.'],
 
   '一寸穿云':['Cloud Piercer','Fura-Nuvens'],
   '迈步、后撤闪、蹲低瞄准、前踢':['Step › Esquiva para trás › aim from Cocorinha › front kick','Passo › Esquiva para trás › mira na Cocorinha › chute frontal'],
@@ -62,11 +62,11 @@ export const superText = {
   '贴地风车':['Low Windmill','Moinho rasteiro'],
   '迈步、前侧低姿、转身、两圈全旋':['Step › forward Negativa › Rolê › two full flares','Passo › Negativa para a frente › Rolê › duas voltas completas'],
   '转身后换掌腾髋，双腿展开同向绕行。首圈 16 点，次圈 32 点。':['After Rolê, switch hands, lift your hips and swing both legs wide in the same direction. The first spin deals 16 damage, the second 32.','Depois do Rolê, troque a mão de apoio, erga o quadril e gire as pernas abertas no mesmo sentido. A primeira volta causa 16 de dano e a segunda, 32.'],
-  '两圈都是向右的中段踢，分两次向右侧闪，或退开。':['Both spins hit mid to the right. Dodge right once per spin or step back.','As duas voltas têm chutes médios para a direita. Esquive-se à direita em cada volta ou recue.'],
+  '两圈中段踢都往同一侧闪，1P 向右，2P 向左。也可以退开。':['Dodge both mid kicks to the same side, right for 1P or left for 2P. You can also step back.','Desvie dos dois chutes médios para o mesmo lado, à direita para 1P ou à esquerda para 2P. Também dá para recuar.'],
 
   '三级点火':['Triple Ignition','Ignição Tripla'],
   '迈步、螺旋踢、低位再蹬、跃起换腿':['Step › Parafuso › low push-off › jumping switch kick','Passo › Parafuso › impulso baixo › salto com troca de perna'],
-  '下转前踢要快，落地后压低重心，第二次蹬地时跃起。':['Go quickly from down to forward + kick. Land low and jump on the second push-off.','Passe rápido de baixo para frente + chute. Aterrisse com o corpo baixo e salte no segundo impulso.'],
+  '侧移后迅速按前＋踢，落地后压低重心，第二次蹬地时跃起。':['Quickly go from a sidestep to forward + kick. Land low and jump on the second push-off.','Passe rápido do passo lateral para frente + chute. Aterrisse com o corpo baixo e salte no segundo impulso.'],
   '第一跳后侧绕，等第二跳落空再抢落点。':['Circle away after the first jump. Let the second miss and attack on landing.','Saia pela lateral após o primeiro salto. Espere o segundo passar e ataque na aterrissagem.'],
 
   '猫爪回勾':['Cat Claw','Garra de Gata'],
@@ -101,7 +101,7 @@ export const superText = {
 
   '鹰落':['Eagle Dive','Mergulho da Águia'],
   '迈步、螺旋踢、侧手翻、俯冲劈落':['Step › Parafuso › Aú › diving axe kick','Passo › Parafuso › Aú › chute descendente em mergulho'],
-  '下转前踢带起侧翻，双脚过顶时折转升空。':['Go from down to forward + kick and flow into Aú. Turn and launch upward as your feet pass overhead.','Passe de baixo para frente + chute e emende o Aú. Vire e ganhe altura quando os pés passarem por cima da cabeça.'],
+  '侧移后按前＋踢接侧翻，双脚过顶时折转升空。':['Sidestep, then press forward + kick and flow into Aú. Turn and launch upward as your feet pass overhead.','Dê um passo lateral, aperte frente + chute e emende o Aú. Vire e ganhe altura quando os pés passarem por cima da cabeça.'],
   '影子停住再绕开，等俯冲扑空抢落点。':['Circle away when the shadow stops. If the dive misses, attack on landing.','Saia pela lateral quando a sombra parar. Se o mergulho errar, ataque na aterrissagem.'],
 
   '空帽计':['Hat Trick','Truque do Chapéu'],
@@ -137,5 +137,5 @@ export const superText = {
   '辣椒三响':['Triple Heat','Pimenta Tripla'],
   '迈步、前半月踢、锁定半月踢、换腿重踢':['Step › Meia Lua de Frente › Meia Lua Presa › heavy switch kick','Passo › Meia Lua de Frente › Meia Lua Presa › chute forte com troca de perna'],
   '前两脚快接，第二脚收住时停一拍再蹬地。':['Chain the first two kicks quickly. Pause for one beat as you pull the second back, then push off.','Emende os dois primeiros chutes rápido. Ao recolher o segundo, espere uma batida e pegue impulso.'],
-  '第二脚中段向左，看到最后蹬地再横移。':['The second kick hits mid to the left. Sidestep as Piripiri pushes off for the last kick.','O segundo chute é médio e vai para a esquerda. Saia de lado quando Piripiri tomar impulso para o último chute.'],
+  '第二脚按箭头侧闪，看到最后蹬地再横移。':['Follow the arrow to dodge the second kick. Sidestep as Piripiri pushes off for the last kick.','Siga a seta para desviar do segundo chute. Saia de lado quando Piripiri tomar impulso para o último chute.'],
 }

@@ -33,7 +33,7 @@ export const signatureText = {
 
   '等换重心的那一拍':['Weight Shift','Troca de peso'],
   '站稳再转身，高扫更宽':['Plant your feet before spinning for a wider high kick.','Firme os pés antes de girar para ampliar o arco do chute alto.'],
-  '等转髋再向右闪':['Wait for the hips to turn, then dodge right.','Espere o quadril girar e desvie para a direita.'],
+  '等转髋再按箭头闪避':['Wait for the hips to turn, then dodge in the direction of the arrow.','Espere o quadril girar e desvie na direção da seta.'],
 
   '照样回敬':['Right Back','Na mesma moeda'],
   '转身回踢，落脚更近':['Spin into a return kick and land closer.','Gire para devolver o chute e pouse mais perto.'],
@@ -45,15 +45,15 @@ export const signatureText = {
 
   '站稳再重踢':['Heavy Hitter','Pé pesado'],
   '前压重踢，击退远、落空收腿慢':['Drive forward with a heavy kick. Big knockback, slow recovery on a miss.','Avance com um chute forte. Empurra longe e demora a voltar se errar.'],
-  '改闪左向中段，抢收腿':['Dodge the mid kick to the left and strike as the leg pulls back.','Desvie do chute médio para a esquerda e ataque na volta da perna.'],
+  '侧闪中段，抢收腿':['Sidestep the mid kick and strike as the leg pulls back.','Desvie do chute médio com uma esquiva lateral e ataque na volta da perna.'],
 
   '一路推到圈边':['To the Edge','Até a borda'],
   '螺旋踢冲得更远，击退更大':['Parafuso travels farther and pushes the opponent back more.','O Parafuso avança mais e empurra o adversário para mais longe.'],
   '绕到外侧，截落点':['Circle outside and strike on landing.','Contorne por fora e ataque no pouso.'],
 
   '转身换向':['Reversal','Meia-volta'],
-  '收紧步幅，贴身向左扫回':['Take a shorter step and swing back left at close range.','Encurte o passo e chute de volta para a esquerda, bem de perto.'],
-  '第二脚改向左闪':['Switch to a left dodge for the second kick.','No segundo chute, mude a esquiva para a esquerda.'],
+  '收紧步幅，贴身反扫':['Take a shorter step and reverse the sweep at close range.','Encurte o passo e inverta o chute de perto.'],
+  '第二脚反向闪避':['Reverse your dodge direction for the second kick.','No segundo chute, inverta a direção da esquiva.'],
 
   '脚尖控距':['At Full Reach','Na ponta do pé'],
   '原地转脚，直踢伸得更远':['Pivot in place to reach farther with a straight kick.','Gire o pé de apoio no lugar para aumentar o alcance do chute reto.'],
@@ -76,7 +76,7 @@ export const signatureText = {
   '等第二腿扫过再接近':['Move in once the second leg swings past.','Espere a segunda perna passar antes de se aproximar.'],
 
   '沿圆弧截人':['Wide Arc','Arco amplo'],
-  '向左扫得更宽，前伸更短':['Swing wider to the left with less forward reach.','Amplie o arco do chute à esquerda, com menos alcance à frente.'],
+  '扫弧更宽，前伸更短':['Swing wider with less forward reach.','Amplie o arco do chute, com menos alcance à frente.'],
   '直退一步，避开扫弧':['Step straight back to clear the arc.','Dê um passo reto para trás e saia do arco do chute.'],
 
   '脚边偷一拍':['Ankle Snare','Pé ligeiro'],
@@ -121,5 +121,5 @@ export const signatureText = {
 
   '高低两拍':['High to Low','Do alto ao chão'],
   '落脚滑进，改用贴地短扫':['Slide in on landing and switch to a short, low sweep.','Deslize para a frente ao pousar e emende uma Rasteira curta.'],
-  '看手撑地，向右做低姿防守':['When the hand touches down, use Negativa to the right.','Quando a mão tocar o chão, faça a Negativa para a direita.'],
+  '看手撑地，按箭头做低姿防守':['When the hand touches down, use Negativa in the direction of the arrow.','Quando a mão tocar o chão, faça a Negativa na direção da seta.'],
 }

@@ -4,10 +4,11 @@ import { supers, superWindow } from './supers.js'
 import { superStrike } from './finishers.js'
 import { labelControl, language, translate as t } from './i18n.js'
 import { showSignatures } from './guide.js'
+import { sequencesFor, updateSequence } from './sequence.js'
 import { showDecisions } from './decision.js'
-import { moveLabel, moveTitle, signatureKeys } from './moves.js'
+import { defenseKey, moveLabel, moveTitle, signatureKeys } from './moves.js'
 import { stage } from './stage.js'
-import { keys, pressKey, readPlayerInput } from './input.js'
+import { keys, pressKey, readInput } from './input.js'
 import { roster, columns, nextChoice } from './roster.js'
 import { impact, drawEffects, sound } from './impact.js'
 
@@ -35,6 +36,8 @@ const views=['effects','effects2'].map(id=>({fx:el(id).getContext('2d'),bursts:[
 const labs=[...document.querySelectorAll('#duo-tools [data-player]')].map(node=>({
   stats:node.querySelectorAll('strong'), toggle:node.querySelector('button span'), buttons:node.querySelectorAll('button')
 }))
+const soloPicker=document.querySelector('#practice-tools select')
+const lanePickers=[...document.querySelectorAll('#duo-tools select')]
 const scores=['lastDamage','comboDamage','best']
 const choices=[0,1]
 const name=i=>roster[choices[i]].name.toUpperCase()
@@ -125,7 +128,7 @@ function setDummy() {
 function toggleDummy() {
   game.mode=game.mode==='training'?'drill':'training'
   if(selecting()) return selectFighters(game.mode)
-  setDummy()
+  soloPicker.selectedIndex=0
   begin()
 }
 function setChoice(i,index) {
@@ -138,7 +141,7 @@ function setChoice(i,index) {
     node.style.setProperty('--level',level)
   })
   profile.querySelector('strong').textContent=t(move.title)
-  const from=move.trigger==='armada'?t('向右闪'):moveLabel(move.from)
+  const from=moveLabel(move.trigger==='armada' && i?'tras':move.from)
   profile.querySelector('div:last-of-type span').textContent=from+' → '+moveLabel(move.to)
   profile.querySelector('em').textContent=t(move.condition)
   profile.querySelector('small').textContent=practice()?signatureKeys(move,i):''
@@ -195,23 +198,50 @@ function clearView(view) {
   view.fx.clearRect(0,0,view.fx.canvas.width,900)
 }
 // Keep each student's original player slot and keys in their own match.
-function startLane(i,mode) {
+function startLane(i,mode,picker,count=0) {
   const indices=choices.slice()
   indices[1-i]=choices[i]===1?0:1
+  const sequences=sequencesFor(roster[choices[i]].name,i)
+  if(!picker.options.length) {
+    const key=i?'P':'Q'
+    picker.title=key+' · '+t('下一套')+'　Shift+'+key+' · '+t('上一套')
+    picker.add(new Option(t('连招练习')))
+    let group
+    for(const seq of sequences) {
+      if(group?.label!==seq.group) {
+        group=document.createElement('optgroup')
+        group.label=seq.group
+        picker.append(group)
+      }
+      group.append(new Option(seq.name))
+    }
+  }
+  const sequence=sequences[picker.selectedIndex-1]
+  if(sequence) mode=sequence.attack?'drill':'training'
   const match=createMatch(mode,indices,difficulty,i)
+  if(sequence) {
+    sequence.count=count
+    match.sequence=sequence
+  }
   if(i) partner=match
   else game=match
-  if(mode==='training') indices[1-i]=-1
-  const view=views[i]
-  view.world.setFighters(indices)
-  clearView(view)
+  if(picker===soloPicker) setDummy()
+  else {
+    if(mode==='training') indices[1-i]=-1
+    views[i].world.setFighters(indices)
+    labs[i].toggle.textContent=t(mode==='drill'?'换静止假人':'让假人出招')
+  }
+  clearView(views[i])
   inputs[i].length=0
   keys[i].forEach(key=>held.delete(key))
-  labs[i].toggle.textContent=t(mode==='drill'?'换静止假人':'让假人出招')
+  picker.options[0].text=t(sequence?'自由练习':'连招练习')
 }
 function changeLane(i,toggle) {
-  const {mode}=i?partner:game
-  startLane(i,toggle?(mode==='drill'?'training':'drill'):mode)
+  const {mode,sequence}=i?partner:game
+  const picker=partner?lanePickers[i]:soloPicker
+  picker.selectedIndex=0
+  const resetMode=sequence?'training':mode
+  startLane(i,toggle?(mode==='drill'?'training':'drill'):resetMode,picker)
 }
 function begin() {
   const resetting=practice() && !selecting()
@@ -221,8 +251,12 @@ function begin() {
     views[0].fx.canvas.width=800
   }
   if(duoPractice()) {
-    startLane(0,resetting?game.mode:'training')
-    startLane(1,resetting?partner.mode:'training')
+    if(!resetting) lanePickers.forEach(picker=>picker.replaceChildren())
+    startLane(0,resetting?game.mode:'training',lanePickers[0])
+    startLane(1,resetting?partner.mode:'training',lanePickers[1])
+  } else if(game.training) {
+    if(!resetting) soloPicker.replaceChildren()
+    startLane(0,game.mode,soloPicker)
   } else {
     game=createMatch(game.mode,choices,difficulty)
     clearView(views[0])
@@ -301,13 +335,20 @@ el('pause').onclick=pause
 el('help').onclick=el('moves').onclick=el('guide').onclick=guide
 el('home').onclick=el('cancel').onclick=home
 el('back').onclick=()=>menu(prior)
-el('reset').onclick=el('rematch').onclick=el('battle').onclick=begin
+el('reset').onclick=()=>changeLane(0,false)
+el('rematch').onclick=el('battle').onclick=begin
 el('dummy').onclick=toggleDummy
 el('reselect').onclick=()=>selectFighters(duoPractice()?'duo':game.mode)
 labs.forEach(({buttons},i)=>{
   buttons[0].onclick=()=>changeLane(i,true)
   buttons[1].onclick=()=>changeLane(i,false)
 })
+for(const picker of [soloPicker,...lanePickers]) {
+  picker.onchange=()=>{
+    picker.blur()
+    startLane(picker===lanePickers[1]?1:0,'training',picker)
+  }
+}
 el('resume').onclick=()=>menu()
 el('track').onclick=()=>{
   userTrack=true
@@ -408,7 +449,15 @@ window.addEventListener('keydown',e=>{
     }
     return
   }
-  if(game.training && !partner && k==='KeyR' && !e.repeat) return begin()
+  if(game.training && !e.repeat && (k==='KeyQ' || (partner && k==='KeyP'))) {
+    const picker=partner?lanePickers[k==='KeyQ'?0:1]:soloPicker
+    e.preventDefault()
+    const current=picker.selectedIndex, last=picker.options.length-1
+    // Index zero is free practice. Only reset returns there during navigation.
+    picker.selectedIndex=e.shiftKey ? (current<=1?last:current-1) : (current===last?1:current+1)
+    return picker.onchange()
+  }
+  if(game.training && !partner && k==='KeyR' && !e.repeat) return changeLane(0,false)
   if(keys.some(list=>list.includes(k))) {
     e.preventDefault()
     if(!e.repeat) press(k)
@@ -456,11 +505,8 @@ function hint(p,i,match) {
     if(attack?.kind==='tip') return t('贴近或绕步')
   }
   if(!attack?.damage || enemy.feint || enemy.contact || enemy.frame>attack.end || p.duration) return ''
-  const {dir,depth,button}=defense(attack)
-  const arrows=i?['←','→','↑','↓']:['A','D','W','S']
-  const key=dir ? arrows[dir<0?0:1] : depth ? arrows[depth<0?2:3] : ''
-  const response=button==='trick' ? (i?'L':'H') : (i?'K':'G')
-  return t('闪避')+' '+(key?key+'+':'')+response+' '+moveLabel(commandFor(p,{dir,depth,button}))
+  const command=commandFor(p,defense(attack))
+  return t('闪避')+' '+defenseKey(command,i,attack.sweep)+' '+moveLabel(command)
 }
 function display() {
   const {phase,ticks,winner,round,seconds}=game
@@ -504,7 +550,16 @@ function display() {
 }
 
 function tick(match,view) {
-  const controls=keys.map((_,i)=>partner && i!==match.student ? {} : readPlayerInput(match,i,held,inputs[i]))
+  const {sequence,student}=match
+  const player=match.players[student]
+  if(sequence?.retryAt && match.ticks>=sequence.retryAt && (sequence.status!=='success' || !player.duration || player.hold)) {
+    startLane(student,'training',partner?lanePickers[student]:soloPicker,sequence.count)
+    return
+  }
+  const controls=keys.map((list,i)=>{
+    if(sequence?.retryAt || (partner && i!==student)) return {}
+    return readInput(list,held,inputs[i],match.players[i])
+  })
   for(const e of step(match,controls)) {
     if(e.type==='hit' || e.type==='evade') react(view,e.type==='hit')
     if(e.type==='graze' || e.type==='grab' || e.type==='catch') view.applause=Math.max(view.applause,.78)
@@ -516,6 +571,7 @@ function tick(match,view) {
     }
     sound(e.type,e.move)
   }
+  if(sequence) updateSequence(match,controls[student])
   if(match.phase==='fight' && match.ticks===0) sound('fight')
   if(match.phase==='finish' && match.ticks===0) {
     sound('ko')

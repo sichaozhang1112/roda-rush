@@ -1,8 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
+import clips from '../assets/motion/moves.json' with { type: 'json' }
 import { battleCamera, battleFov } from '../src/battle-camera.js'
-import { createMatch, step, RADIUS } from '../src/combat.js'
+import { createMatch, step, MOVES, RADIUS } from '../src/combat.js'
+
+globalThis.MOTION_CLIPS = clips
+const { fighter } = await import('../src/fighter.js')
 
 function rig(split, player) {
   const camera = new PerspectiveCamera(battleFov(split), split ? 8/9 : 16/9, .1, 25)
@@ -47,6 +51,30 @@ test('solo and each half of versus frame both fighters from contact to opposite 
   }
 })
 
+test('both practice lanes follow their own student and keep low stances above the branch list', () => {
+  const model = fighter(0)
+  for (const mode of ['training','drill']) for (const [split,i] of [[false,0],[true,0],[true,1]]) {
+    const match = createMatch(mode,undefined,0,i)
+    const f = match.players[i]
+    const follow = rig(split,i)
+    for (let frame=0;frame<40;frame++) {
+      step(match,{ [i]:{depth:f.face} })
+      checkFrame(follow(match),match,i)
+    }
+    step(match,{ [i]:{button:'dodge',dir:f.face} })
+    for (let frame=0;frame<18;frame++) {
+      step(match)
+      const camera = follow(match)
+      checkFrame(camera,match,i)
+      model.update(f,match.ticks/60,0)
+      // The tallest branch list occupies the bottom 23% of either viewport.
+      for (const toe of model.feet) assert.ok(toe.clone().project(camera).y > -.54)
+    }
+    assert.equal(f.action,'baixa')
+    assert.ok(f.hold)
+  }
+})
+
 test('rapid opposing sidesteps track through the angle seam without a camera flip', () => {
   const match = createMatch('pvp')
   match.phase = 'fight'
@@ -61,6 +89,54 @@ test('rapid opposing sidesteps track through the angle seam without a camera fli
       assert.ok(previous[player].angleTo(camera.quaternion)<.1)
       previous[player].copy(camera.quaternion)
     })
+  }
+})
+
+test('a close handstand keeps the foreground fighter’s raised feet below the health bar', () => {
+  const model = fighter(0)
+  const follow = rig(false,0)
+  const match = createMatch('cpu')
+  match.phase = 'fight'
+  for (const f of match.players) f.x = -.56*f.face
+  follow(match)
+  const f = match.players[0]
+  f.action = 'bananeira'
+  f.from = 'baixa'
+  f.duration = MOVES.bananeira.frames
+  for (f.frame=0;f.frame<=f.duration;f.frame++) {
+    f.t = f.frame/f.duration
+    model.update(f,f.frame/60,0)
+    const camera = follow(match)
+    for (const toe of model.feet) assert.ok(toe.clone().project(camera).y < .72, 'frame '+f.frame)
+  }
+})
+
+test('the full leg circle and the thrown opponent stay inside the battle viewport', () => {
+  for (const [index,span,split] of [[12,2.4,true],[2,1.22,false]]) {
+    const match = createMatch('pvp',[index,0])
+    match.phase = 'fight'
+    const [actor,target] = match.players
+    actor.x = -span/2
+    target.x = span/2
+    const follow = rig(split,0)
+    follow(match)
+    actor.pending.push({finale:true})
+    step(match)
+    assert.equal(actor.action,'super')
+    const throwing = actor.superMove.kind==='throw'
+    const moving = throwing ? target : actor
+    const model = fighter(throwing ? 0 : index)
+    for (let tick=0;tick<150 && actor.action==='super';tick++) {
+      model.update(moving,match.ticks/60,0)
+      const camera = follow(match)
+      for (const toe of model.feet) {
+        const {x,y} = toe.clone().project(camera)
+        assert.ok(Math.abs(x)<.98 && y>-.95, actor.profile.name+' frame '+actor.frame)
+      }
+      step(match)
+    }
+    assert.notEqual(actor.action,'super')
+    if (throwing) assert.ok(target.hp<100, 'the throw must connect')
   }
 })
 

@@ -14,7 +14,7 @@ The game starts in English. On the title screen, choose **EN** (English), **PT-B
 
 Choose **Solo Battle** to fight the CPU or **Duo Battle** to face a friend on the same keyboard. For practice, choose **Solo Training** or **Duo Training**. On the fighter selection screen, 1P uses A / D to browse fighters and W / S to change rows. 2P uses the arrow keys. You can also click a portrait. Press Enter to start. Rounds last 60 seconds. The first player to win two rounds takes the match. A draw adds another round.
 
-In **Solo Battle**, a third-person camera follows 1P from behind and keeps the opponent in view. **Duo Battle** shows the same fight from two angles, with a camera behind 1P on the left and another behind 2P on the right. In battle, left and right follow your own camera. Fighter selection and training are unchanged.
+**Battle and training** use a third-person camera that follows your fighter from behind and keeps the opponent or dummy in view. Both duo modes split the screen, with 1P on the left and 2P on the right. In Duo Battle you face each other. In Duo Training you each face your own dummy.
 
 Click a stage thumbnail at the bottom of the selection screen or press 1–4 for a live preview. Choose 1 for the original Bahia Bay, 2 for Rio by moonlight, 3 for the morning mist at Iguaçu or 4 for Olinda’s lantern festival. The stage stays the same between rounds, on rematches and when you reset training. To change it, pause and return to fighter selection.
 
@@ -25,6 +25,8 @@ In **Solo Battle**, click a difficulty or press 5, 6 or 7. Your choice carries o
 | 5 Easy (default) | About 1–2 seconds | Spends more time in Ginga and usually plays 1–2 moves at a time, giving you time to read them |
 | 6 Normal | About 0.5–1 second | Tests your range, punishes missed kicks and changes of footing, and often links 2–3 moves |
 | 7 Expert | About 0.2–0.5 seconds | Varies the rhythm and sweep direction, baits you with feints and sometimes delays a counter after dodging |
+
+The CPU’s wind-up lasts **0.8 seconds on Easy** and **0.6 seconds on Normal**, measured from the start of each attack to its first active frame. While **Loading** appears over your opponent, read the height and direction. The cue changes color and shows **Dodge now** about 0.3 seconds before the attack can hit. Expert, player-controlled attacks and Duo Battle keep their usual timing.
 
 All 28 fighters share the basic moves. Each has their own Power, Stamina, Signature follow-up, Super and victory celebration. The roster has three rows of 10, 10 and 8. Move left or right to cycle through the fighters, or up and down to stay in the same column and skip empty slots.
 
@@ -38,15 +40,17 @@ All 28 fighters share the basic moves. Each has their own Power, Stamina, Signat
 
 | Action | 1P | 2P |
 | --- | --- | --- |
-| Battle · Approach / retreat | W / S | ↑ / ↓ |
-| Battle · Sidestep left / right | A / D | ← / → |
-| Training · Approach / retreat | D / A | ← / → |
-| Training · Circle to the far / near side | W / S | ↑ / ↓ |
+| Approach / retreat | W / S | ↑ / ↓ |
+| Sidestep left / right | A / D | ← / → |
+| Dodge left / right | A+G / D+G | ←+K / →+K |
+| Esquiva baixa / Esquiva para trás | W+G / S+G | ↑+K / ↓+K |
 | Kick | F | J |
-| Dodge | G | K |
+| Duck (Cocorinha) | G | K |
 | Trick | H | L |
 
-Directional moves, the Parafuso input and Super sequences use the same keys in both modes. For example, D alone sidesteps right in battle, but D+F still starts a Martelo from Ginga.
+Movement, dodges, kicks and Supers use the same directions in every mode. From Ginga, 1P presses W to move forward, W+F for Martelo and A+G to dodge to their left. For 2P, use ↑, ↑+J and ←+K.
+
+In battle and training, each follow-up window lasts at least **0.3 seconds (18 frames)**. You can press the next command as soon as the window opens. Longer windows keep their original duration.
 
 Press **Tab** to pause and open the Move List, **Esc** to pause or go back, **N** to switch tracks and **M** to mute or unmute. Select your current move to see every follow-up, then click any follow-up to keep exploring. A yellow **Auto** label means the transition happens on its own. Press the listed keys to start it early. The demos link to [Capoeira Hub](https://www.capoeirahub.cn/#actions) and require an internet connection.
 
@@ -54,15 +58,15 @@ The Move List on the title screen and the [shared moves chart](media/controls.pn
 
 ## Supers and celebrations
 
-Each fighter has one Super sequence. Start in Ginga and follow the steps in the Move List. A direction on its own means you need to take a step first. If the next move uses that direction, keep holding it and add the action key. To feint, release the direction and press G or K as the kick starts. Enter the final combination within the 8-frame window. In training, watch for the green cue at the bottom of the screen. F+H and J+L still trigger Signatures.
+Each fighter has one Super sequence. Start in Ginga and follow the steps in the Move List. A direction on its own means you need to take a step first. If the next move uses that direction, keep holding it and add the action key. To feint, release the direction and press G or K as the kick starts. Enter the final combination within the 18-frame window. In training, watch for the green cue at the bottom of the screen. F+H and J+L still trigger Signatures.
 
 Taking a hit, switching to another move or returning to Ginga breaks the sequence. The setup costs the usual stamina. The final input costs nothing extra. The damage cap includes any damage already dealt during the setup. Your opponent has 24 to 30 frames during startup to back away, circle or counter. Hit or miss, you can try again as soon as you return to Ginga. There’s no limit on attempts or extra cooldown.
 
-**Corujinha’s Flying Armbar** starts with D for 1P. This steps right in battle and closes in during training. Keep holding D and press F to lift the knee, release both keys and press G to feint, then press W+H as the knee pulls back. For 2P, use ← › ←+J › K › ↑+L. The grab catches a standing opponent directly ahead within about 1.4 meters. On a miss, Corujinha rolls away alone. On a catch, Corujinha spins sideways, hangs upside down and lands on their back. The full sequence deals up to 55 damage.
+To perform **Corujinha’s Flying Armbar** as 1P, hold W to step forward and add F to lift the knee. Release both keys, press G to feint, then press A+H as the knee pulls back. For 2P, use ↑ › ↑+J › K › →+L. The grab catches a standing opponent directly ahead within about 1.4 meters. On a miss, Corujinha rolls away alone. On a catch, Corujinha spins sideways, hangs upside down and lands on their back. The full sequence deals up to 55 damage.
 
-**Vizinho’s Moon Chase** uses D › D+F › D+G › D+F for 1P and ← › ←+J › ←+K › ←+J for 2P. A low step brings the wolf close to a standing opponent. Vizinho drops a shoulder, turns at the hips, flips down beside the opponent and throws them overhead. The remaining damage lands when the opponent hits the ground, for up to 47 damage including the opening Martelo. Back away, circle out of the wolf’s path or duck low during startup to make the grab miss.
+**Vizinho’s Moon Chase** uses W › W+F › W+G › W+F for 1P and ↑ › ↑+J › ↑+K › ↑+J for 2P. A low step brings the wolf close to a standing opponent. Vizinho drops a shoulder, turns at the hips, flips down beside the opponent and throws them overhead. The remaining damage lands when the opponent hits the ground, for up to 47 damage including the opening Martelo. Back away, circle out of the wolf’s path or duck low during startup to make the grab miss.
 
-**Lagartixa’s Low Windmill** uses S › D+H › H › F for 1P and ↓ › ←+L › L › J for 2P. Chain Negativa into Rolê, then switch hands, lift the hips and spread the legs for two full spins. Both kicks sweep right at mid height. Each spin takes about 0.93 seconds. The first deals 16 damage and the second deals 32. Dodge right with S+G (↓+K for 2P) or back away between spins.
+**Lagartixa’s Low Windmill** uses D › W+H › H › F for 1P and ← › ↑+L › L › J for 2P. Chain Negativa into Rolê, then switch hands, lift the hips and spread the legs for two full spins. Both kicks sweep in the same direction at mid height. Each spin takes about 0.93 seconds. The first deals 16 damage and the second deals 32. Dodge right with D+G as 1P or left with ←+K as 2P, or back away between spins.
 
 The winner of each round performs a unique 2.4-second celebration after a knockout or a win on time. Drawn rounds end without a celebration.
 
@@ -72,42 +76,42 @@ Every fighter starts with 100 health. Power levels 1 through 5 scale clean hits 
 
 Openers, feints, footwork and basic defense are free. Each regular follow-up costs 10 stamina. When you run low, you can still defend, stay low or return to Ginga for a fresh opener. Half a second after you return to Ginga, you start recovering 15 points per second, even while moving. The rhythm of Ginga speeds up a little as you advance and slows as you retreat.
 
-Once you meet the condition shown on the fighter selection screen, press F+H together for 1P or J+L for 2P. Suave also needs a direction to circle in. A Signature costs 20 stamina in total, including the follow-up. You can use it once before returning to Ginga. Signatures change where you land, your timing or your attack range. Opponents can still dodge them. Power values and timing are game-specific tuning choices.
+Once you meet the condition shown on the fighter selection screen, press F+H together for 1P or J+L for 2P. For Suave, also hold A or D (← or → for 2P) to choose a side for the dodge. A Signature costs 20 stamina in total, including the follow-up. You can use it once before returning to Ginga. Signatures change where you land, your timing or your attack range. Opponents can still dodge them. Power values and timing are game-specific tuning choices.
 
 ## Reading attacks and countering
 
 Your fighter keeps the rhythm of Ginga whether moving or standing still. Step in and out and circle to test your range. Watch for the opening indicator that briefly appears above your opponent’s head as they bring their feet together and switch their guard. Start a kick then to deal full damage on contact. You can also bait a miss and attack while they pull their leg back. Kicking into a settled guard deals only a grazing hit, about a quarter of the usual damage.
 
-Watch the height and arrow above the attacker’s head. When the bar fills, the kick can hit. Dodge in the arrow’s direction. Both players read directions as they appear on screen. For example, against a high kick sweeping from right to left, use A+G for 1P or ←+K for 2P. Matches show attack height, sweep direction and openings. Training also shows the keys and available follow-ups automatically. Range and attack width still count. Stepping out of reach early avoids damage without triggering a dodge counter.
+Watch the height and arrow above the attacker’s head. When the bar fills, the kick can hit. The arrow tells you which direction to press. A dot (•) means duck without pressing a direction. Against a mid-height sweep, 1P uses A+G to dodge left or D+G to dodge right. For 2P, use ←+K or →+K. Matches show attack height, dodge direction and openings. Training also shows the keys and available follow-ups automatically. Range and attack width still count. Stepping out of reach early avoids damage without triggering a dodge counter.
 
-| Incoming attack | 1P | 2P |
+| Attack and defense cue | 1P | 2P |
 | --- | --- | --- |
-| High, left / right | A+G / D+G | ←+K / →+K |
-| Mid, left / right | W+G / S+G | ↑+K / ↓+K |
-| Mid, straight or downward (Cocorinha) | G | K |
-| Low, left / right (Negativa) | A+H / D+H | ←+L / →+L |
+| High ↑ / ↓ | W+G / S+G | ↑+K / ↓+K |
+| Mid ← / → | A+G / D+G | ←+K / →+K |
+| Mid (Cocorinha) • | G | K |
+| Low (Negativa) ↑ / ↓ | W+H / S+H | ↑+L / ↓+L |
 
 ### Defensive counters
 
-All 28 fighters share these options. Enter a stance in the left column, let your weight settle, then pick a follow-up. Each input column lists the keys for 1P / 2P. Arrows after move names show the sweep direction on screen. ↓ means straight ahead or straight down. You can enter a defensive stance at any time. To speed up a counter, dodge an incoming kick and respond quickly. Damage stays the same. You can also shift your weight, wait for the opponent to approach and attack at normal speed.
+All 28 fighters share these options. Enter a stance in the left column, let your weight settle, then pick a follow-up. Each input column lists the keys for 1P / 2P. Arrows after each move show the defense input for 1P / 2P. For example, Martelo mid ←/→ means 1P dodges with A+G and 2P with →+K. A dot (•) means Cocorinha. You can enter a defensive stance at any time. To speed up a counter, dodge an incoming kick and respond quickly. Damage stays the same. You can also shift your weight, wait for the opponent to approach and attack at normal speed.
 
-| Stance | F / J | D+F / ←+J | A+F / →+J | W+F / ↑+J | S+F / ↓+J | S+H / ↓+L | H / L |
+| Stance | F / J | W+F / ↑+J | S+F / ↓+J | A+F / →+J | D+F / ←+J | D+H / ←+L | H / L |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cocorinha | Meia Lua de Frente high→ | Martelo mid→ | Queixada high→ | — | Meia Lua de Compasso high← | Rasteira low→ | Macaco mid↓ |
-| Esquiva lateral | Meia Lua de Frente high→ | Martelo mid→ | Queixada high→ | Armada high→ | Meia Lua de Compasso high← | — | Aú Batido mid↓ |
-| Esquiva para trás | Meia Lua de Frente high→ | Martelo mid→ | Queixada high→ | Armada high→ | Meia Lua de Compasso high← | — | Aú de Costas mid→ |
-| Esquiva baixa | Meia Lua Presa mid← | Martelo mid→ | — | Armada high→ | Meia Lua de Compasso high← | Rasteira low→ | Bananeira mid↓ |
-| Negativa | Rasteira low→ | Pisão de Chão mid↓ | Queixada de Chão mid→ | — | Meia Lua de Compasso high← | — | Rolê |
-| Rolê | Rasteira low→ | Martelo Passando mid→ | Rasteira de Costas low← | Armada high→ | Meia Lua de Compasso high← | — | Aú mid↓ |
-| Queda de Rins | Chute de Chão mid↓ | — | — | Escorpião high← | Corta Capim low→ | — | Ponte |
+| Cocorinha | Meia Lua de Frente high ↑/↓ | Martelo mid ←/→ | Queixada high ↑/↓ | — | Meia Lua de Compasso high ↓/↑ | Rasteira low ↑/↓ | Macaco mid • |
+| Esquiva lateral | Meia Lua de Frente high ↑/↓ | Martelo mid ←/→ | Queixada high ↑/↓ | Armada high ↑/↓ | Meia Lua de Compasso high ↓/↑ | — | Aú Batido mid • |
+| Esquiva para trás | Meia Lua de Frente high ↑/↓ | Martelo mid ←/→ | Queixada high ↑/↓ | Armada high ↑/↓ | Meia Lua de Compasso high ↓/↑ | — | Aú de Costas mid →/← |
+| Esquiva baixa | Meia Lua Presa mid ←/→ | Martelo mid ←/→ | — | Armada high ↑/↓ | Meia Lua de Compasso high ↓/↑ | Rasteira low ↑/↓ | Bananeira mid • |
+| Negativa | Rasteira low ↑/↓ | Pisão de Chão mid • | Queixada de Chão mid →/← | — | Meia Lua de Compasso high ↓/↑ | — | Rolê |
+| Rolê | Rasteira low ↑/↓ | Martelo Passando mid →/← | Rasteira de Costas low ↓/↑ | Armada high ↑/↓ | Meia Lua de Compasso high ↓/↑ | — | Aú mid • |
+| Queda de Rins | Chute de Chão mid • | — | — | Escorpião high ↓/↑ | Corta Capim low ↑/↓ | — | Ponte |
 
-A dash (—) means there’s no extra follow-up for that direction. In Negativa, release the direction before pressing Kick to sweep. Press G / K in Negativa to enter Queda de Rins (QDR), or in Rolê or QDR to duck into Cocorinha. Press Tab for all stance transitions and fighter-specific sequences. If you’ve completed a Super setup, the Super takes priority over a counter with the same input only during the final 8 frames. After that window closes, you can still use the counters above.
+A dash (—) means there’s no extra follow-up for that direction. In Negativa, release the direction before pressing Kick to sweep. Press G / K in Negativa to enter Queda de Rins (QDR), or in Rolê or QDR to duck into Cocorinha. Press Tab for all stance transitions and fighter-specific sequences. If you’ve completed a Super setup, the Super takes priority over a counter with the same input only during the final 18 frames. After that window closes, you can still use the counters above.
 
 ### Changing moves during a wind-up or feint
 
 Before a regular attack reaches its first active frame, you can switch directly to another attack, dodge or trick. When standing, use the Ginga inputs. If the attack started from Negativa, Rolê or QDR, use the follow-ups for that stance. Once the attack becomes active, follow its recovery options even if it misses. For an Aú, the first kick sets the cutoff. Once a Super starts, it can’t be canceled.
 
-For example, 1P can start a Martelo with D+F, then press A+G during the wind-up to switch directly to Esquiva para trás. Or release the direction and press G to feint, then W+F for Armada, H for Aú or G for Cocorinha. For 2P, use ←+J for Martelo, →+K for Esquiva para trás, K to feint, ↑+J for Armada, L for Aú or K for Cocorinha.
+For example, 1P can start a Martelo with W+F, then press S+G during the wind-up to switch directly to Esquiva para trás. Or release the direction and press G to feint, then A+F for Armada, H for Aú or G for Cocorinha. For 2P, use ↑+J for Martelo, ↓+K for Esquiva para trás, K to feint, →+J for Armada, L for Aú or K for Cocorinha.
 
 Changing a move replaces an attack before it becomes active. A follow-up continues a move you’ve already performed. Switching breaks the current Super sequence unless it calls for that feint. Changing an opener is free. Switching one regular follow-up kick for another costs 10 stamina in total. Switching to defense or a feint refunds that cost, and attacking again after a feint costs stamina again. The 20 points spent on a Signature are never refunded.
 
@@ -119,19 +123,19 @@ In training, the bottom panel shows every available input and its resulting move
 
 Cocorinha, Esquiva lateral, Esquiva baixa, Esquiva para trás, Negativa, Rolê and QDR each hold for 2 seconds once your weight settles. You can release the keys. In training, a bar shows how much time remains. In every mode you can keep moving at the usual rhythm or wait until the last moment.
 
-While holding a stance, press a direction to shift your weight and release it to return to center. Use the movement keys for your mode. In battle, A / D or ← / → lean left or right, and W / S or ↑ / ↓ lean forward or back. In training, D / A or ← / → lean forward or back, and W / S or ↑ / ↓ lean toward the far or near side. Leaning changes the distance and angle between your upper body and an incoming kick. Your feet stay planted and low sweeps can still catch them. Double-tap the same direction to return to Ginga early and move again. With no input, your fighter recovers naturally.
+While holding a stance, press a direction to shift your weight and release it to return to center. Use A / D or ← / → to lean left or right, and W / S or ↑ / ↓ to lean forward or back. Leaning changes the distance and angle between your upper body and an incoming kick. Your feet stay planted and low sweeps can still catch them. Double-tap the same direction to return to Ginga early and move again. With no input, your fighter recovers naturally.
 
-During a hold, the opponent keeps moving and the round clock keeps running. A hold doesn’t extend dodge protection, the quick counter window, Signature eligibility or the 8-frame final input for a Super. An active dummy keeps attacking too.
+During a hold, the opponent keeps moving and the round clock keeps running. A hold doesn’t extend dodge protection, the quick counter window, Signature eligibility or the 18-frame final input for a Super. An active dummy keeps attacking too.
 
 The game tracks move sequences and consecutive hits separately. Landing a kick or dodging one lets you follow up sooner. A miss makes you wait an extra beat. You can still chain moves after three consecutive hits, but the next kick starts at normal speed to give your opponent time to dodge, circle away or counter.
 
 - For directional kicks, use the same inputs as in Ginga. The outcome depends on the current stance. Check that stance in the Move List. For example, Trick leads from QDR to Ponte and from Negativa to Rolê.
 - To feint any of the six basic kicks, release the direction and press G or K as the leg starts to rise. Pulling the leg back offers no dodge protection.
-- For Parafuso, 1P presses S, then quickly switches to D and presses F. For 2P, switch from ↓ to ← and press J. Keep the gap between inputs under about 0.23 seconds.
+- For Parafuso, 1P presses D, then quickly switches to W and presses F. For 2P, switch from ← to ↑ and press J. Enter the second command within 0.3 seconds.
 - After dodging a high or mid kick, press H (L for 2P) to counter. After ducking a kick at close range with Cocorinha, 1P can use H → G → H to chain Macaco, QDR and Ponte.
-- H → G takes you from Aú to Queda de Rins (QDR). From there, G leads to Cocorinha, D+G to Esquiva baixa and A+H or D+H to Negativa. Press G in Negativa to return to QDR. You can’t go straight from QDR into a standing kick.
-- In QDR, press H for Ponte, the bridge or “spider.” Release the keys to roll automatically into Leão, facing the ground on both hands and feet, then turn out through Rolê. You can also switch from Leão to Negativa. From Rolê, use W+F for a rightward Armada, S+F for a leftward Meia Lua de Compasso, H for Aú or G for Cocorinha.
-- Once your hand is planted in Negativa, press H for Rolê or F for a Rasteira sweep. You can still turn out with H after the sweep. For a direct Rasteira, use S+H. These examples use 1P controls. For 2P, use the corresponding arrow keys and J, K and L.
+- H → G takes you from Aú to Queda de Rins (QDR). From there, G leads to Cocorinha, W+G to Esquiva baixa and S+H or W+H to Negativa. Press G in Negativa to return to QDR. You can’t go straight from QDR into a standing kick.
+- In QDR, press H for Ponte, the bridge or “spider.” Release the keys to roll automatically into Leão, facing the ground on both hands and feet, then turn out through Rolê. You can also switch from Leão to Negativa. From Rolê, use A+F for Armada, D+F for Meia Lua de Compasso, H for Aú or G for Cocorinha.
+- Once your hand is planted in Negativa, press H for Rolê or F for a Rasteira sweep. You can still turn out with H after the sweep. For a direct Rasteira, use D+H. For 2P, use J, K and L in place of F, G and H. Side dodges follow your own left and right. Some kicks and tricks use mirrored directions. For example, 2P starts Rasteira with ←+L.
 
 ## Training
 
@@ -140,15 +144,56 @@ Choose one fighter for Solo Training. In Duo Training, both players share a keyb
 | Action | 1P left or solo | 2P right |
 | --- | --- | --- |
 | Move and attack | WASD, F / G / H | Arrow keys, J / K / L |
+| Next sequence | Q | P |
+| Previous sequence | Shift+Q | Shift+P |
 | Switch between stationary and active dummies | T | I |
 | Reset your side | R | O |
 
-Switching dummies restarts training on your side. Resetting keeps your current dummy type. You can also use the buttons below your scores. Tab opens the Move List and Esc pauses the game. Either key stops play on both sides. The pause menu lets you reset both sides together or pick new fighters.
+Switching dummies restarts training on your side. In free training, resetting keeps your current dummy type. You can also use the buttons below your scores. Tab opens the Move List and Esc pauses the game. Either key stops play on both sides. The pause menu lets you reset both sides together or pick new fighters.
 
-- **Stationary dummy.** The dummy stays in place and springs back after a hit. You can queue an entire combo as the first move starts, before the frame advances. Once the wind-up begins, use the training prompts to change moves. Try landing W+F, then F, then W+F for three hits and 32 total damage.
-- **Active dummy.** The dummy closes in and cycles through Meia Lua de Compasso, Meia Lua de Frente, Martelo, Aú and Rasteira using the same hit detection as a match. The first kick sweeps high to the left. For 1P, use A+G for Esquiva para trás, then H for Aú de Costas. For 2P, use ←+K for Esquiva baixa, then L for Bananeira.
+- **Stationary dummy.** The dummy stays in place and springs back after a hit. You can queue an entire combo as the first move starts, before the frame advances. Once the wind-up begins, use the training prompts to change moves. Try landing A+F, then F, then A+F for three hits and 32 total damage.
+- **Active dummy.** The dummy closes in and cycles through Meia Lua de Compasso, Meia Lua de Frente, Martelo, Aú and Rasteira using the same hit detection as a match. Each attack has a **1-second wind-up**, including in the Defense and counters sequences. The first kick is high, with a ↓ cue for 1P and ↑ for 2P. For 1P, use S+G for Esquiva para trás, then H for Aú de Costas. For 2P, use ↑+K for Esquiva baixa, then L for Bananeira.
 
-![Three kicks in training](media/training.jpg)
+### Sequence training
+
+The dropdown has six groups with 19 shared sequences and one Super for your fighter. Press Q (1P) or P (2P) to cycle forward. Hold Shift with the same key to cycle backward. Both directions wrap around. Press R (1P) or O (2P) to reset your side and return to free training with a stationary dummy. Each player chooses, scores and retries independently. A clear or mistake restarts the sequence automatically.
+
+**The first four groups use a stationary dummy.** Perform the moves in order. Hits are optional. Read left and right from your own camera. Try Left then right before Four-way dodge.
+
+| Group | Sequence | Moves in order |
+| --- | --- | --- |
+| Dodges | Left then right | Dodge left → Dodge right |
+|  | In and out | Esquiva baixa → Esquiva para trás |
+|  | Duck to Negativa | Cocorinha → Negativa → Esquiva baixa |
+|  | Four-way dodge | Dodge right → Esquiva para trás → Dodge left → Esquiva baixa |
+| Kick combinations | Frente to Armada | Meia Lua de Frente → Armada |
+|  | Queixada to Compasso | Queixada → Meia Lua Presa → Meia Lua de Compasso |
+|  | Triple kick | Armada → Meia Lua de Frente → Armada |
+|  | Martelo to sweep | Martelo → Meia Lua de Compasso → Rasteira |
+| Ground moves and flips | Aú to Rolê | Aú → Rolê |
+|  | Dodge counter | Esquiva lateral → Aú Batido |
+|  | Ground flow | Negativa → Rolê → Martelo Passando |
+|  | Handstand sweep | Esquiva baixa → Bananeira → Rolê → Rasteira |
+| Feints | Feint to Martelo | Meia Lua de Frente → Feint → Martelo |
+|  | Feint counter | Martelo → Feint → Esquiva para trás → Aú de Costas |
+
+To practice Feint counter as 1P, press W+F, release W, tap and release G, then press S+G and finish with H. For 2P, press ↑+J, release ↑, tap and release K, then press ↓+K and finish with L.
+
+The **Defense and counters** group includes five attacks. Pick one to practice against the active dummy. Read the attack during **Loading**. When **Dodge now** appears above the dummy, follow the **Press now** prompt below. Once you dodge the incoming attack, release the direction key and press the next key. The counter must land to clear the sequence.
+
+| Incoming attack | 1P defense → counter | 2P defense → counter |
+| --- | --- | --- |
+| Meia Lua de Compasso | S+G → H | ↑+K → L |
+| Meia Lua de Frente | W+G → H | ↓+K → L |
+| Martelo | A+G → H | →+K → L |
+| Aú | G → H | K → L |
+| Rasteira | W+H → F | ↓+L → J |
+
+**Fighter super** uses a stationary dummy. Follow your fighter’s sequence and enter the final command within 18 frames (0.3 seconds) of the green cue. Launching the Super counts even if it misses.
+
+The groups draw on the lesson order at [Capoeira Bay Area](https://www.capoeirabayarea.com/instructional-videos) and the breakdown of Mestre Bimba’s partner sequences at [Capoeira Fundo da Mata](https://capoeiraknoxville.org/sequencias-de-mestre-bimba/). The exercises adapt these ideas to the game’s moves and hit detection.
+
+![Earlier version · Three kicks in training](media/training.jpg)
 
 ## Motion and implementation
 
@@ -180,7 +225,9 @@ The first release was `v0.0.1`. The build reads the `a.b.c` version from `packag
 | New feature | Increment b | minor |
 | Change to an existing feature | Increment c | patch |
 
-The move from `v0.0.9` to `v0.1.0` added stance holds, weight shifts, live follow-up prompts and three CPU difficulties. `v0.1.1` revised the follow-up prompts using `npm version patch --no-git-tag-version`. `v0.2.0` added split-screen training and hid key prompts during matches. `v0.3.0` added directional counters from seven stances, ground kicks and move changes during wind-up. It used `npm version minor --no-git-tag-version` to update the version and lockfile together. `v0.4.0` adds a language selector on the title screen and makes the game and README available in English, Simplified Chinese and Brazilian Portuguese. `v0.5.0` added third-person battle cameras and split-screen Duo Battle. `v0.5.1` aligns movement and weight shifts with each player’s camera in battle.
+The move from `v0.0.9` to `v0.1.0` added stance holds, weight shifts, live follow-up prompts and three CPU difficulties. `v0.1.1` revised the follow-up prompts using `npm version patch --no-git-tag-version`. `v0.2.0` added split-screen training and hid key prompts during matches. `v0.3.0` added directional counters from seven stances, ground kicks and move changes during wind-up. It used `npm version minor --no-git-tag-version` to update the version and lockfile together. `v0.4.0` adds a language selector on the title screen and makes the game and README available in English, Simplified Chinese and Brazilian Portuguese. `v0.5.0` added third-person battle cameras and split-screen Duo Battle. `v0.5.1` aligns movement and weight shifts with each player’s camera in battle. `v0.5.2` adds third-person cameras to both training modes, unifies directional inputs across battle and training, and shows defenders which direction to press. `v0.6.0` adds five basic sequences and your fighter’s Super to Solo and Duo Training. `v0.6.1` added slow motion and key release cues to Feint counter. `v0.6.2` removes that slowdown and gives players at least 0.3 seconds for each follow-up in battle and training. `v0.7.0` organizes training into six groups and adds nine stationary drills and five counters that must land.
+
+`v0.7.1` corrected the dodge direction for Martelo. `v0.7.2` lengthens the wind-up for the active dummy and for Easy and Normal CPU attacks, with a color change to cue the dodge.
 
 After testing, rebuild and commit the source and `docs/` together on `main`. GitHub Pages publishes from `/docs` on `main`. Create a GitHub Release with the matching `vX.Y.Z` tag and attach the offline HTML from that build.
 

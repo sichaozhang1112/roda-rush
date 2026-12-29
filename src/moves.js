@@ -38,32 +38,49 @@ export function moveLabel(key, lang = language) {
 }
 
 const heights = { high:'高段', mid:'中段', low:'低段' }
-export function moveArc(move, lang = language) {
+export function defenseArrow(move, face) {
+  if (!move.sweep) return '•'
+  const positive = move.sweep*face > 0
+  return move.height==='mid' ? (positive?'→':'←') : (positive?'↑':'↓')
+}
+
+export function moveArc(move, lang = language, face) {
   if (!move.damage) return ''
   const height = heights[move.height]
-  return (lang==='zh-CN' ? height[0] : translate(height,lang))+' '+['←','↓','→'][move.sweep+1]
+  const arrow = defenseArrow(move,face || 1)
+  const directions = !face && move.sweep ? arrow+'/'+defenseArrow(move,-1) : arrow
+  return (lang==='zh-CN' ? height[0] : translate(height,lang))+' '+directions
 }
 
 // These are command names. Their destinations depend on the current posture.
 export const commandKeys = {
-  frente:['F','J'], martelo:['D+F','←+J'], queixada:['A+F','→+J'],
-  armada:['W+F','↑+J'], compasso:['S+F','↓+J'], parafuso:['S › D+F','↓ › ←+J'],
-  cocorinha:['G','K'], lateral:['W/S+G','↑/↓+K'], tras:['A+G','→+K'], baixa:['D+G','←+K'],
-  au:['H','L'], negativa:['A/D+H','←/→+L'], rasteira:['S+H','↓+L'],
+  frente:['F','J'], martelo:['W+F','↑+J'], queixada:['S+F','↓+J'],
+  armada:['A+F','→+J'], compasso:['D+F','←+J'], parafuso:['D › W+F','← › ↑+J'],
+  cocorinha:['G','K'], lateral:['A/D+G','←/→+K'], tras:['S+G','↓+K'], baixa:['W+G','↑+K'],
+  au:['H','L'], negativa:['W/S+H','↑/↓+L'], rasteira:['D+H','←+L'],
+}
+
+// Lateral lists left first. Negativa lists forward first.
+export function defenseKey(command, i, side) {
+  const key = commandKeys[command][i]
+  if (!key.includes('/')) return key
+  const [directions, button] = key.split('+')
+  const local = i ? -side : side
+  const first = command==='lateral' ? local<0 : local>0
+  return directions.split('/')[first ? 0 : 1]+'+'+button
 }
 
 export function signatureKeys(profile, i) {
   const chord = i ? 'J+L' : 'F+H'
-  const right = i ? '→' : 'D'
   const dodge = commandKeys.cocorinha[i], trick = commandKeys.au[i]
   let start = commandKeys[profile.from]?.[i]
   switch (profile.trigger) {
-    case 'armada': start = right+'+'+dodge; break
+    case 'armada': start = i ? commandKeys.tras[i] : commandKeys.baixa[i]; break
     case 'feint': start += ' › '+dodge; break
     case 'negativaEvade':
-    case 'roleEvade': start = right+'+'+trick+' › '+trick; break
+    case 'roleEvade': start = defenseKey('negativa',i,1)+' › '+trick; break
     case 'bananeira': start = commandKeys.baixa[i]+' › '+trick; break
     case 'auHit': start = trick+' › '+dodge; break
   }
-  return start+' › '+(profile.name==='Suave' ? (i?'↑/↓+':'W/S+') : '')+chord
+  return start+' › '+(profile.name==='Suave' ? (i?'←/→+':'A/D+') : '')+chord
 }

@@ -19,14 +19,14 @@ test('both players can chord in either order across two ticks, with one directio
     press(a)
     press(c)
     for (const i of [0,1]) assert.equal(read(i).button, undefined)
-    press('KeyS')
-    press('ArrowUp')
+    press('KeyD')
+    press('ArrowRight')
     for (const i of [0,1]) assert.equal(read(i).button, undefined)
     press(b)
     press(d)
     press(d)
-    release('KeyS')
-    release('ArrowUp')
+    release('KeyD')
+    release('ArrowRight')
     assert.deepEqual(read(0), { button: 'signature', dir: 0, depth: 1 })
     assert.deepEqual(read(1), { button: 'signature', dir: 0, depth: -1 })
     assert.equal(read(0).button, undefined)
@@ -36,18 +36,18 @@ test('both players can chord in either order across two ticks, with one directio
 
 test('an ineligible chord is one command for combat to reject, with no fallback kick or trick', () => {
   const { press, read } = controls()
-  for (const key of ['ArrowDown','KeyJ','KeyL']) press(key)
+  for (const key of ['ArrowLeft','KeyJ','KeyL']) press(key)
   assert.deepEqual(read(1), { button: 'signature', dir: 0, depth: 1 })
   assert.equal(read(1).button, undefined)
 })
 
-test('ordinary inputs retain the down roll, rapid consecutive taps, and immediate dodge for a feint', () => {
+test('ordinary inputs retain the side-to-forward roll, rapid consecutive taps, and immediate dodge for a feint', () => {
   const { press, release, read } = controls()
-  press('KeyS')
-  release('KeyS')
   press('KeyD')
-  press('KeyF')
   release('KeyD')
+  press('KeyW')
+  press('KeyF')
+  release('KeyW')
   release('KeyF')
   for (const key of ['KeyF','KeyH','KeyH']) {
     press(key)
@@ -73,11 +73,11 @@ test('a held single key commits after two ticks and cannot turn into a later cho
   assert.equal(read(0).button, 'trick')
 })
 
-test('the down shortcut from Rolê is a single chord, not an exit tap or the start of a roll', () => {
+test('the lateral shortcut from Rolê is a single chord, not an exit tap or the start of a roll', () => {
   for (const player of [0,1]) {
     const held = new Set(), queues = [[],[]]
     const list = keys[player]
-    for (const code of [list[3],list[4]]) pressKey(code, held, queues)
+    for (const code of [list[1-player],list[4]]) pressKey(code, held, queues)
     held.clear()
     const f = { profile:{name:'Mascote'}, action:'role', routeStep:0, hold:1 }
     assert.deepEqual(readInput(list, held, queues[player], f), {button:'kick', dir:0, depth:1})

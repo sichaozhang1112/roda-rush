@@ -24,16 +24,16 @@ test('Brazilian Portuguese uses the same solo and duo naming for battles and tra
   ])
 })
 
-test('switching languages relabels a training cue without changing the input or sweep direction', () => {
+test('switching languages relabels a training cue without changing the input or defense direction', () => {
   const match = createMatch('training')
   const [player, dummy] = match.players
   step(match,[{button:'trick',dir:1}])
   for (let frame=0; frame<30 && !player.hold; frame++) step(match)
   assert.equal(player.action,'negativa')
   for (const [lang, mode, name, arc] of [
-    ['pt-BR','Treino em dupla','Rasteira','Baixo →'],
-    ['zh-CN','双人练习室','扫腿','低 →'],
-    ['en','Duo Training','Rasteira','Low →'],
+    ['pt-BR','Treino em dupla','Rasteira','Baixo ↑'],
+    ['zh-CN','双人练习室','扫腿','低 ↑'],
+    ['en','Duo Training','Rasteira','Low ↑'],
   ]) {
     setLanguage(lang)
     assert.equal(translate('双人练习室'),mode)

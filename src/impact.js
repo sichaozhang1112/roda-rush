@@ -1,5 +1,6 @@
 import { translate as t } from './i18n.js'
-import { MOVES, attackWindow, opening } from './combat.js'
+import { defenseArrow } from './moves.js'
+import { MOVES, attackWindow, dodgeReady, opening } from './combat.js'
 import { superStrike } from './finishers.js'
 import { grapplePose } from './grapples.js'
 
@@ -57,7 +58,7 @@ export function sound(type,move) {
   bass.stop(now+duration)
 }
 
-function cue(c,project,game,p,i) {
+function cue(c,project,game,p,i,face) {
   if(p.grabbed) return
   const move=superStrike(p)||p.superMove||MOVES[p.action]
   const attack=move?.damage && !p.feint && (!p.contact || game.freeze || move.period) && p.frame<=move.end
@@ -69,7 +70,9 @@ function cue(c,project,game,p,i) {
   const [x,y]=project(p.x,p.superMove?2.56:2.03,p.z)
   c.save()
   const offset=move?.fighter==='Águia'?185:48
-  c.translate(Math.max(110,Math.min(c.canvas.width-110,x-offset*p.face)),Math.max(164,y))
+  const loading=attack && p.windup && p.frame<move.start
+  const edge=loading ? 170 : 110
+  c.translate(Math.max(edge,Math.min(c.canvas.width-edge,x-offset*p.face)),Math.max(loading && game.training?202:164,y))
   c.transform(1,0,-.15,1,0,0)
   c.textAlign='center'
   c.textBaseline='middle'
@@ -86,9 +89,9 @@ function cue(c,project,game,p,i) {
   // Aú can threaten a second time after the first leg has passed.
   const from=move.period ? start-p.superMove.start :
     p.action==='au' && start>move.start ? move.start+4 : 0
-  const progress=Math.min(1,(p.frame-from)/(start-from))
+  const progress=loading ? p.elapsed/p.windup : Math.min(1,(p.frame-from)/(start-from))
   const active=p.frame>=start
-  const accent=i?'#ff6336':'#22f7e1'
+  let accent=i?'#ff6336':'#22f7e1'
   if(move.kind==='throw' || (move.kind==='bait' && !p.countered)) {
     c.fillStyle=active?'#ffdd3f':'#120f1c'
     c.fillRect(-100,-26,200,52)
@@ -101,21 +104,35 @@ function cue(c,project,game,p,i) {
     c.restore()
     return
   }
+  if(loading) {
+    const ready=dodgeReady(p)
+    accent=ready?'#8af4bc':'#ffdd3f'
+    c.fillStyle=accent
+    c.fillRect(-154,-26,140,52)
+    c.fillStyle='#120f1c'
+    c.fillText(t(ready?'现在闪':'蓄势'),-84,0,124)
+    c.translate(70,0)
+  }
   c.fillStyle=active?'#ffdd3f':'#120f1c'
   c.fillRect(-84,-26,168,52)
   c.fillStyle=active?'#120f1c':'#fff6d8'
   c.fillText(t({high:'高段',mid:'中段',low:'低段'}[move.height]),-42,0,74)
   c.fillStyle=active?'#120f1c':accent
-  const dir=move.sweep||1
-  c.fillRect(-84*dir,20,168*progress*dir,6)
-  // Draw in screen space so the arrow follows the sweep even after circling.
-  if(move.sweep) {
-    c.translate(39,-2)
-    c.scale(dir,1)
-  } else {
+  c.fillRect(-84,20,168*progress,6)
+  // Read the same incoming attack in the local player's controls.
+  const arrow=defenseArrow(move,face)
+  if(arrow==='•') {
     if(game.training) c.fillText(t('蹲闪'),52,0,54)
-    c.translate(game.training?13:39,-2)
-    c.rotate(Math.PI/2)
+    c.beginPath()
+    c.arc(game.training?13:39,0,8,0,Math.PI*2)
+    c.fill()
+    c.restore()
+    return
+  }
+  c.translate(39,0)
+  if(arrow==='←') c.scale(-1,1)
+  if(arrow==='↑' || arrow==='↓') {
+    c.rotate(arrow==='↑' ? -Math.PI/2 : Math.PI/2)
     c.scale(.55,.8)
   }
   const arc=move.height==='high'?-15:move.height==='low'?15:0
@@ -166,7 +183,7 @@ function superEffect(c,project,p,i) {
   c.restore()
 }
 
-export function drawEffects(c,{project,feet},game,dt,bursts) {
+export function drawEffects(c,{project,feet,player=0},game,dt,bursts) {
   c.clearRect(0,0,c.canvas.width,c.canvas.height)
   game.players.forEach((p,i)=>{
     const {action,frame}=p
@@ -263,5 +280,5 @@ export function drawEffects(c,{project,feet},game,dt,bursts) {
     }
     c.restore()
   }
-  if(game.phase==='fight' && game.mode!=='training') game.players.forEach((p,i)=>cue(c,project,game,p,i))
+  if(game.phase==='fight' && game.mode!=='training') game.players.forEach((p,i)=>cue(c,project,game,p,i,game.players[player].face))
 }

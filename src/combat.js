@@ -1,13 +1,13 @@
 import { cpu } from './cpu.js'
 import { signatures, powerPercent, staminaLimit } from './signatures.js'
-import { resetRoute, trackStep, trackAction, trackFeint, superInput } from './supers.js'
+import { linkTicks, resetRoute, trackStep, trackAction, trackFeint, superInput } from './supers.js'
 import { finisher, superStrike } from './finishers.js'
 
 // Fixed 60 Hz. Distances are in metres, with each fighter facing the other.
 export const MOVES = {
-  // Screen direction through contact. The rig mirrors depth for player two.
+  // Sweep along the common depth axis. The rig mirrors depth for player two.
   frente:    { height: 'high', sweep: 1,  frames: 30, start: 10, end: 15, reach: 1.29, width: .36, advance: .13, damage: 8,  stun: 23, push: .12, stop: 4 },
-  martelo:   { height: 'mid',  sweep: 1,  frames: 32, start: 11, end: 16, reach: 1.40, width: .30, advance: .27, damage: 11, stun: 17, push: .32, stop: 5 },
+  martelo:   { height: 'mid',  sweep: -1,  frames: 32, start: 11, end: 16, reach: 1.40, width: .30, advance: .27, damage: 11, stun: 17, push: .32, stop: 5 },
   queixada:  { height: 'high', sweep: 1,  frames: 36, start: 13, end: 18, reach: 1.47, width: .47, advance: .07, damage: 10, stun: 21, push: .15, stop: 5 },
   armada:    { height: 'high', sweep: 1,  frames: 42, start: 16, end: 23, reach: 1.52, width: .57, advance: .22, damage: 12, stun: 24, push: .19, stop: 6 },
   compasso:  { height: 'high', sweep: -1, frames: 42, start: 15, end: 22, reach: 1.54, width: .92, advance: .16, damage: 15, stun: 20, push: .40, stop: 6 },
@@ -80,14 +80,16 @@ export const leanRange = .115, tiltRange = .11
 const lift = { rins: 27, negativa: 32, rasteira: 36, role: 31 }
 const plant = { negativa: 12, rins: 15, ponte: 16, leao: 16, role: 14 }
 export const automatic = {
-  ponte: { frame: 22, move: 'leao' },
-  leao: { frame: 21, move: 'role' },
+  ponte: { frame: 22, move: 'leao', until: 14 + linkTicks },
+  leao: { frame: 21, move: 'role', until: 8 + linkTicks },
 }
 export const feintKicks = ['frente','martelo','queixada','armada','compasso','parafuso']
 export const followCost = 10, signatureCost = 20
 
 export function canFeint(f) {
-  return !f.feint && !f.signature && feintKicks.includes(f.action) && f.frame <= MOVES[f.action].start * .6
+  if (f.feint || f.signature || !feintKicks.includes(f.action)) return false
+  const start = MOVES[f.action].start
+  return f.frame < start && (f.elapsed < linkTicks || f.frame <= start * .6)
 }
 
 // A wind-up can change intent, but the replacement must start on the
@@ -100,7 +102,7 @@ export function canCancel(f) {
 }
 
 export function cancelClosing(f) {
-  return canCancel(f) && (f.feint ? f.retract >= 12 : f.frame + 2*pace(f) >= MOVES[f.action].start)
+  return canCancel(f) && (f.feint ? f.retract + 2 >= f.retractEnd : f.frame + 2*pace(f) >= MOVES[f.action].start)
 }
 
 export function cancellations(f) {
@@ -113,12 +115,18 @@ export function cancellations(f) {
   return options
 }
 
+function supportEnd(f) {
+  const end = lift[f.action] ?? f.duration - 1
+  return f.evaded ? Math.max(end, f.evadeFrame + linkTicks - 1) : end
+}
+
 // Only the current and immediately preceding supports can qualify a variant.
-// Tchua follows the screen-right sweep, which is a retreat for player two.
+// Tchua follows the positive sweep, which is a retreat for player two.
 export function canSign(f) {
   const p = f.profile
-  if (!p || f.signed || f.pending.length || f.stamina < signatureCost || f.frame > lift[f.action]) return false
-  if (holdFrame[f.action] && f.elapsed > lift[f.action]) return false
+  if (!p || f.signed || f.pending.length || f.stamina < signatureCost) return false
+  if (holdFrame[f.action] && f.elapsed > supportEnd(f)) return false
+  if (f.frame > lift[f.action] && !(f.contact === 'hit' && f.frame - f.hitFrame < linkTicks)) return false
   if (p.trigger === 'armada') return f.action === (f.face === 1 ? 'baixa' : 'tras') && f.avoided === 'armada'
   if (f.action !== p.from) return false
   switch (p.trigger) {
@@ -238,6 +246,7 @@ function pose(f, action, duration = 0) {
   f.signature = null
   if (!duration) f.signed = false
   f.action = action
+  f.windup = 0
   f.t = f.frame = 0
   f.duration = duration
   f.from = ''
@@ -248,15 +257,43 @@ function pose(f, action, duration = 0) {
   f.evaded = false
 }
 
-// Give an opening kick a readable wind-up and leave a missed kick exposed.
-// Frame numbers stay in clip time so the strike, foot and trail agree.
+// Only the computer telegraphs. Each follow-up gets its own preparation.
+function opponentWindup(match,player) {
+  if (match.mode==='drill' && player!==match.student) return 60
+  if (match.mode==='cpu' && player===1) return [48,36,0][match.difficulty]
+  return 0
+}
+
+// Ease into the chamber, then release at half a clip frame per tick.
+// Derive both pose and travel from the same clock to avoid accumulating drift.
+function windupFrame(f,tick) {
+  const start = MOVES[f.action].start
+  const load = f.windup - start
+  if (tick>=load) return start - (f.windup-tick)/2
+  return start/2 * (1 - (1-tick/load)**2)
+}
+
+export function dodgeReady(f) {
+  // The low guard can spend two ticks resolving a held Trick chord.
+  const lead = linkTicks + (MOVES[f.action].height==='low' ? 2 : 0)
+  return f.windup-f.elapsed<=lead
+}
+
 function pace(f) {
   const spec = MOVES[f.action]
   if (f.signature?.recovery && f.frame > spec.end && f.contact !== 'hit') {
     return .5 * (spec.frames - spec.end) / (spec.frames - spec.end + f.signature.recovery)
   }
+  // Stretch only the missing wind-up ticks. Half-frame sampling keeps
+  // the original travel distance and the first active frame intact.
+  if (!f.signature && feintKicks.includes(f.action) && f.frame < linkTicks - spec.start) return .5
+  // Late contact can leave too little recovery to confirm a signature.
+  if (spec?.damage && f.contact === 'hit') {
+    const missing = linkTicks - (f.duration - f.hitFrame)
+    if (f.frame >= f.duration - missing) return .5
+  }
   if (f.practice || !spec?.damage) return 1
-  if (!f.quick && f.frame < Math.min(12, spec.start)) return .5
+  if (!f.quick && f.frame < Math.min(12,spec.start)) return .5
   if (f.frame > spec.end && f.contact !== 'hit') return .5
   return 1
 }
@@ -266,7 +303,7 @@ function advance(f, dir = 0, depth = 0) {
   // The guard shifts faster stepping in and slower stepping out.
   f.ginga = ((f.ginga ?? gingaPhase(f.face, 0)) + .5 + (f.duration ? 0 : .1 * dir * f.face)) % 70
   if (f.feint) {
-    f.t = f.frame / f.duration * (1 - ++f.retract / 14)
+    f.t = f.frame / f.duration * (1 - ++f.retract / f.retractEnd)
     return
   }
   if (f.hold) {
@@ -277,33 +314,41 @@ function advance(f, dir = 0, depth = 0) {
     if (!f.hold) f.lean = f.tilt = 0
     // A late transfer is still legal, but cannot bank the old dodge for
     // a quick counter or pass it on to a later character signature.
-    if (f.elapsed > (lift[f.action] ?? f.duration - 1) && !f.pending.length) {
+    if (f.elapsed > supportEnd(f) && !f.pending.length) {
       f.evaded = false
       f.avoided = ''
     }
     return
   }
-  f.frame += pace(f)
+  // Hold the planted pose until the normal branch or final chord closes.
+  const auto = automatic[f.action]
+  if (auto && f.frame === auto.frame - 1 && f.elapsed < auto.until) return
+  if (f.windup && f.elapsed<=f.windup) f.frame = windupFrame(f,f.elapsed)
+  else f.frame += pace(f)
   if (f.frame === holdFrame[f.action]) f.hold = holdTicks
   f.t = f.duration ? Math.min(1, f.frame / f.duration) : (f.frame % 60) / 60
 }
 
 // Reset the distance between repetitions, without moving either fighter
 // during the exchange. Use the same inputs and contact rules as a match.
-const drills = [
-  { button: 'kick', depth: 1 }, { button: 'kick' },
-  { button: 'kick', dir: 1 }, { button: 'trick' },
-  { button: 'trick', depth: 1 },
-]
+const drills = {
+  compasso: { button: 'kick', depth: 1 }, frente: { button: 'kick' },
+  martelo: { button: 'kick', dir: 1 }, au: { button: 'trick' },
+  rasteira: { button: 'trick', depth: 1 },
+}
+export const drillAttacks = Object.keys(drills)
 
 function drill(m) {
   const student = m.players[m.student], trainer = m.players[1-m.student]
+  // A counter lesson gives one specific attack per attempt.
+  if (m.sequence?.attack && m.lesson) return {}
   if (trainer.duration || (student.duration && !student.hold)) return {}
   if (Math.hypot(student.x - trainer.x, student.z - trainer.z) > 1.32) return { dir: trainer.face }
   if (m.think-- > 0) return {}
   m.think = 48
-  const input = drills[m.lesson++ % drills.length]
-  // Mirror approach and retreat, keeping the sweep and depth in screen space.
+  const input = drills[m.sequence?.attack || drillAttacks[m.lesson % drillAttacks.length]]
+  m.lesson++
+  // Mirror approach and retreat, keeping the common sweep axis.
   return input.dir ? { ...input, dir: input.dir * trainer.face } : input
 }
 
@@ -319,7 +364,7 @@ export function commandFor(f, {dir = 0, depth = 0, button}) {
     move = forward > 0 ? 'baixa' : forward < 0 ? 'tras' : depth ? 'lateral' : 'cocorinha'
   } else {
     // Keep the direction held for an H/L counter. From a support pose,
-    // left/right + H/L explicitly plants into Negativa instead.
+    // forward/back + H/L explicitly plants into Negativa instead.
     const counter = f.evaded && dir === f.side && MOVES[links[f.action]?.au]?.damage
     if (dir && !counter && (!f.duration || options?.negativa)) move = 'negativa'
     else if (depth > 0 && (!f.duration || options?.rasteira)) move = 'rasteira'
@@ -335,11 +380,11 @@ function buffer(f, input, freeze) {
     return
   }
   const forward = dir * f.face
-  // A down press starts a short window. Rolling across down-forward is valid,
-  // holding down indefinitely or pressing another button first is not.
+  // A lateral tap starts a short window. Rolling diagonally forward is valid,
+  // holding the side key indefinitely or pressing another button first is not.
   if (f.hold) f.roll = 0
-  else if (depth > 0 && !f.down && !button) f.roll = 14
-  else if (!button && f.roll) f.roll--
+  else if (depth > 0 && !f.down && !button) f.roll = linkTicks
+  else if (!button && f.roll && !input.waiting && !freeze) f.roll--
   if (depth < 0 || forward < 0) f.roll = 0
   f.down = depth > 0
   if (!button) return
@@ -399,8 +444,7 @@ function update(m, input, player, events, axis, exposed) {
     f.leanKey = key
   }
   const resting = !f.duration
-  const movement = input.movement ?? input
-  advance(f, movement.dir, movement.depth)
+  advance(f, input.dir, input.depth)
   f.x += f.pushX
   f.z += f.pushZ
   f.pushX *= .8
@@ -461,6 +505,7 @@ function update(m, input, player, events, axis, exposed) {
         if (replace) resetRoute(f)
         else trackAction(f, performed ? pending.input : null, move)
         pose(f, move, MOVES[move].frames)
+        if (MOVES[move].damage) f.windup = opponentWindup(m,player)
         f.stamina += prepaid - cost
         f.price = cost
         f.support = support
@@ -490,7 +535,7 @@ function update(m, input, player, events, axis, exposed) {
       }
     } else if (!linked && --pending.life <= 0) f.pending.shift()
   }
-  if (f.feint && f.retract >= 14 || f.duration && f.frame >= f.duration) pose(f, 'idle')
+  if (f.feint && f.retract >= f.retractEnd || f.duration && f.frame >= f.duration) pose(f, 'idle')
   if (!resting || f.duration) f.rest = 0
   else if (++f.rest > 30) f.stamina = Math.min(f.maxStamina, f.stamina + .25)
   if (f.feint) return 0
@@ -516,10 +561,11 @@ function update(m, input, player, events, axis, exposed) {
     // distance. Folding onto that elbow does not take a second step back.
     if (f.action === 'rins' && f.from === 'negativa') return 0
     if (f.frame < travel) {
-      const stride = spec.advance * pace(f) / travel
+      const rate = f.windup ? windupFrame(f,f.elapsed+1) - f.frame : pace(f)
+      const stride = spec.advance * rate / travel
       f.x += Math.cos(f.yaw) * stride
       f.z += Math.sin(f.yaw) * stride
-      if (spec.shift) return f.side * spec.shift * pace(f) / travel
+      if (spec.shift) return f.side * spec.shift * rate / travel
     } else if (spec.retreat && f.frame > spec.end) {
       const stride = spec.retreat * pace(f) / (spec.frames - spec.end)
       f.x -= Math.cos(f.yaw) * stride
@@ -528,7 +574,7 @@ function update(m, input, player, events, axis, exposed) {
     return 0
   }
   if (f.duration) return 0
-  const { dir = 0, depth = 0 } = movement
+  const { dir = 0, depth = 0 } = input
   pose(f, dir || depth ? 'walk' : 'idle')
   trackStep(f, input)
   const stride = .043 / Math.max(1, Math.hypot(dir, depth))

@@ -36,14 +36,14 @@ function lastBeat(m, player, codes) {
 test('both players have 120 stationary decision ticks, including the last, before returning to Ginga', () => {
   for (const player of [0, 1]) {
     const forward = player ? -1 : 1
-    const [, , up, , kick, , special] = keys[player]
+    const [left, right, , , kick, , special] = keys[player]
     for (const [action, route, exit, next] of [
       ['cocorinha', [dodge], [special], 'macaco'],
       ['lateral', [{ ...dodge, depth: -1 }], [special], 'batido'],
       ['tras', [{ ...dodge, dir: -forward }], [special], 'costas'],
       ['baixa', [{ ...dodge, dir: forward }], [special], 'bananeira'],
       ['negativa', [negativa], [kick], 'rasteira'],
-      ['role', [negativa, trick], [up, kick], 'armada'],
+      ['role', [negativa, trick], [player ? right : left, kick], 'armada'],
       ['rins', [negativa, dodge], [special], 'ponte'],
     ]) {
       const m = duel(), f = m.players[player]
@@ -91,7 +91,7 @@ test('training can still change support immediately, and Ponte and Leão flow st
     }, MOVES[action].frames)
   }
   until(m, () => f.action === 'role' && f.hold === 1)
-  lastBeat(m, 0, ['KeyW', 'KeyF'])
+  lastBeat(m, 0, ['KeyA', 'KeyF'])
   assert.deepEqual([f.action, f.from], ['armada', 'role'])
 })
 
@@ -202,14 +202,14 @@ test('Alma can carry a fresh low evade into Rolê but cannot revive an expired o
   }
 })
 
-test('Rolê retains ordinary choices after the eight-tick super window closes', () => {
+test('Rolê retains ordinary choices after the eighteen-tick super window closes', () => {
   const m = duel(12), [f] = m.players
   step(m, [{ depth: 1 }])
   step(m, [negativa])
   until(m, () => followups(f).au === 'role')
   step(m, [trick])
   until(m, () => superWindow(f))
-  run(m, 7)
+  run(m, 17)
   assert.ok(superWindow(f))
   step(m)
   assert.equal(superWindow(f), false)

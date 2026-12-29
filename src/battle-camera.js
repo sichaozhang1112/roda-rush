@@ -25,9 +25,12 @@ export function battleCamera(camera) {
     angle=target-MathUtils.clamp(lag,-.10,.10)
 
     const special=match.players.some(p=>p.action==='super')
-    const dive=match.players.some(p=>p.superMove?.fighter==='Águia')
-    const extra=dive ? 1.55 : special ? .9 : Math.max(a.y,b.y)*.8
-    const zoom=3.48+(split ? .25 : 0)+.13*Math.max(0,span-2)+extra+intro*.82
+    // The dive, double leg circle and throw extend beyond the fighters' roots.
+    const wide=match.players.some(p=>['Águia','Lagartixa','Vizinho'].includes(p.superMove?.fighter))
+    const handstand=!split && local.action==='bananeira'
+    const extra=wide ? 1.55 : special ? .9 : Math.max(a.y*.8,b.y*.8,handstand ? .4 : 0)
+    // Keep a stable gap for the practice branches as they open and close.
+    const zoom=(match.training ? 4.88 : 3.48)+(split ? .25 : 0)+.13*Math.max(0,span-2)+extra+intro*.82
     distance=snap ? zoom : MathUtils.lerp(distance,zoom,1-Math.exp(-dt*9))
 
     // Balance the projected offsets, accounting for the opponent's extra
@@ -37,8 +40,8 @@ export function battleCamera(camera) {
     // In narrow viewports keep a little extra space behind the near fighter.
     const offset=side*(dx*rx+dz*rz)*distance/(2*distance+depth)*(split ? .78 : 1)
     const height=(split ? 2.38 : 2.22)+.48*intro
-    // Pin the near fighter's ground contact at 84% of the viewport height.
-    const tilt=Math.atan2(height,distance)-Math.atan(.68*Math.tan(MathUtils.degToRad(camera.fov/2)))
+    const ground=match.training ? .39 : .68
+    const tilt=Math.atan2(height,distance)-Math.atan(ground*Math.tan(MathUtils.degToRad(camera.fov/2)))
     const x=local.x+offset*rx, z=local.z+offset*rz
     const kick=shake*(Math.random()-.5)
     camera.position.set(x-distance*rz,height,z+distance*rx)

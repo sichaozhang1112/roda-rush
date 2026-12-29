@@ -9,7 +9,8 @@ const panels=[...document.querySelectorAll('.side .technique')].map(technique=>{
   technique.before(panel)
   return {
     panel, title:panel.querySelector('strong'), note:panel.querySelector('.posture span'),
-    fill:panel.querySelector('.hold i'), branches:panel.querySelector('.branches')
+    fill:panel.querySelector('.hold i'), branches:panel.querySelector('.branches'),
+    keys:panel.querySelector('.sequence-steps'), cue:panel.querySelector('.sequence-cue')
   }
 })
 
@@ -17,12 +18,50 @@ function label(node,text) {
   if(node.textContent!==text) node.textContent=text
 }
 
+const prompts={
+  watch:'等来招起势',windup:'蓄势',caught:'未闪过',miss:'未命中',
+  ready:'现在按',wait:'稍等',queued:'已输入',final:'末拍快按',
+  early:'按早了',release:'松开方向',late:'按晚了',wrong:'按键错误',success:'连招成功'
+}
+
+function showSequence({panel,title,note,fill,keys,cue},{group,name,steps,index,status,count,attack}) {
+  panel.hidden=false
+  panel.classList.remove('compact','dense')
+  panel.classList.toggle('counter',!!attack)
+  if(panel.dataset.status!==status) panel.dataset.status=status
+  const current=Math.min(index,steps.length-1)
+  const step=steps[current], previous=steps[current-1]
+  label(title,steps.at(-1).action==='super'?name:group+' · '+name)
+  label(note,t('已完成')+' × '+count)
+  fill.parentElement.hidden=false
+  fill.style.transform='scaleX('+index/steps.length+')'
+  while(keys.childElementCount<steps.length) keys.append(document.createElement('kbd'))
+  while(keys.childElementCount>steps.length) keys.lastElementChild.remove()
+  steps.forEach(({key},j)=>{
+    const node=keys.children[j]
+    label(node,key)
+    node.classList.toggle('done',j<index)
+    node.classList.toggle('current',j===index)
+  })
+  let hint=step.label
+  if(attack && index===1 && status==='ready') hint=t('松开方向')+' · '+step.label
+  if(step.action==='feint') hint+=' · '+t('松开')+' '+previous.key.split('+')[0]
+  else if(previous?.action==='feint' && step.action==='tras') hint=t('松开')+' '+previous.key+' · '+t('再按')+' '+step.key
+  label(cue.children[0],(current+1)+' / '+steps.length)
+  label(cue.children[1],hint)
+  label(cue.children[2],t(prompts[status]))
+}
+
 export function showDecisions(game,partner) {
-  panels.forEach(({panel,title,note,fill,branches},i)=>{
+  panels.forEach((view,i)=>{
+    const {panel,title,note,fill,branches}=view
     const match=i && partner?partner:game
     const f=match.players[i], enemy=match.players[1-i]
-    const visible=match.phase==='fight' && match.student===i && f.duration
-    const choices=visible ? choicesFor(f,i,enemy) : []
+    const visible=match.phase==='fight' && match.student===i
+    const sequence=visible && match.sequence
+    panel.classList.toggle('sequence',!!sequence)
+    if(sequence) return showSequence(view,sequence)
+    const choices=visible && f.duration ? choicesFor(f,i,enemy) : []
     panel.hidden=!choices.length
     if(panel.hidden) return
     panel.classList.toggle('compact',choices.length>4 || !f.hold)

@@ -51,15 +51,18 @@
       <div id="practice-tools">
         <button id="dummy"><span data-text="让假人出招"></span> <kbd>T</kbd></button>
         <button id="reset"><span data-text="重置练习"></span> <kbd>R</kbd></button>
+        <label class="sequence-picker"><kbd>Q</kbd><select class="sequence-select" data-label="连招练习" aria-keyshortcuts="Q Shift+Q"></select></label>
       </div>
       <div id="duo-tools">
         <div data-player="0" role="group" data-label="1P 练习">
           <div class="stats"><div><span data-text="单次伤害"></span><strong>0</strong></div><div><span data-text="连招伤害"></span><strong>0</strong></div><div><span data-text="最高连击"></span><strong>0</strong></div></div>
           <button><span data-text="让假人出招"></span> <kbd>T</kbd></button><button><span data-text="重置"></span> <kbd>R</kbd></button>
+          <label class="sequence-picker"><kbd>Q</kbd><select class="sequence-select" data-label="连招练习" aria-keyshortcuts="Q Shift+Q"></select></label>
         </div>
         <div data-player="1" role="group" data-label="2P 练习">
           <div class="stats"><div><span data-text="单次伤害"></span><strong>0</strong></div><div><span data-text="连招伤害"></span><strong>0</strong></div><div><span data-text="最高连击"></span><strong>0</strong></div></div>
           <button><span data-text="让假人出招"></span> <kbd>I</kbd></button><button><span data-text="重置"></span> <kbd>O</kbd></button>
+          <label class="sequence-picker"><kbd>P</kbd><select class="sequence-select" data-label="连招练习" aria-keyshortcuts="P Shift+P"></select></label>
         </div>
       </div>
       <button id="pause" data-label="暂停游戏" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
@@ -68,6 +71,8 @@
         <div class="decision" hidden>
           <div class="posture"><strong></strong><span></span></div>
           <div class="hold"><i></i></div>
+          <div class="sequence-steps"></div>
+          <div class="sequence-cue"><b></b><span></span><em></em></div>
           <div class="branches">
             <div class="branch"><kbd></kbd><span></span><em></em></div>
           </div>
@@ -142,7 +147,7 @@
   </section>
   <section id="overlay" hidden>
     <div id="commands" hidden>
-      <div class="guide-heading"><h2 data-text="招式表"></h2><p><span data-text="选当前动作查派生，点下一招继续查"></span>　　<span data-text="＋ 同时按　› 依次按　/ 二选一"></span></p>
+      <div class="guide-heading"><h2 data-text="招式表"></h2><p><span data-text="选当前动作查派生，点下一招继续查"></span>　　<span data-text="＋ 同时按　› 依次按　按键 / 二选一　防守箭头 1P / 2P"></span></p>
         <button id="back"><span data-text="返回"></span> <kbd>Esc</kbd></button>
       </div>
       <article class="move-guide"></article>

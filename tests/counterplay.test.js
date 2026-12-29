@@ -1,17 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMatch, followups, MOVES, step } from '../src/combat.js'
+import { createMatch, feintKicks, followups, MOVES, step } from '../src/combat.js'
 import { keys, pressKey, readInput } from '../src/input.js'
 
 // Spell out the intended responses independently of the game's link table.
 const routes = {
-  cocorinha: ['G', { F:'frente', 'D+F':'martelo', 'A+F':'queixada', 'S+F':'compasso', 'S+H':'rasteira', H:'macaco', 'A+H':'negativa' }],
-  lateral: ['S+G', { F:'frente', 'D+F':'martelo', 'A+F':'queixada', 'W+F':'armada', 'S+F':'compasso', H:'batido', G:'cocorinha' }],
-  tras: ['A+G', { F:'frente', 'D+F':'martelo', 'A+F':'queixada', 'W+F':'armada', 'S+F':'compasso', H:'costas', G:'cocorinha' }],
-  baixa: ['D+G', { F:'presa', 'D+F':'martelo', 'W+F':'armada', 'S+F':'compasso', 'S+H':'rasteira', H:'bananeira', G:'cocorinha' }],
-  negativa: ['D+H', { F:'rasteira', 'D+F':'pisao', 'A+F':'queixadaChao', 'S+F':'compasso', H:'role', G:'rins' }],
-  role: ['D+H H', { F:'rasteira', 'D+F':'passando', 'A+F':'rasteiraCostas', 'W+F':'armada', 'S+F':'compasso', H:'au', G:'cocorinha' }],
-  rins: ['D+H G', { F:'chuteChao', 'S+F':'cortaCapim', 'W+F':'escorpiao', H:'ponte', G:'cocorinha', 'A+H':'negativa', 'D+H':'negativa' }],
+  cocorinha: ['G', { F:'frente', 'W+F':'martelo', 'S+F':'queixada', 'D+F':'compasso', 'D+H':'rasteira', H:'macaco', 'S+H':'negativa' }],
+  lateral: ['A+G', { F:'frente', 'W+F':'martelo', 'S+F':'queixada', 'A+F':'armada', 'D+F':'compasso', H:'batido', G:'cocorinha' }],
+  tras: ['S+G', { F:'frente', 'W+F':'martelo', 'S+F':'queixada', 'A+F':'armada', 'D+F':'compasso', H:'costas', G:'cocorinha' }],
+  baixa: ['W+G', { F:'presa', 'W+F':'martelo', 'A+F':'armada', 'D+F':'compasso', 'D+H':'rasteira', H:'bananeira', G:'cocorinha' }],
+  negativa: ['W+H', { F:'rasteira', 'W+F':'pisao', 'S+F':'queixadaChao', 'D+F':'compasso', H:'role', G:'rins' }],
+  role: ['W+H H', { F:'rasteira', 'W+F':'passando', 'S+F':'rasteiraCostas', 'A+F':'armada', 'D+F':'compasso', H:'au', G:'cocorinha' }],
+  rins: ['W+H G', { F:'chuteChao', 'D+F':'cortaCapim', 'A+F':'escorpiao', H:'ponte', G:'cocorinha', 'S+H':'negativa', 'W+H':'negativa' }],
 }
 
 function run(m, ticks, inputs) {
@@ -29,7 +29,7 @@ function duel(index = 0) {
   return m
 }
 
-// Use the real press queue. D means forward, mapped to ← on player two.
+// Use the real press queue. W means forward, mapped to ↑ on player two.
 function press(m, player, chord, hold = false) {
   const held = new Set(), queues = [[],[]], list = keys[player]
   for (const key of chord.split('+')) {
@@ -68,7 +68,7 @@ for (const [action, [route, responses]] of Object.entries(routes)) {
           f.stamina = attack ? 10 : 0
           press(m, i, key)
           assert.deepEqual([f.from,f.action,f.stamina], [action,move,0], label)
-          if (move === 'negativa') assert.equal(f.side, key[0] === 'D' ? f.face : -f.face, label)
+          if (move === 'negativa') assert.equal(f.side, key[0] === 'W' ? f.face : -f.face, label)
           assert.equal(f.quick, false, label+' without an incoming leg')
           if (!attack) continue
           const tired = structuredClone(base), defender = tired.players[i]
@@ -84,7 +84,7 @@ for (const [action, [route, responses]] of Object.entries(routes)) {
 test('a rejected follow-up cannot fire as a free opener when the stance ends', () => {
   for (const i of [0,1]) {
     const m = duel(), f = m.players[i]
-    enter(m, i, 'D+H G')
+    enter(m, i, 'W+H G')
     until(m, () => f.hold === 1)
     f.stamina = 0
     press(m, i, 'F')
@@ -103,13 +103,13 @@ test('all seven real evades earn a fast counter that expires during the two-seco
     const base = duel(), f = base.players[i]
     run(base, 16, [{dir:1}, {dir:-1}])
     const attack = {
-      cocorinha:'H', lateral:'D+F', tras:i?'F':'S+F', baixa:i?'S+F':'F',
-      negativa:'S+H', role:'S+H', rins:'H',
+      cocorinha:'H', lateral:'W+F', tras:i?'F':'D+F', baixa:i?'D+F':'F',
+      negativa:'D+H', role:'D+H', rins:'H',
     }[action]
     press(base, 1-i, attack)
     if (!route.includes(' ')) run(base, 12)
-    // The low sweep moves right on screen, regardless of who throws it.
-    enter(base, i, i ? route.replace('D+H','A+H') : route)
+    // A positive low sweep calls for forward on 1P and back on 2P.
+    enter(base, i, i ? route.replace('W+H','S+H') : route)
     until(base, () => f.evaded)
     assert.equal(f.action, action)
     for (const quick of [true,false]) {
@@ -119,7 +119,7 @@ test('all seven real evades earn a fast counter that expires during the two-seco
       until(m, () => actor.action === responses.F)
       assert.equal(actor.stamina, actor.maxStamina-10)
       const start = MOVES[actor.action].start
-      run(m, start)
+      run(m, feintKicks.includes(actor.action) ? Math.max(start,18) : start)
       assert.equal(actor.quick, quick, action)
       if (quick) assert.equal(actor.frame, start, action)
       else assert.ok(actor.frame < start, action+' must wind up again after waiting')
@@ -127,10 +127,10 @@ test('all seven real evades earn a fast counter that expires during the two-seco
   }
 })
 
-test('only the eight final ticks of a complete route override an ordinary counter', () => {
+test('only the eighteen final ticks of a complete route override an ordinary counter', () => {
   for (const i of [0,1]) for (const [index,walk,route,key,first,move] of [
-    [12, 'S', 'D+H H', 'F', 14, 'rasteira'],
-    [2, 'D', 'D+F D+G', 'D+F', 10, 'martelo'],
+    [12, 'D', 'W+H H', 'F', 14, 'rasteira'],
+    [2, 'W', 'W+F W+G', 'W+F', 10, 'martelo'],
   ]) {
     for (const complete of [false,true]) {
       const base = duel(index)
@@ -138,10 +138,10 @@ test('only the eight final ticks of a complete route override an ordinary counte
       enter(base, i, route)
       const support = index === 12 ? 'role' : 'baixa'
       until(base, () => base.players[i].action === support)
-      for (let offset=-1; offset<=8; offset++) {
+      for (let offset=-1; offset<=18; offset++) {
         const m = structuredClone(base), f = m.players[i]
         run(m, first+offset)
-        const superMove = complete && offset >= 0 && offset < 8
+        const superMove = complete && offset >= 0 && offset < 18
         f.stamina = superMove ? 0 : 10
         // A held key must be judged on the actual press, before chord grace.
         press(m, i, key, true)

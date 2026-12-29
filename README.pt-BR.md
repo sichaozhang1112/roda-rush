@@ -14,7 +14,7 @@ Na primeira vez, o jogo abre em inglês. Na tela inicial, escolha **EN** (inglê
 
 No menu principal, escolha **Luta solo** para enfrentar a CPU ou **Luta em dupla** para enfrentar outro jogador no mesmo teclado. Para praticar, escolha **Treino solo** ou **Treino em dupla**. Na seleção de personagens, 1P usa A / D para percorrer a fileira e W / S para mudar de fileira. 2P usa as setas. Também dá para clicar nos retratos. Pressione Enter para começar. Cada rodada dura 60 segundos. Quem ganhar duas rodadas vence a partida. Em caso de empate, há uma rodada extra.
 
-Na **Luta solo**, a câmera em terceira pessoa acompanha 1P por trás e mantém o adversário à vista. Na **Luta em dupla**, cada jogador vê a mesma partida por trás do próprio personagem, com 1P na metade esquerda da tela e 2P na direita. Nas lutas, esquerda e direita seguem a câmera de cada jogador. A seleção de personagens e os treinos continuam iguais.
+**Nas lutas e nos treinos**, a câmera em terceira pessoa acompanha seu personagem por trás e mantém o adversário ou o boneco à vista. Nos dois modos em dupla, a tela se divide ao meio, com 1P à esquerda e 2P à direita. Na Luta em dupla, vocês se enfrentam. No Treino em dupla, cada um enfrenta o próprio boneco.
 
 Para escolher o cenário e ver a prévia na hora, clique nas miniaturas na parte de baixo da tela de seleção ou pressione as teclas de 1 a 4. As opções são **1 Baía da Bahia** (cenário original), **2 Luar no Rio**, **3 Névoa em Iguaçu** e **4 Luzes de Olinda**. O cenário se mantém de uma rodada para outra, nas revanches e ao reiniciar o treino. Para trocar, pause o jogo e escolha **Trocar lutadores**.
 
@@ -25,6 +25,8 @@ No modo **Luta solo**, clique na dificuldade ou pressione 5, 6 ou 7. O nível es
 | 5 Fácil (padrão) | Cerca de 1–2 s | Passa mais tempo na Ginga e costuma fazer 1–2 movimentos por vez, dando tempo para você ler os golpes |
 | 6 Normal | Cerca de 0,5–1 s | Testa a distância, aproveita as brechas quando você chuta no vazio ou troca de pé e costuma emendar 2–3 movimentos |
 | 7 Expert | Cerca de 0,2–0,5 s | Varia o ritmo e a direção dos golpes, usa fintas para provocar uma reação e pode esperar para contra-atacar depois de uma esquiva |
+
+A preparação de cada golpe da CPU dura **0,8 s no Fácil** e **0,6 s no Normal**, do início do movimento até o primeiro quadro em que o golpe pode acertar. Enquanto aparece **Preparando** acima da cabeça do adversário, observe a altura e a direção. Cerca de 0,3 s antes do impacto, o aviso muda de cor e mostra **Esquive já**. O nível Expert, os golpes dos jogadores e a Luta em dupla mantêm o ritmo habitual.
 
 Os 28 personagens compartilham os movimentos básicos. Cada um tem seus próprios atributos de Força e Fôlego, uma sequência para o Golpe único, um Super e uma comemoração de vitória. A tela de seleção tem três fileiras de 10, 10 e 8 personagens. Esquerda e direita percorrem os personagens em ordem. Para cima e para baixo mudam de fileira na mesma coluna, pulando os espaços vazios.
 
@@ -38,15 +40,17 @@ Os 28 personagens compartilham os movimentos básicos. Cada um tem seus próprio
 
 | Ação | 1P | 2P |
 | --- | --- | --- |
-| Luta · Avançar / recuar | W / S | ↑ / ↓ |
-| Luta · Dar um passo à esquerda / direita | A / D | ← / → |
-| Treino · Avançar / recuar | D / A | ← / → |
-| Treino · Circular pelo fundo / pela frente da roda | W / S | ↑ / ↓ |
+| Avançar / recuar | W / S | ↑ / ↓ |
+| Dar um passo à esquerda / direita | A / D | ← / → |
+| Esquiva lateral à esquerda / direita | A+G / D+G | ←+K / →+K |
+| Esquiva baixa / Esquiva para trás | W+G / S+G | ↑+K / ↓+K |
 | Chute | F | J |
-| Esquiva | G | K |
+| Cocorinha | G | K |
 | Acrobacia | H | L |
 
-Os golpes com direção, o Parafuso e as sequências dos Supers usam as mesmas teclas na luta e no treino. Por exemplo, na luta, D sozinho move 1P para a direita, mas D+F na Ginga continua dando um Martelo.
+Os passos, as esquivas, os chutes e os Supers usam as mesmas direções em todos os modos. Na Ginga, 1P usa W para avançar, W+F para o Martelo e A+G para se esquivar à esquerda. Com 2P, use ↑, ↑+J e ←+K.
+
+Na luta e no treino, você tem pelo menos **0,3 s (18 quadros)** para executar cada comando da sequência. Pode apertar as teclas assim que a janela abrir. As janelas mais longas mantêm a duração original.
 
 Pressione Tab para pausar e abrir a Lista de golpes, Esc para pausar ou voltar, N para trocar de música e M para ligar ou desligar o som. Selecione o movimento atual para ver todas as opções de sequência. Clique em um dos próximos movimentos para continuar explorando. A marca amarela **Auto** indica que o personagem faz o próximo movimento sozinho. Para antecipá-lo, pressione as teclas indicadas. As demonstrações da lista abrem no [Capoeira Hub](https://www.capoeirahub.cn/#actions) e precisam de conexão com a internet.
 
@@ -54,15 +58,15 @@ A lista do menu principal e o [quadro de movimentos básicos](media/controls.png
 
 ## Supers e comemorações
 
-Cada personagem tem uma sequência para ativar seu Super. Comece na Ginga e siga os passos e movimentos da Lista de golpes. Quando uma direção aparecer sozinha, dê um passo antes do próximo comando. Se a direção se repetir, mantenha a tecla pressionada e acrescente a tecla de ação. Para fazer uma finta, solte a direção e pressione G ou K assim que a perna começar a subir. Execute a última combinação de teclas dentro da janela de 8 quadros. No treino, o aviso verde **Final** na parte de baixo da tela indica esse último tempo. F+H e J+L continuam reservados ao Golpe único.
+Cada personagem tem uma sequência para ativar seu Super. Comece na Ginga e siga os passos e movimentos da Lista de golpes. Quando uma direção aparecer sozinha, dê um passo antes do próximo comando. Se a direção se repetir, mantenha a tecla pressionada e acrescente a tecla de ação. Para fazer uma finta, solte a direção e pressione G ou K assim que a perna começar a subir. Execute a última combinação de teclas dentro da janela de 18 quadros. No treino, o aviso verde **Final** na parte de baixo da tela indica esse último tempo. F+H e J+L continuam reservados ao Golpe único.
 
 Levar um golpe, sair da sequência ou voltar à Ginga interrompe a tentativa. Os movimentos preparatórios gastam fôlego normalmente. O último comando não tem custo adicional. O limite de dano da sequência inclui os golpes que já acertaram o adversário. Durante os 24 a 30 quadros de preparação do Super, o adversário pode recuar, circular ou contra-atacar. Mesmo se o Super errar, você pode tentar de novo assim que voltar à Ginga. Não há limite de tentativas nem tempo de espera extra.
 
-Para executar a **Chave de braço voadora** da Corujinha, 1P começa com D. Na luta, dá um passo à direita. No treino, avança. Mantém D pressionado e aperta F para levantar o joelho, solta as duas teclas, aperta G para fingir o chute e pressiona W+H ao recolher o joelho. Para 2P, a sequência é ← › ←+J › K › ↑+L. A Corujinha só agarra quem estiver de pé, bem à frente e a até cerca de 1,4 m de distância. Se errar, rola sozinha no chão. Se acertar, gira de lado, fica de cabeça para baixo e cai de costas. A sequência inteira causa até 55 pontos de dano.
+Para executar a **Chave de braço voadora** da Corujinha, 1P avança com W. Mantém W pressionado e aperta F para levantar o joelho, solta as duas teclas, aperta G para fingir o chute e pressiona A+H ao recolher o joelho. Para 2P, a sequência é ↑ › ↑+J › K › →+L. A Corujinha só agarra quem estiver de pé, bem à frente e a até cerca de 1,4 m de distância. Se errar, rola sozinha no chão. Se acertar, gira de lado, fica de cabeça para baixo e cai de costas. A sequência inteira causa até 55 pontos de dano.
 
-Para usar **Caça à Lua** do Vizinho, faça D › D+F › D+G › D+F (2P usa ← › ←+J › ←+K › ←+J). O lobo avança abaixado e se aproxima do adversário de pé. Ele abaixa o ombro, gira o quadril, dá uma volta pela lateral do adversário até ficar rente ao chão e o projeta por cima da cabeça. O restante do dano só conta quando o adversário cai. Com o Martelo inicial, a sequência chega a 47 pontos. Para escapar da pegada, recue, saia da frente do lobo pela lateral ou abaixe o corpo durante a preparação.
+Para usar **Caça à Lua** do Vizinho, faça W › W+F › W+G › W+F (2P usa ↑ › ↑+J › ↑+K › ↑+J). O lobo avança abaixado e se aproxima do adversário de pé. Ele abaixa o ombro, gira o quadril, dá uma volta pela lateral do adversário até ficar rente ao chão e o projeta por cima da cabeça. O restante do dano só conta quando o adversário cai. Com o Martelo inicial, a sequência chega a 47 pontos. Para escapar da pegada, recue, saia da frente do lobo pela lateral ou abaixe o corpo durante a preparação.
 
-Para usar **Moinho rasteiro** da Lagartixa, faça S › D+H › H › F (2P usa ↓ › ←+L › L › J). Da Negativa, passe ao Rolê. A Lagartixa troca a mão de apoio, levanta o quadril, abre as pernas e dá duas voltas completas. Ambos são chutes médios para a direita. Cada volta dura cerca de 0,93 s. A primeira causa 16 pontos de dano e a segunda, 32. Para escapar, esquive-se para a direita com S+G (2P usa ↓+K) ou recue entre as voltas.
+Para usar **Moinho rasteiro** da Lagartixa, faça D › W+H › H › F (2P usa ← › ↑+L › L › J). Da Negativa, passe ao Rolê. A Lagartixa troca a mão de apoio, levanta o quadril, abre as pernas e dá duas voltas completas. Os dois chutes são médios e vão na mesma direção. Cada volta dura cerca de 0,93 s. A primeira causa 16 pontos de dano e a segunda, 32. Para escapar, esquive-se para a direita com D+G (1P) ou para a esquerda com ←+K (2P), ou recue entre as voltas.
 
 No fim de cada rodada, quem vence por nocaute ou por tempo faz uma comemoração exclusiva de 2,4 segundos. Em caso de empate, não há comemoração.
 
@@ -72,42 +76,42 @@ Todos começam com 100 pontos de vida. Os níveis de Força de 1 a 5 multiplicam
 
 O primeiro golpe, as fintas, os passos e as defesas básicas não gastam fôlego. Cada ataque comum em sequência custa 10 pontos. Mesmo sem fôlego suficiente, você pode se defender, ficar numa postura baixa ou voltar à Ginga para iniciar outro ataque. Meio segundo depois da volta à Ginga, você começa a recuperar 15 pontos por segundo, mesmo em movimento. O ritmo da Ginga acelera um pouco quando você avança e desacelera quando recua.
 
-Quando cumprir a condição indicada na tela de seleção, pressione F+H ao mesmo tempo com 1P ou J+L com 2P. Com Suave, escolha também para que lado circular. O Golpe único custa 20 pontos. Os 10 pontos de um ataque comum em sequência não são cobrados à parte. Você pode usá-lo uma vez antes de voltar à Ginga. Ele muda o ponto de chegada, o ritmo ou o alcance do ataque. O adversário ainda pode se esquivar. Os valores de força e as janelas de execução foram definidos para os testes de jogo.
+Quando cumprir a condição indicada na tela de seleção, pressione F+H ao mesmo tempo com 1P ou J+L com 2P. Com Suave, segure também A ou D (← ou → para 2P) para escolher o lado da esquiva. O Golpe único custa 20 pontos. Os 10 pontos de um ataque comum em sequência não são cobrados à parte. Você pode usá-lo uma vez antes de voltar à Ginga. Ele muda o ponto de chegada, o ritmo ou o alcance do ataque. O adversário ainda pode se esquivar. Os valores de força e as janelas de execução foram definidos para os testes de jogo.
 
 ## Como ler os golpes e contra-atacar
 
 Parado ou em movimento, o personagem mantém a Ginga. Avance, recue e circule para testar a distância. Quando o adversário junta os pés e troca de mão para proteger o rosto, o aviso **BRECHA** aparece por um instante acima da cabeça dele. Comece o chute nessa brecha para causar dano total se acertar. Outra opção é induzir o adversário a chutar no vazio e atacar enquanto ele recolhe a perna. Se atacar quando ele estiver firme na guarda, você só vai acertar de raspão e causar cerca de um quarto do dano.
 
-Quando o adversário levantar a perna, observe a altura e a seta acima da cabeça dele. Assim que a barra encher, o chute poderá atingir você. Esquive-se no sentido da seta. Os dois jogadores usam as direções da tela. Contra um chute alto da direita para a esquerda, por exemplo, 1P usa A+G e 2P usa ←+K. Nos modos Luta solo e Luta em dupla, aparecem a altura, a direção e o aviso de brecha. Só o treino mostra automaticamente as teclas e as opções de sequência. A distância e a largura do golpe também contam. Sair do alcance a tempo evita o dano, mas não ativa o contra-ataque rápido da esquiva.
+Quando o adversário levantar a perna, observe a altura e a seta acima da cabeça dele. Assim que a barra encher, o chute poderá atingir você. A seta indica a direção a pressionar. O ponto (•) indica uma Cocorinha sem tecla de direção. Contra um chute médio lateral, 1P usa A+G para se esquivar à esquerda ou D+G para a direita. Com 2P, use ←+K ou →+K. Nos modos Luta solo e Luta em dupla, aparecem a altura, a direção da esquiva e o aviso de brecha. Só o treino mostra automaticamente as teclas e as opções de sequência. A distância e a largura do golpe também contam. Sair do alcance a tempo evita o dano, mas não ativa o contra-ataque rápido da esquiva.
 
-| Ataque do adversário | 1P | 2P |
+| Ataque e indicação de defesa | 1P | 2P |
 | --- | --- | --- |
-| Alto para a esquerda / direita | A+G / D+G | ←+K / →+K |
-| Médio para a esquerda / direita | W+G / S+G | ↑+K / ↓+K |
-| Médio de frente ou de cima para baixo, use a Cocorinha | G | K |
-| Baixo para a esquerda / direita, use a Negativa | A+H / D+H | ←+L / →+L |
+| Alto ↑ / ↓ | W+G / S+G | ↑+K / ↓+K |
+| Médio ← / → | A+G / D+G | ←+K / →+K |
+| Médio (Cocorinha) • | G | K |
+| Baixo (Negativa) ↑ / ↓ | W+H / S+H | ↑+L / ↓+L |
 
 ### Contra-ataques a partir da defesa
 
-A tabela vale para os 28 personagens. Entre na postura da primeira coluna, firme o apoio e escolha um movimento. Os comandos estão na ordem 1P / 2P. Os parênteses indicam a altura do golpe e a seta mostra a direção na tela. ↓ indica um golpe de frente ou de cima para baixo. Você pode entrar numa postura defensiva a qualquer momento. Para o contra-ataque sair mais rápido, é preciso esquivar-se de um golpe e reagir a tempo. O dano continua igual. Também dá para deslocar o peso, esperar o adversário se aproximar e atacar na velocidade normal.
+A tabela vale para os 28 personagens. Entre na postura da primeira coluna, firme o apoio e escolha um movimento. Os comandos estão na ordem 1P / 2P. Os parênteses indicam a altura do golpe e as direções de defesa na ordem 1P / 2P. Por exemplo, contra o Martelo (médio ←/→), 1P usa A+G e 2P usa →+K. O ponto (•) indica uma Cocorinha. Você pode entrar numa postura defensiva a qualquer momento. Para o contra-ataque sair mais rápido, é preciso esquivar-se de um golpe e reagir a tempo. O dano continua igual. Também dá para deslocar o peso, esperar o adversário se aproximar e atacar na velocidade normal.
 
-| Postura atual | F / J | D+F / ←+J | A+F / →+J | W+F / ↑+J | S+F / ↓+J | S+H / ↓+L | H / L |
+| Postura atual | F / J | W+F / ↑+J | S+F / ↓+J | A+F / →+J | D+F / ←+J | D+H / ←+L | H / L |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cocorinha | Meia Lua de Frente (alto →) | Martelo (médio →) | Queixada (alto →) | — | Meia Lua de Compasso (alto ←) | Rasteira (baixo →) | Macaco (médio ↓) |
-| Esquiva lateral | Meia Lua de Frente (alto →) | Martelo (médio →) | Queixada (alto →) | Armada (alto →) | Meia Lua de Compasso (alto ←) | — | Aú Batido (médio ↓) |
-| Esquiva para trás | Meia Lua de Frente (alto →) | Martelo (médio →) | Queixada (alto →) | Armada (alto →) | Meia Lua de Compasso (alto ←) | — | Aú de Costas (médio →) |
-| Esquiva baixa | Meia Lua Presa (médio ←) | Martelo (médio →) | — | Armada (alto →) | Meia Lua de Compasso (alto ←) | Rasteira (baixo →) | Bananeira (médio ↓) |
-| Negativa | Rasteira (baixo →) | Pisão de Chão (médio ↓) | Queixada de Chão (médio →) | — | Meia Lua de Compasso (alto ←) | — | Rolê |
-| Rolê | Rasteira (baixo →) | Martelo Passando (médio →) | Rasteira de Costas (baixo ←) | Armada (alto →) | Meia Lua de Compasso (alto ←) | — | Aú (médio ↓) |
-| Queda de Rins (QDR) | Chute de Chão (médio ↓) | — | — | Escorpião (alto ←) | Corta Capim (baixo →) | — | Ponte |
+| Cocorinha | Meia Lua de Frente (alto ↑/↓) | Martelo (médio ←/→) | Queixada (alto ↑/↓) | — | Meia Lua de Compasso (alto ↓/↑) | Rasteira (baixo ↑/↓) | Macaco (médio •) |
+| Esquiva lateral | Meia Lua de Frente (alto ↑/↓) | Martelo (médio ←/→) | Queixada (alto ↑/↓) | Armada (alto ↑/↓) | Meia Lua de Compasso (alto ↓/↑) | — | Aú Batido (médio •) |
+| Esquiva para trás | Meia Lua de Frente (alto ↑/↓) | Martelo (médio ←/→) | Queixada (alto ↑/↓) | Armada (alto ↑/↓) | Meia Lua de Compasso (alto ↓/↑) | — | Aú de Costas (médio →/←) |
+| Esquiva baixa | Meia Lua Presa (médio ←/→) | Martelo (médio ←/→) | — | Armada (alto ↑/↓) | Meia Lua de Compasso (alto ↓/↑) | Rasteira (baixo ↑/↓) | Bananeira (médio •) |
+| Negativa | Rasteira (baixo ↑/↓) | Pisão de Chão (médio •) | Queixada de Chão (médio →/←) | — | Meia Lua de Compasso (alto ↓/↑) | — | Rolê |
+| Rolê | Rasteira (baixo ↑/↓) | Martelo Passando (médio →/←) | Rasteira de Costas (baixo ↓/↑) | Armada (alto ↑/↓) | Meia Lua de Compasso (alto ↓/↑) | — | Aú (médio •) |
+| Queda de Rins (QDR) | Chute de Chão (médio •) | — | — | Escorpião (alto ↓/↑) | Corta Capim (baixo ↑/↓) | — | Ponte |
 
-O traço (—) indica que não há um movimento extra naquela direção. Na Negativa, solte a direção antes de apertar Chute para dar uma Rasteira. G / K leva da Negativa à Queda de Rins e do Rolê ou da Queda de Rins à Cocorinha. Pressione Tab para consultar todas as mudanças de postura e sequências exclusivas. Se você completou a preparação de um Super, ele tem prioridade sobre o contra-ataque com as mesmas teclas apenas nos 8 quadros do último tempo. Depois disso, os comandos da tabela voltam a valer.
+O traço (—) indica que não há um movimento extra naquela direção. Na Negativa, solte a direção antes de apertar Chute para dar uma Rasteira. G / K leva da Negativa à Queda de Rins e do Rolê ou da Queda de Rins à Cocorinha. Pressione Tab para consultar todas as mudanças de postura e sequências exclusivas. Se você completou a preparação de um Super, ele tem prioridade sobre o contra-ataque com as mesmas teclas apenas nos 18 quadros do último tempo. Depois disso, os comandos da tabela voltam a valer.
 
 ### Trocar de golpe durante a preparação ou a finta
 
 Antes do primeiro quadro em que um ataque comum pode acertar, você pode trocá-lo por outro ataque, uma esquiva ou uma acrobacia. Em pé, use os comandos iniciais da Ginga. Ao chutar a partir da Negativa, do Rolê ou da Queda de Rins, use os comandos da postura de origem. Assim que o golpe puder acertar, as opções de sequência passam a depender da postura de recuperação, mesmo se o golpe errar. No Aú, o limite é a primeira perna. Depois de ativado, o Super não pode ser cancelado.
 
-Por exemplo, 1P pode trocar o Martelo por uma Esquiva para trás com A+G durante a preparação. Outra opção é soltar a direção e pressionar G para fingir o chute. Em seguida, use W+F para uma Armada, H para um Aú ou G para uma Cocorinha. Com 2P, use ←+J para o Martelo, →+K para a Esquiva para trás, K para a finta, ↑+J para a Armada, L para o Aú e K para a Cocorinha.
+Por exemplo, 1P pode trocar o Martelo por uma Esquiva para trás com S+G durante a preparação. Outra opção é soltar a direção e pressionar G para fingir o chute. Em seguida, use A+F para uma Armada, H para um Aú ou G para uma Cocorinha. Com 2P, use ↑+J para o Martelo, ↓+K para a Esquiva para trás, K para a finta, →+J para a Armada, L para o Aú e K para a Cocorinha.
 
 A indicação **Trocar golpe** permite substituir o movimento antes que ele possa acertar. Já **Continuar** permite emendar outro movimento ao que o personagem acabou de fazer. A troca interrompe a sequência do Super, exceto quando ela pede aquela finta. A troca do primeiro golpe continua gratuita. Trocar um ataque comum por outro no meio da sequência custa apenas 10 pontos no total. Se mudar para uma defesa ou finta, você recupera os pontos daquele ataque. Atacar depois da finta tem custo normal. Os 20 pontos gastos no Golpe único não são devolvidos.
 
@@ -119,19 +123,19 @@ No treino, a parte de baixo da tela mostra todas as teclas disponíveis e os mov
 
 O personagem mantém automaticamente sete posturas por 2 segundos após firmar o apoio. São elas a Cocorinha, a Esquiva lateral, a Esquiva baixa, a Esquiva para trás, a Negativa, o Rolê e a Queda de Rins. Você pode soltar as teclas. Uma barra indica o tempo restante no treino. Em qualquer modo, dá para emendar o próximo movimento no ritmo normal ou esperar até o último instante.
 
-Com o apoio firme, use as teclas de direção para deslocar o peso e solte-as para voltar ao centro. As direções seguem as teclas de movimento de cada modo. Na luta, A / D ou ← / → inclinam o corpo para a esquerda ou a direita e W / S ou ↑ / ↓, para a frente ou para trás. No treino, D / A ou ← / → levam o peso para a frente ou para trás e W / S ou ↑ / ↓, para o fundo ou a frente da roda. A inclinação muda a distância e o ângulo do tronco em relação ao chute. Os pés ficam no lugar, ainda ao alcance de uma rasteira. Para se levantar antes e voltar a se mover na Ginga, toque duas vezes na mesma direção. Sem comandos, o personagem sai da postura naturalmente.
+Com o apoio firme, use as teclas de direção para deslocar o peso e solte-as para voltar ao centro. A / D ou ← / → inclinam o corpo para a esquerda ou a direita e W / S ou ↑ / ↓, para a frente ou para trás. A inclinação muda a distância e o ângulo do tronco em relação ao chute. Os pés ficam no lugar, ainda ao alcance de uma rasteira. Para se levantar antes e voltar a se mover na Ginga, toque duas vezes na mesma direção. Sem comandos, o personagem sai da postura naturalmente.
 
-Enquanto você mantém a postura, o adversário continua jogando e o relógio da rodada segue correndo. Permanecem os mesmos prazos para a proteção da esquiva, o contra-ataque rápido, o Golpe único e os 8 quadros finais do Super. No treino, o boneco ativo continua atacando normalmente.
+Enquanto você mantém a postura, o adversário continua jogando e o relógio da rodada segue correndo. Permanecem os mesmos prazos para a proteção da esquiva, o contra-ataque rápido, o Golpe único e os 18 quadros finais do Super. No treino, o boneco ativo continua atacando normalmente.
 
 O jogo conta movimentos em sequência e acertos consecutivos separadamente. Acertar um golpe ou se esquivar de um ataque acelera o próximo movimento. Chutar no vazio exige esperar mais um tempo. Depois de três acertos seguidos, você ainda pode continuar a sequência, mas o próximo chute sai na velocidade normal. Isso dá ao adversário tempo para se esquivar, circular ou contra-atacar.
 
 - Para chutes com direção, use as mesmas teclas da Ginga. Algumas posturas mudam o resultado do comando. Confira o movimento atual na Lista de golpes. Por exemplo, Acrobacia leva da Queda de Rins à Ponte e da Negativa ao Rolê.
 - Nos seis chutes básicos, solte a direção e pressione G ou K no início da subida da perna para recolhê-la e fazer uma finta. A finta por si só não dá a proteção de uma esquiva.
-- Para o Parafuso, 1P pressiona S, muda rapidamente para D e aperta F. Com 2P, passe de ↓ para ← e aperte J. Faça a troca em até cerca de 0,23 s.
+- Para o Parafuso, 1P pressiona D, muda rapidamente para W e aperta F. Com 2P, passe de ← para ↑ e aperte J. Faça a troca em até 0,3 s.
 - Depois de se esquivar de um golpe alto ou médio, pressione H (L para 2P) para contra-atacar. Após escapar de um golpe de perto com a Cocorinha, 1P pode usar H → G → H para emendar Macaco, Queda de Rins e Ponte.
-- H → G leva do Aú à Queda de Rins (QDR). Dali, G leva à Cocorinha, D+G à Esquiva baixa e A+H ou D+H à Negativa. Da Negativa, G volta à QDR. Para chutar em pé, é preciso sair da QDR primeiro.
-- Na QDR, H leva à Ponte (aranha). Se soltar as teclas, o personagem vira de peito para o chão e se apoia nas duas mãos e nos dois pés, na posição do Leão. Em seguida, sai com um Rolê. Do Leão, também dá para passar à Negativa. No Rolê, use W+F para uma Armada à direita, S+F para uma Meia Lua de Compasso à esquerda, H para um Aú ou G para uma Cocorinha.
-- Na Negativa, assim que a mão estiver firme no chão, pressione H para um Rolê ou F para uma Rasteira. Também dá para sair com um Rolê pressionando H depois da Rasteira. Para dar uma Rasteira direto da Ginga, use S+H. Os exemplos usam as teclas de 1P. Com 2P, use as setas e J, K e L.
+- H → G leva do Aú à Queda de Rins (QDR). Dali, G leva à Cocorinha, W+G à Esquiva baixa e S+H ou W+H à Negativa. Da Negativa, G volta à QDR. Para chutar em pé, é preciso sair da QDR primeiro.
+- Na QDR, H leva à Ponte (aranha). Se soltar as teclas, o personagem vira de peito para o chão e se apoia nas duas mãos e nos dois pés, na posição do Leão. Em seguida, sai com um Rolê. Do Leão, também dá para passar à Negativa. No Rolê, use A+F para uma Armada, D+F para uma Meia Lua de Compasso, H para um Aú ou G para uma Cocorinha.
+- Na Negativa, assim que a mão estiver firme no chão, pressione H para um Rolê ou F para uma Rasteira. Também dá para sair com um Rolê pressionando H depois da Rasteira. Para dar uma Rasteira direto da Ginga, use D+H. Com 2P, use J, K e L no lugar de F, G e H. As esquivas laterais seguem a esquerda e a direita do seu personagem. Alguns chutes e acrobacias usam direções espelhadas. Por exemplo, 2P inicia a Rasteira com ←+L.
 
 ## Treino
 
@@ -140,15 +144,56 @@ No Treino solo, escolha um personagem. No Treino em dupla, os dois jogadores com
 | Ação | 1P à esquerda ou no Treino solo | 2P à direita |
 | --- | --- | --- |
 | Movimento e golpes | WASD, F / G / H | Setas, J / K / L |
+| Próxima sequência | Q | P |
+| Sequência anterior | Shift+Q | Shift+P |
 | Alternar entre boneco parado e ativo | T | I |
 | Reiniciar o próprio treino | R | O |
 
-Trocar de boneco reinicia o treino daquele lado. Reiniciar mantém o tipo de boneco atual. Também dá para clicar nos botões abaixo de cada placar. Tanto Tab para consultar a lista quanto Esc para pausar interrompem os dois lados ao mesmo tempo. No menu de pausa, é possível reiniciar os dois treinos juntos ou voltar à seleção de personagens.
+Trocar de boneco reinicia o treino daquele lado. No treino livre, reiniciar mantém o tipo de boneco atual. Também dá para clicar nos botões abaixo de cada placar. Tanto Tab para consultar a lista quanto Esc para pausar interrompem os dois lados ao mesmo tempo. No menu de pausa, é possível reiniciar os dois treinos juntos ou voltar à seleção de personagens.
 
-- **Boneco parado** fica no mesmo lugar e reage ao impacto dos golpes. Logo no início do primeiro movimento, antes de avançar para o quadro seguinte, você pode inserir os comandos de um combo inteiro. Quando começar a preparação do golpe, siga as dicas na tela para trocá-lo. Experimente acertar W+F e emendar F e W+F. Os três acertos seguidos somam 32 pontos de dano.
-- **Boneco ativo** se aproxima e alterna entre Meia Lua de Compasso, Meia Lua de Frente, Martelo, Aú e Rasteira. Valem as mesmas regras de acerto de uma partida. O primeiro golpe é alto e vai para a esquerda. Com 1P, use A+G para uma Esquiva para trás e H para emendar um Aú de Costas. Com 2P, use ←+K para uma Esquiva baixa e L para emendar uma Bananeira.
+- **Boneco parado** fica no mesmo lugar e reage ao impacto dos golpes. Logo no início do primeiro movimento, antes de avançar para o quadro seguinte, você pode inserir os comandos de um combo inteiro. Quando começar a preparação do golpe, siga as dicas na tela para trocá-lo. Experimente acertar A+F e emendar F e A+F. Os três acertos seguidos somam 32 pontos de dano.
+- **Boneco ativo** se aproxima e alterna entre Meia Lua de Compasso, Meia Lua de Frente, Martelo, Aú e Rasteira. Valem as mesmas regras de acerto de uma partida. A preparação de cada golpe dura **1 segundo**, inclusive nas sequências de Defesa e contra-ataque. O primeiro chute é alto, com ↓ para 1P e ↑ para 2P. Com 1P, use S+G para uma Esquiva para trás e H para emendar um Aú de Costas. Com 2P, use ↑+K para uma Esquiva baixa e L para emendar uma Bananeira.
 
-![Três chutes seguidos no treino](media/training.jpg)
+### Treino de sequências
+
+O menu reúne seis grupos com 19 sequências comuns e um Super do seu personagem. Use Q (1P) ou P (2P) para avançar. Segure Shift e aperte a mesma tecla para voltar. A lista é circular. Aperte R (1P) ou O (2P) para reiniciar o seu lado e voltar ao treino livre com o boneco parado. Cada jogador escolhe, pontua e repete a sequência de forma independente. O treino recomeça automaticamente após um acerto ou erro.
+
+**Os quatro primeiros grupos usam o boneco parado.** Basta executar os movimentos em ordem, mesmo que o golpe erre. Use a sua câmera como referência para a esquerda e a direita. Experimente Esquerda e direita antes de Quatro direções.
+
+| Grupo | Sequência | Ordem dos movimentos |
+| --- | --- | --- |
+| Esquivas | Esquerda e direita | Esquiva à esquerda → Esquiva à direita |
+|  | Avanço e recuo | Esquiva baixa → Esquiva para trás |
+|  | Cocorinha e Negativa | Cocorinha → Negativa → Esquiva baixa |
+|  | Quatro direções | Esquiva à direita → Esquiva para trás → Esquiva à esquerda → Esquiva baixa |
+| Sequências de chutes | Frente e Armada | Meia Lua de Frente → Armada |
+|  | Queixada e Compasso | Queixada → Meia Lua Presa → Meia Lua de Compasso |
+|  | Chute triplo | Armada → Meia Lua de Frente → Armada |
+|  | Martelo e Rasteira | Martelo → Meia Lua de Compasso → Rasteira |
+| Chão e acrobacias | Aú com Rolê | Aú → Rolê |
+|  | Esquiva e contra-ataque | Esquiva lateral → Aú Batido |
+|  | Jogo de chão | Negativa → Rolê → Martelo Passando |
+|  | Rasteira da bananeira | Esquiva baixa → Bananeira → Rolê → Rasteira |
+| Fintas | Finta e Martelo | Meia Lua de Frente → Finta → Martelo |
+|  | Finta e contra-ataque | Martelo → Finta → Esquiva para trás → Aú de Costas |
+
+Para treinar Finta e contra-ataque com 1P, aperte W+F, solte W, toque e solte G, depois aperte S+G e termine com H. Para 2P, aperte ↑+J, solte ↑, toque e solte K, depois aperte ↓+K e termine com L.
+
+**Defesa e contra-ataque** oferece cinco ataques. Escolha um para treinar com o boneco ativo. Observe o golpe enquanto aparece **Preparando**. Quando surgir **Esquive já** acima do boneco, siga a indicação **Aperte agora** na parte de baixo da tela. Depois de se esquivar do ataque, solte a direção e aperte a próxima tecla. Para completar a sequência, é preciso acertar o contra-ataque.
+
+| Ataque do boneco | 1P defesa → contra-ataque | 2P defesa → contra-ataque |
+| --- | --- | --- |
+| Meia Lua de Compasso | S+G → H | ↑+K → L |
+| Meia Lua de Frente | W+G → H | ↓+K → L |
+| Martelo | A+G → H | →+K → L |
+| Aú | G → H | K → L |
+| Rasteira | W+H → F | ↓+L → J |
+
+**Super do personagem** usa o boneco parado. Siga a sequência do seu personagem e execute o último comando nos 18 quadros (0,3 s) após o aviso verde. Basta ativar o Super, mesmo que o golpe erre.
+
+A organização dos treinos se inspira na ordem das aulas da [Capoeira Bay Area](https://www.capoeirabayarea.com/instructional-videos) e na divisão das sequências em dupla de Mestre Bimba pela [Capoeira Fundo da Mata](https://capoeiraknoxville.org/sequencias-de-mestre-bimba/). Os exercícios adaptam essas ideias aos movimentos e às regras de acerto do jogo.
+
+![Versão anterior · Três chutes seguidos no treino](media/training.jpg)
 
 ## Movimentos e implementação
 
@@ -180,7 +225,9 @@ A primeira versão foi a `v0.0.1`. A numeração segue o formato `a.b.c`. Durant
 
 A atualização da `v0.0.9` para a `v0.1.0` trouxe a possibilidade de manter posturas e deslocar o peso, dicas de sequência em tempo real e três níveis de dificuldade da CPU. A `v0.1.1` ajustou as dicas de sequência e usou `npm version patch --no-git-tag-version`. A `v0.2.0` introduziu o Treino em dupla com tela dividida e ocultou as dicas de teclas nas partidas. A `v0.3.0` acrescentou contra-ataques direcionais a partir de sete posturas, chutes no chão e a troca de golpes durante a preparação. O comando `npm version minor --no-git-tag-version` atualizou a versão e o arquivo `package-lock.json`.
 
-A `v0.4.0` trouxe a seleção de idioma na tela inicial e no README. O jogo e a documentação estão disponíveis em inglês, português do Brasil e chinês simplificado, com o inglês como idioma padrão. A `v0.5.0` trouxe câmeras em terceira pessoa nas lutas e tela dividida na Luta em dupla. Na `v0.5.1`, os passos e as mudanças de peso nas lutas seguem a câmera de cada jogador.
+A `v0.4.0` trouxe a seleção de idioma na tela inicial e no README. O jogo e a documentação estão disponíveis em inglês, português do Brasil e chinês simplificado, com o inglês como idioma padrão. A `v0.5.0` trouxe câmeras em terceira pessoa nas lutas e tela dividida na Luta em dupla. Na `v0.5.1`, os passos e as mudanças de peso nas lutas seguem a câmera de cada jogador. A `v0.5.2` traz a câmera em terceira pessoa aos dois modos de treino, unifica os comandos direcionais de luta e treino e indica a direção a pressionar na defesa. A `v0.6.0` acrescenta cinco sequências básicas e o Super do personagem ao Treino solo e ao Treino em dupla. A versão `v0.6.1` trouxe câmera lenta e avisos para soltar as teclas na Finta e contra-ataque. A `v0.6.2` remove a câmera lenta e garante pelo menos 0,3 s para cada comando da sequência na luta e no treino. A `v0.7.0` organiza o treino em seis grupos e inclui nove novas sequências com o boneco parado e cinco contra-ataques que precisam acertar o alvo.
+
+A `v0.7.1` corrigiu a direção da esquiva contra o Martelo. A `v0.7.2` prolonga a preparação dos golpes do boneco ativo e da CPU nos níveis Fácil e Normal. O aviso muda de cor para indicar quando se esquivar.
 
 Depois dos testes, compile novamente e faça o commit do código-fonte e de `docs/` juntos na branch `main`. O GitHub Pages publica o conteúdo da pasta `/docs` da `main`. Crie uma versão no GitHub Releases com a tag `vX.Y.Z` correspondente e anexe o HTML offline gerado nessa compilação.
 

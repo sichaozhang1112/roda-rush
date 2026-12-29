@@ -14,8 +14,8 @@ test('English is the default guide and each translation preserves routes, inputs
   assert.equal(renderGuide(), renderGuide('en'))
   const controls = page => page.match(/data-(?:view|source|next|command)="\w+"|class="(?:variant|super-card)" data-fighter="[^"]+" hidden|<kbd[^>]*>.*?<\/kbd>/g)
   for (const [lang, title, height, superName] of [
-    ['en','Movement and defense','High →','Flying Armbar'],
-    ['pt-BR','Movimento e defesa','Alto →','Chave de braço voadora'],
+    ['en','Movement and defense','High ↑/↓','Flying Armbar'],
+    ['pt-BR','Movimento e defesa','Alto ↑/↓','Chave de braço voadora'],
   ]) {
     const page = renderGuide(lang)
     assert.ok(!/\p{Script=Han}|undefined/u.test(page), lang)
@@ -56,7 +56,8 @@ test('both players see the input for the command and follow its actual outcome f
       const move = MOVES[next]
       if (move.damage) {
         const height = { high:'高', mid:'中', low:'低' }[move.height]
-        assert.ok(branch.includes(height+' '+['←','↓','→'][move.sweep+1]), path)
+        const directions = move.height==='mid' ? ['←/→','•','→/←'] : ['↓/↑','•','↑/↓']
+        assert.ok(branch.includes(height+' '+directions[move.sweep+1]), path)
       }
     }
     assert.deepEqual(commands.sort(), Object.keys(expected).sort(), source)
@@ -67,13 +68,13 @@ test('ground counters link back to the required support and never appear as Ging
   const pages = Object.fromEntries(chapters.map(([page,id])=>[id,page]))
   assert.match(pages.ginga,/前摇和假收时可改招.*Ginga.*原支撑/)
   for (const [target, source, chord, slug] of [
-    ['pisao','negativa',['D+F','←+J'],'negativa-pisao-de-chao'],
-    ['queixadaChao','negativa',['A+F','→+J'],'queixada-de-chao-meio-role'],
-    ['passando','role',['D+F','←+J'],'martelo-passando'],
-    ['rasteiraCostas','role',['A+F','→+J'],'rasteira-de-costas'],
+    ['pisao','negativa',['W+F','↑+J'],'negativa-pisao-de-chao'],
+    ['queixadaChao','negativa',['S+F','↓+J'],'queixada-de-chao-meio-role'],
+    ['passando','role',['W+F','↑+J'],'martelo-passando'],
+    ['rasteiraCostas','role',['S+F','↓+J'],'rasteira-de-costas'],
     ['chuteChao','rins',['F','J'],'bencao-de-chao-meio-role'],
-    ['cortaCapim','rins',['S+F','↓+J'],'corta-capim'],
-    ['escorpiao','rins',['W+F','↑+J'],'escorpiao'],
+    ['cortaCapim','rins',['D+F','←+J'],'corta-capim'],
+    ['escorpiao','rins',['A+F','→+J'],'escorpiao'],
   ]) {
     assert.ok(!pages.ginga.includes('data-next="'+target+'"'),target)
     assert.ok(pages[source].includes('data-next="'+target+'"'),source)
