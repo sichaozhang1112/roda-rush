@@ -27,6 +27,7 @@ const copy = {
     super:'Super', superTip:'A direction on its own means take a step. The green input has an 8-frame window, takes priority and costs no extra stamina.',
     variants:'Signatures', signatureTip:'Each signature costs '+signatureCost+' stamina. Use it once before returning to Ginga.',
     basics:'Movement and defense', step:'Approach / retreat', circle:'Far side / near side',
+    battle:'Battle', training:'Training', strafe:'Step left / right',
     defense:'For high kicks, dodge in the direction of the arrow. For mid kicks, press Dodge with W or ↑ for left, S or ↓ for right. Use Cocorinha against straight or downward kicks and Negativa against low sweeps.',
     costs:'Follow-up −'+followCost+'　Signature −'+signatureCost+'<br>Openers, defense and low movement are free.<br>Ginga restores 15 stamina/s after 0.5 s.',
   },
@@ -52,6 +53,7 @@ const copy = {
     super:'Super', superTip:'Uma direção sozinha indica um passo. O comando verde tem prioridade por 8 quadros e não gasta fôlego extra.',
     variants:'Golpes únicos', signatureTip:'O golpe único custa '+signatureCost+' de fôlego. Só pode ser usado uma vez antes de voltar à Ginga.',
     basics:'Movimento e defesa', step:'Avançar / recuar', circle:'Fundo / frente da roda',
+    battle:'Luta', training:'Treino', strafe:'Esquerda / direita',
     defense:'Nos chutes altos, esquive-se na direção da seta. Nos médios, aperte Esquiva com W ou ↑ para a esquerda e S ou ↓ para a direita. Use Cocorinha contra chutes retos ou de cima para baixo e Negativa contra rasteiras.',
     costs:'Sequência −'+followCost+'　Golpe único −'+signatureCost+'<br>Aberturas, defesas e deslocamentos baixos são grátis.<br>Na Ginga, +15 de fôlego/s após 0,5 s.',
   },
@@ -77,6 +79,7 @@ const copy = {
     super:'大招', superTip:'单列方向先走一步。绿色末拍限 8 帧，优先于同键派生，不额外消耗耐力。',
     variants:'角色限定', signatureTip:'招牌消耗 '+signatureCost+' 点耐力，每次回到 Ginga 前限用一次',
     basics:'移动与防守', step:'接近 / 后撤', circle:'绕远 / 绕近',
+    battle:'对战', training:'练习', strafe:'向左 / 向右绕步',
     defense:'高扫顺着箭头左右闪。中扫向左用 W 或 ↑、向右用 S 或 ↓，同时按闪避。直落蹲闪，低扫用低姿防守。',
     costs:'普通追击 −'+followCost+'　招牌 −'+signatureCost+'<br>起手、防守和低位移动免费。<br>回到 Ginga 半秒后每秒恢复 15 点。',
   },
@@ -166,8 +169,10 @@ function chapter(source, lang) {
     ${special.length ? `<h4 hidden>${text.variants} <span>${text.signatureTip}</span></h4>
     <div class="variants" hidden>${special.map(p=>variant(p,source,lang)).join('')}</div>` : ''}
     ${neutral ? `<h4>${text.basics}</h4><div class="basics">
-    <div>${demo('passada-para-tras',text.step)}${keys(['D / A','← / →'])}</div>
-    <div>${demo('deslocamento-lateral-de-ginga',text.circle)}${keys(['W / S','↑ / ↓'])}</div>
+    <div>${demo('deslocamento-lateral-de-ginga',text.battle+' · '+text.strafe)}${keys(['A / D','← / →'])}</div>
+    <div>${demo('passada-para-tras',text.battle+' · '+text.step)}${keys(['W / S','↑ / ↓'])}</div>
+    <div>${demo('deslocamento-lateral-de-ginga',text.training+' · '+text.circle)}${keys(['W / S','↑ / ↓'])}</div>
+    <div>${demo('passada-para-tras',text.training+' · '+text.step)}${keys(['D / A','← / →'])}</div>
     <p>${text.defense}</p></div>` : ''}
   </div>`
 }

@@ -1,31 +1,31 @@
 export const superText = {
   '日蚀':['Eclipse','Eclipse'],
-  '绕远、前半月踢、回旋踢假收、反扫':['Circle to the far side › Meia Lua de Frente › feint Armada › reverse sweep','Giro para o fundo › Meia Lua de Frente › finta de Armada › varrida inversa'],
+  '迈步、前半月踢、回旋踢假收、反扫':['Step › Meia Lua de Frente › feint Armada › reverse sweep','Passo › Meia Lua de Frente › finta de Armada › varrida inversa'],
   '回旋踢抬腿时假收，换脚前反向扫出。':['Feint as you lift your leg for Armada. Sweep the other way before switching feet.','Faça a finta de Armada ao erguer a perna. Varra no sentido oposto antes de trocar de pé.'],
   '等收腿后向左闪高扫，或直退。':['As the leg pulls back, dodge the high kick to the left or step straight back.','Quando a perna recuar, desvie do chute alto para a esquerda ou recue em linha reta.'],
 
   '虎尾回马':['Tiger Tail','Cauda de Tigre'],
-  '绕近、远侧闪、后撤闪、背蹬':['Circle to the near side › dodge to the far side › Esquiva para trás › back kick','Giro para perto da câmera › esquiva para o fundo › Esquiva para trás › coice'],
+  '迈步、侧闪、后撤闪、背蹬':['Step › side dodge › Esquiva para trás › back kick','Passo › esquiva lateral › Esquiva para trás › coice'],
   '侧闪后退，等后脚着地再蹬。':['Step back after the side dodge. Kick as your back foot lands.','Recue depois da esquiva lateral. Dê o coice quando o pé de trás tocar o chão.'],
   '别追后撤，等背蹬落空再从侧面进场。':['Let Suave retreat. Wait for the back kick to miss, then close in from the side.','Deixe Suave recuar. Espere o coice passar e entre pela lateral.'],
 
   '追月':['Moon Chase','Caça à Lua'],
-  '进步、锤踢、低位追步、侧翻带摔':['Step in › Martelo › low step forward › rolling throw','Avanço › Martelo › avanço baixo › queda com giro lateral'],
+  '迈步、锤踢、低位追步、侧翻带摔':['Step › Martelo › low step forward › rolling throw','Passo › Martelo › avanço baixo › queda com giro lateral'],
   '贴近站立对手搭手，从身侧翻落到低位，再带对手过顶。':['Grab a standing opponent up close. Flip down beside them and throw them overhead.','Agarre de perto um adversário em pé. Gire pela lateral, abaixe-se e jogue-o por cima da cabeça.'],
   '起势时后撤、侧绕或压低。等狼抓空滚落再反击。':['Step back, circle away or duck as the wolf winds up. Counter as he rolls past.','Recue, saia pela lateral ou abaixe-se quando o lobo preparar o bote. Contra-ataque quando ele rolar no vazio.'],
 
   '盲侧':['Blind Side','Ponto Cego'],
-  '绕远、锤踢抬膝、假收、侧摔':['Circle to the far side › lift the knee for Martelo › feint › side throw','Giro para o fundo › joelho alto para o Martelo › finta › queda lateral'],
+  '迈步、锤踢抬膝、假收、侧摔':['Step › lift the knee for Martelo › feint › side throw','Passo › joelho alto para o Martelo › finta › queda lateral'],
   '抬膝假收时横切到对手肩旁，摔中后换位。':['Feint with your knee up and cut across to their shoulder. A clean throw swaps sides.','Finte com o joelho alto e passe junto ao ombro do adversário. Se a queda pegar, vocês trocam de lado.'],
   '看到收膝，向另一侧绕开或压低身位。':['When the knee pulls back, circle the other way or duck.','Quando o joelho recuar, gire para o outro lado ou abaixe-se.'],
 
   '飞身十字固':['Flying Armbar','Chave de braço voadora'],
-  '进步、锤踢抬膝、假收、腾空横转':['Step in › lift the knee for Martelo › feint › spin sideways in the air','Avanço › joelho alto para o Martelo › finta › giro lateral no ar'],
+  '迈步、锤踢抬膝、假收、腾空横转':['Step › lift the knee for Martelo › feint › spin sideways in the air','Passo › joelho alto para o Martelo › finta › giro lateral no ar'],
   '松开方向假收，趁膝盖未落抓正前方 1.4 米内站立的对手。':['Release the direction to feint. Before your knee drops, grab a standing opponent directly ahead within 1.4 m.','Solte a direção para fintar. Antes de baixar o joelho, agarre um adversário em pé bem à frente, a até 1,4 m.'],
   '看到收膝就退开、压低或侧绕，扑空后可反击。':['When the knee pulls back, retreat, duck or sidestep. Counter if the grab misses.','Quando o joelho recuar, dê um passo para trás ou para o lado, ou abaixe-se. Se o bote falhar, contra-ataque.'],
 
   '第六十拍':['The 60th Beat','60ª Batida'],
-  '退步、下颌踢、假收停拍、转髋重扫':['Step back › Queixada › feint and pause › heavy hip-driven sweep','Recuo › Queixada › finta com pausa › varrida forte com giro de quadril'],
+  '迈步、下颌踢、假收停拍、转髋重扫':['Step › Queixada › feint and pause › heavy hip-driven sweep','Passo › Queixada › finta com pausa › varrida forte com giro de quadril'],
   '等到收腿后半段再转髋，过早按只会收腿。':['Turn your hips late as the leg retracts. Press too early and you only pull the leg back.','Gire o quadril no fim do recolhimento da perna. Se apertar cedo demais, você só recolhe a perna.'],
   '停顿时抢攻，或等支撑脚转动再闪。':['Attack during the pause or dodge when the supporting foot turns.','Ataque na pausa ou esquive-se quando o pé de apoio girar.'],
 
@@ -40,32 +40,32 @@ export const superText = {
   '桥刚撑起先别踢中段，绕到侧面等翻身。':['Avoid mid kicks as Ponte rises. Circle to the side and wait for the roll.','Evite chutes médios no início da Ponte. Saia pela lateral e espere a virada.'],
 
   '山崩':['Landslide','Desmoronamento'],
-  '进步、罗盘半月踢、假收、挺髋撞入':['Step in › Meia Lua de Compasso › feint › hip check','Avanço › Meia Lua de Compasso › finta › golpe de quadril'],
+  '迈步、罗盘半月踢、假收、挺髋撞入':['Step › Meia Lua de Compasso › feint › hip check','Passo › Meia Lua de Compasso › finta › golpe de quadril'],
   '俯身收腿，重心回到双脚时撞入。':['Bend forward and retract the leg. Drive in as your weight settles on both feet.','Incline o tronco e recolha a perna. Avance assim que o peso voltar aos dois pés.'],
   '看它俯身又站起就直退，髋撞落空收势慢。':['Back straight out as Montanha rises. A missed hip check leaves a long opening.','Recue em linha reta quando Montanha se levantar. Se o golpe de quadril errar, sobra tempo para atacar.'],
 
   '一线破阵':['Breakthrough','Rompe-Fileiras'],
-  '进步、蹲闪、低位前压、冲撞':['Step in › Cocorinha › low step forward › charge','Avanço › Cocorinha › avanço baixo › investida'],
+  '迈步、蹲闪、低位前压、冲撞':['Step › Cocorinha › low step forward › charge','Passo › Cocorinha › avanço baixo › investida'],
   '两次压低身体，等前脚蹬出再冲。':['Dip twice, then charge as you push off with the front foot.','Abaixe-se duas vezes e arranque com o impulso do pé da frente.'],
   '压到最低时横移，绕出冲撞线。':['Sidestep at the lowest point to get clear of the charge.','Quando Boiadeiro chegar ao ponto mais baixo, saia da linha da investida com um passo lateral.'],
 
   '逆潮':['Undertow','Contracorrente'],
-  '绕近、回旋踢、假收、反向旋翻':['Circle to the near side › Armada › feint › reverse flip','Giro para perto da câmera › Armada › finta › salto com giro inverso'],
+  '迈步、回旋踢、假收、反向旋翻':['Step › Armada › feint › reverse flip','Passo › Armada › finta › salto com giro inverso'],
   '抬膝收回，趁支撑脚未转正翻身踢回。':['Pull your knee back. Flip and kick the other way before your supporting foot turns forward.','Recolha o joelho. Salte e chute no sentido oposto antes que o pé de apoio volte a apontar para a frente.'],
   '等它翻回来，再向左闪高扫。':['Wait for the spin to reverse, then dodge the high kick to the left.','Espere o giro mudar de sentido e esquive-se do chute alto para a esquerda.'],
 
   '一寸穿云':['Cloud Piercer','Fura-Nuvens'],
-  '退步、后撤闪、蹲低瞄准、前踢':['Step back › Esquiva para trás › aim from Cocorinha › front kick','Recuo › Esquiva para trás › mira na Cocorinha › chute frontal'],
+  '迈步、后撤闪、蹲低瞄准、前踢':['Step › Esquiva para trás › aim from Cocorinha › front kick','Passo › Esquiva para trás › mira na Cocorinha › chute frontal'],
   '蹲低后起身时出脚，远端才有满伤，近处只推开。':['Kick as you rise. Only the tip deals full damage. Up close, the kick just pushes.','Chute ao subir. Só a ponta do pé causa dano total. De perto, o chute só empurra.'],
   '看到退步蹲下就贴近或横移，离开脚尖距离。':['When Luneta steps back and crouches, move in or sidestep to avoid the tip of the foot.','Quando Luneta recuar e se agachar, aproxime-se ou saia pela lateral para evitar a ponta do pé.'],
 
   '贴地风车':['Low Windmill','Moinho rasteiro'],
-  '绕近、前侧低姿、转身、两圈全旋':['Circle to the near side › forward Negativa › Rolê › two full flares','Giro para perto da câmera › Negativa para a frente › Rolê › duas voltas completas'],
+  '迈步、前侧低姿、转身、两圈全旋':['Step › forward Negativa › Rolê › two full flares','Passo › Negativa para a frente › Rolê › duas voltas completas'],
   '转身后换掌腾髋，双腿展开同向绕行。首圈 16 点，次圈 32 点。':['After Rolê, switch hands, lift your hips and swing both legs wide in the same direction. The first spin deals 16 damage, the second 32.','Depois do Rolê, troque a mão de apoio, erga o quadril e gire as pernas abertas no mesmo sentido. A primeira volta causa 16 de dano e a segunda, 32.'],
   '两圈都是向右的中段踢，分两次向右侧闪，或退开。':['Both spins hit mid to the right. Dodge right once per spin or step back.','As duas voltas têm chutes médios para a direita. Esquive-se à direita em cada volta ou recue.'],
 
   '三级点火':['Triple Ignition','Ignição Tripla'],
-  '螺旋踢、低位再蹬、跃起换腿':['Parafuso › low push-off › jumping switch kick','Parafuso › impulso baixo › salto com troca de perna'],
+  '迈步、螺旋踢、低位再蹬、跃起换腿':['Step › Parafuso › low push-off › jumping switch kick','Passo › Parafuso › impulso baixo › salto com troca de perna'],
   '下转前踢要快，落地后压低重心，第二次蹬地时跃起。':['Go quickly from down to forward + kick. Land low and jump on the second push-off.','Passe rápido de baixo para frente + chute. Aterrisse com o corpo baixo e salte no segundo impulso.'],
   '第一跳后侧绕，等第二跳落空再抢落点。':['Circle away after the first jump. Let the second miss and attack on landing.','Saia pela lateral após o primeiro salto. Espere o segundo passar e ataque na aterrissagem.'],
 
@@ -80,7 +80,7 @@ export const superText = {
   '两次侧翻都会踢人，趁中间转身时撤开。':['Both cartwheels can hit. Retreat during the Rolê between them.','Você pode levar um chute em cada Aú. Recue durante o Rolê entre eles.'],
 
   '背鳍破浪':['Wave Cutter','Corta-Ondas'],
-  '绕远、远侧闪、罗盘半月踢、背向低扫':['Circle to the far side › dodge that way › Meia Lua de Compasso › low back sweep','Giro para o fundo › esquiva para o mesmo lado › Meia Lua de Compasso › rasteira de costas'],
+  '迈步、侧闪、罗盘半月踢、背向低扫':['Step › side dodge › Meia Lua de Compasso › low back sweep','Passo › esquiva lateral › Meia Lua de Compasso › rasteira de costas'],
   '沿圆弧侧移，手撑地时改背向低扫。':['Move sideways in an arc. Switch to a low back sweep as your hand touches down.','Desloque-se em arco. Passe para a rasteira de costas quando a mão tocar o chão.'],
   '后退让开短扫外沿，别跟着它绕。':['Step back out of reach of the short sweep. Let Facão circle past.','Dê um passo para trás para sair do alcance da rasteira curta. Deixe Facão passar.'],
 
@@ -90,17 +90,17 @@ export const superText = {
   '等它落肘就退半步，腾起后它追不上。':['Take half a step back as the elbow drops. Once airborne, Ninho cannot chase you.','Recue meio passo quando o cotovelo baixar. No ar, Ninho não consegue ir atrás de você.'],
 
   '请坐':['Take a Seat','Sente-se'],
-  '退步、低位闪、蹲闪、借势坐摔':['Step back › Esquiva baixa › Cocorinha › seated throw','Recuo › Esquiva baixa › Cocorinha › queda sentada'],
+  '迈步、低位闪、蹲闪、借势坐摔':['Step › Esquiva baixa › Cocorinha › seated throw','Passo › Esquiva baixa › Cocorinha › queda sentada'],
   '钻回近身蹲下摊手，等对方追踢中段。':['Slip back in close, crouch and open your hands. Wait for a mid kick as they chase.','Volte para perto, agache-se e abra as mãos. Espere o chute médio de quem vier atrás de você.'],
   '摊手时改用低扫，或等它坐空。':['When the hands open, switch to a low sweep or wait for Minha Velha to sit down.','Quando as mãos se abrirem, troque por uma rasteira ou deixe Minha Velha sentar sem pegar você.'],
 
   '长弓':['Longbow','Arco Longo'],
-  '绕远、后撤闪、跨步正蹬':['Circle to the far side › Esquiva para trás › lunging front kick','Giro para o fundo › Esquiva para trás › chute frontal com avanço'],
+  '迈步、后撤闪、跨步正蹬':['Step › Esquiva para trás › lunging front kick','Passo › Esquiva para trás › chute frontal com avanço'],
   '横移斜退，后脚点地就沿追击线弹回。':['Sidestep and retreat diagonally. As the rear foot lands, spring back along the line of pursuit.','Dê um passo lateral e recue na diagonal. Assim que o pé de trás tocar o chão, avance contra quem vem atrás.'],
   '看后脚点地再横移，别沿直线追。':['Sidestep as the rear foot lands. Avoid chasing in a straight line.','Dê um passo lateral quando o pé de trás tocar o chão. Evite seguir em linha reta.'],
 
   '鹰落':['Eagle Dive','Mergulho da Águia'],
-  '螺旋踢、侧手翻、俯冲劈落':['Parafuso › Aú › diving axe kick','Parafuso › Aú › chute descendente em mergulho'],
+  '迈步、螺旋踢、侧手翻、俯冲劈落':['Step › Parafuso › Aú › diving axe kick','Passo › Parafuso › Aú › chute descendente em mergulho'],
   '下转前踢带起侧翻，双脚过顶时折转升空。':['Go from down to forward + kick and flow into Aú. Turn and launch upward as your feet pass overhead.','Passe de baixo para frente + chute e emende o Aú. Vire e ganhe altura quando os pés passarem por cima da cabeça.'],
   '影子停住再绕开，等俯冲扑空抢落点。':['Circle away when the shadow stops. If the dive misses, attack on landing.','Saia pela lateral quando a sombra parar. Se o mergulho errar, ataque na aterrissagem.'],
 
@@ -135,7 +135,7 @@ export const superText = {
   '肘撑后又蹲下时拉开，尾羽没有判定。':['Back off when carnaval crouches after Queda de Rins. The tail feathers cannot hit you.','Afaste-se quando carnaval se agachar depois da Queda de Rins. As penas da cauda não acertam você.'],
 
   '辣椒三响':['Triple Heat','Pimenta Tripla'],
-  '进步、前半月踢、锁定半月踢、换腿重踢':['Step in › Meia Lua de Frente › Meia Lua Presa › heavy switch kick','Avanço › Meia Lua de Frente › Meia Lua Presa › chute forte com troca de perna'],
+  '迈步、前半月踢、锁定半月踢、换腿重踢':['Step › Meia Lua de Frente › Meia Lua Presa › heavy switch kick','Passo › Meia Lua de Frente › Meia Lua Presa › chute forte com troca de perna'],
   '前两脚快接，第二脚收住时停一拍再蹬地。':['Chain the first two kicks quickly. Pause for one beat as you pull the second back, then push off.','Emende os dois primeiros chutes rápido. Ao recolher o segundo, espere uma batida e pegue impulso.'],
   '第二脚中段向左，看到最后蹬地再横移。':['The second kick hits mid to the left. Sidestep as Piripiri pushes off for the last kick.','O segundo chute é médio e vai para a esquerda. Saia de lado quando Piripiri tomar impulso para o último chute.'],
 }

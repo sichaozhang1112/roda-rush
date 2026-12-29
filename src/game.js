@@ -7,7 +7,7 @@ import { showSignatures } from './guide.js'
 import { showDecisions } from './decision.js'
 import { moveLabel, moveTitle, signatureKeys } from './moves.js'
 import { stage } from './stage.js'
-import { keys, pressKey, readInput } from './input.js'
+import { keys, pressKey, readPlayerInput } from './input.js'
 import { roster, columns, nextChoice } from './roster.js'
 import { impact, drawEffects, sound } from './impact.js'
 
@@ -504,7 +504,7 @@ function display() {
 }
 
 function tick(match,view) {
-  const controls=keys.map((list,i)=>partner && i!==match.student ? {} : readInput(list,held,inputs[i],match.players[i]))
+  const controls=keys.map((_,i)=>partner && i!==match.student ? {} : readPlayerInput(match,i,held,inputs[i]))
   for(const e of step(match,controls)) {
     if(e.type==='hit' || e.type==='evade') react(view,e.type==='hit')
     if(e.type==='graze' || e.type==='grab' || e.type==='catch') view.applause=Math.max(view.applause,.78)

@@ -399,7 +399,8 @@ function update(m, input, player, events, axis, exposed) {
     f.leanKey = key
   }
   const resting = !f.duration
-  advance(f, input.dir, input.depth)
+  const movement = input.movement ?? input
+  advance(f, movement.dir, movement.depth)
   f.x += f.pushX
   f.z += f.pushZ
   f.pushX *= .8
@@ -527,7 +528,7 @@ function update(m, input, player, events, axis, exposed) {
     return 0
   }
   if (f.duration) return 0
-  const { dir = 0, depth = 0 } = input
+  const { dir = 0, depth = 0 } = movement
   pose(f, dir || depth ? 'walk' : 'idle')
   trackStep(f, input)
   const stride = .043 / Math.max(1, Math.hypot(dir, depth))

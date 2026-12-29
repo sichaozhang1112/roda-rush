@@ -59,3 +59,15 @@ export function readInput(list, held, queue, fighter) {
   if (next.wait) delete next.wait
   return queue.shift()
 }
+
+// Keep the physical keys for chords, rolls and super routes. Only walking and
+// weight shifts use the local player's forward and right axes in battle.
+export function readPlayerInput(match, player, held, queue) {
+  const fighter = match.players[player]
+  const input = readInput(keys[player], held, queue, fighter)
+  if (match.training) return input
+  return { ...input, movement: {
+    dir: -input.depth * fighter.face,
+    depth: input.dir * fighter.face,
+  } }
+}

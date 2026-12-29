@@ -14,7 +14,7 @@ The game starts in English. On the title screen, choose **EN** (English), **PT-B
 
 Choose **Solo Battle** to fight the CPU or **Duo Battle** to face a friend on the same keyboard. For practice, choose **Solo Training** or **Duo Training**. On the fighter selection screen, 1P uses A / D to browse fighters and W / S to change rows. 2P uses the arrow keys. You can also click a portrait. Press Enter to start. Rounds last 60 seconds. The first player to win two rounds takes the match. A draw adds another round.
 
-In **Solo Battle**, a third-person camera follows 1P from behind and keeps the opponent in view. **Duo Battle** shows the same fight from two angles, with a camera behind 1P on the left and another behind 2P on the right. Controls, fighter selection and training views are unchanged.
+In **Solo Battle**, a third-person camera follows 1P from behind and keeps the opponent in view. **Duo Battle** shows the same fight from two angles, with a camera behind 1P on the left and another behind 2P on the right. In battle, left and right follow your own camera. Fighter selection and training are unchanged.
 
 Click a stage thumbnail at the bottom of the selection screen or press 1–4 for a live preview. Choose 1 for the original Bahia Bay, 2 for Rio by moonlight, 3 for the morning mist at Iguaçu or 4 for Olinda’s lantern festival. The stage stays the same between rounds, on rematches and when you reset training. To change it, pause and return to fighter selection.
 
@@ -38,11 +38,15 @@ All 28 fighters share the basic moves. Each has their own Power, Stamina, Signat
 
 | Action | 1P | 2P |
 | --- | --- | --- |
-| Approach / retreat | D / A | ← / → |
-| Circle to the far / near side | W / S | ↑ / ↓ |
+| Battle · Approach / retreat | W / S | ↑ / ↓ |
+| Battle · Sidestep left / right | A / D | ← / → |
+| Training · Approach / retreat | D / A | ← / → |
+| Training · Circle to the far / near side | W / S | ↑ / ↓ |
 | Kick | F | J |
 | Dodge | G | K |
 | Trick | H | L |
+
+Directional moves, the Parafuso input and Super sequences use the same keys in both modes. For example, D alone sidesteps right in battle, but D+F still starts a Martelo from Ginga.
 
 Press **Tab** to pause and open the Move List, **Esc** to pause or go back, **N** to switch tracks and **M** to mute or unmute. Select your current move to see every follow-up, then click any follow-up to keep exploring. A yellow **Auto** label means the transition happens on its own. Press the listed keys to start it early. The demos link to [Capoeira Hub](https://www.capoeirahub.cn/#actions) and require an internet connection.
 
@@ -54,7 +58,7 @@ Each fighter has one Super sequence. Start in Ginga and follow the steps in the 
 
 Taking a hit, switching to another move or returning to Ginga breaks the sequence. The setup costs the usual stamina. The final input costs nothing extra. The damage cap includes any damage already dealt during the setup. Your opponent has 24 to 30 frames during startup to back away, circle or counter. Hit or miss, you can try again as soon as you return to Ginga. There’s no limit on attempts or extra cooldown.
 
-**Corujinha’s Flying Armbar** starts with D to close in. Keep holding D and press F to lift the knee, release both keys and press G to feint, then press W+H when the cue turns green. For 2P, use ← › ←+J › K › ↑+L. The grab catches a standing opponent directly ahead within about 1.4 meters. On a miss, Corujinha rolls away alone. On a catch, Corujinha spins sideways, hangs upside down and lands on their back. The full sequence deals up to 55 damage.
+**Corujinha’s Flying Armbar** starts with D for 1P. This steps right in battle and closes in during training. Keep holding D and press F to lift the knee, release both keys and press G to feint, then press W+H as the knee pulls back. For 2P, use ← › ←+J › K › ↑+L. The grab catches a standing opponent directly ahead within about 1.4 meters. On a miss, Corujinha rolls away alone. On a catch, Corujinha spins sideways, hangs upside down and lands on their back. The full sequence deals up to 55 damage.
 
 **Vizinho’s Moon Chase** uses D › D+F › D+G › D+F for 1P and ← › ←+J › ←+K › ←+J for 2P. A low step brings the wolf close to a standing opponent. Vizinho drops a shoulder, turns at the hips, flips down beside the opponent and throws them overhead. The remaining damage lands when the opponent hits the ground, for up to 47 damage including the opening Martelo. Back away, circle out of the wolf’s path or duck low during startup to make the grab miss.
 
@@ -115,7 +119,7 @@ In training, the bottom panel shows every available input and its resulting move
 
 Cocorinha, Esquiva lateral, Esquiva baixa, Esquiva para trás, Negativa, Rolê and QDR each hold for 2 seconds once your weight settles. You can release the keys. In training, a bar shows how much time remains. In every mode you can keep moving at the usual rhythm or wait until the last moment.
 
-While holding a stance, press a direction to shift your weight and release it to return to center. For 1P, use D / A to lean forward or back and W / S to lean toward the far or near side. For 2P, use ← / → and ↑ / ↓. Leaning changes the distance and angle between your upper body and an incoming kick. Your feet stay planted and low sweeps can still catch them. Double-tap the same direction to return to Ginga early and move again. With no input, your fighter recovers naturally.
+While holding a stance, press a direction to shift your weight and release it to return to center. Use the movement keys for your mode. In battle, A / D or ← / → lean left or right, and W / S or ↑ / ↓ lean forward or back. In training, D / A or ← / → lean forward or back, and W / S or ↑ / ↓ lean toward the far or near side. Leaning changes the distance and angle between your upper body and an incoming kick. Your feet stay planted and low sweeps can still catch them. Double-tap the same direction to return to Ginga early and move again. With no input, your fighter recovers naturally.
 
 During a hold, the opponent keeps moving and the round clock keeps running. A hold doesn’t extend dodge protection, the quick counter window, Signature eligibility or the 8-frame final input for a Super. An active dummy keeps attacking too.
 
@@ -176,7 +180,7 @@ The first release was `v0.0.1`. The build reads the `a.b.c` version from `packag
 | New feature | Increment b | minor |
 | Change to an existing feature | Increment c | patch |
 
-The move from `v0.0.9` to `v0.1.0` added stance holds, weight shifts, live follow-up prompts and three CPU difficulties. `v0.1.1` revised the follow-up prompts using `npm version patch --no-git-tag-version`. `v0.2.0` added split-screen training and hid key prompts during matches. `v0.3.0` added directional counters from seven stances, ground kicks and move changes during wind-up. It used `npm version minor --no-git-tag-version` to update the version and lockfile together. `v0.4.0` adds a language selector on the title screen and makes the game and README available in English, Simplified Chinese and Brazilian Portuguese. `v0.5.0` adds third-person battle cameras and split-screen Duo Battle.
+The move from `v0.0.9` to `v0.1.0` added stance holds, weight shifts, live follow-up prompts and three CPU difficulties. `v0.1.1` revised the follow-up prompts using `npm version patch --no-git-tag-version`. `v0.2.0` added split-screen training and hid key prompts during matches. `v0.3.0` added directional counters from seven stances, ground kicks and move changes during wind-up. It used `npm version minor --no-git-tag-version` to update the version and lockfile together. `v0.4.0` adds a language selector on the title screen and makes the game and README available in English, Simplified Chinese and Brazilian Portuguese. `v0.5.0` added third-person battle cameras and split-screen Duo Battle. `v0.5.1` aligns movement and weight shifts with each player’s camera in battle.
 
 After testing, rebuild and commit the source and `docs/` together on `main`. GitHub Pages publishes from `/docs` on `main`. Create a GitHub Release with the matching `vX.Y.Z` tag and attach the offline HTML from that build.
 

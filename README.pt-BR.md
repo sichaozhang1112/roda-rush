@@ -14,7 +14,7 @@ Na primeira vez, o jogo abre em inglês. Na tela inicial, escolha **EN** (inglê
 
 No menu principal, escolha **Luta solo** para enfrentar a CPU ou **Luta em dupla** para enfrentar outro jogador no mesmo teclado. Para praticar, escolha **Treino solo** ou **Treino em dupla**. Na seleção de personagens, 1P usa A / D para percorrer a fileira e W / S para mudar de fileira. 2P usa as setas. Também dá para clicar nos retratos. Pressione Enter para começar. Cada rodada dura 60 segundos. Quem ganhar duas rodadas vence a partida. Em caso de empate, há uma rodada extra.
 
-Na **Luta solo**, a câmera em terceira pessoa acompanha 1P por trás e mantém o adversário à vista. Na **Luta em dupla**, cada jogador vê a mesma partida por trás do próprio personagem, com 1P na metade esquerda da tela e 2P na direita. Os controles e as câmeras da seleção de personagens e dos treinos continuam iguais.
+Na **Luta solo**, a câmera em terceira pessoa acompanha 1P por trás e mantém o adversário à vista. Na **Luta em dupla**, cada jogador vê a mesma partida por trás do próprio personagem, com 1P na metade esquerda da tela e 2P na direita. Nas lutas, esquerda e direita seguem a câmera de cada jogador. A seleção de personagens e os treinos continuam iguais.
 
 Para escolher o cenário e ver a prévia na hora, clique nas miniaturas na parte de baixo da tela de seleção ou pressione as teclas de 1 a 4. As opções são **1 Baía da Bahia** (cenário original), **2 Luar no Rio**, **3 Névoa em Iguaçu** e **4 Luzes de Olinda**. O cenário se mantém de uma rodada para outra, nas revanches e ao reiniciar o treino. Para trocar, pause o jogo e escolha **Trocar lutadores**.
 
@@ -38,11 +38,15 @@ Os 28 personagens compartilham os movimentos básicos. Cada um tem seus próprio
 
 | Ação | 1P | 2P |
 | --- | --- | --- |
-| Avançar / recuar | D / A | ← / → |
-| Circular pelo fundo / pela frente da roda | W / S | ↑ / ↓ |
+| Luta · Avançar / recuar | W / S | ↑ / ↓ |
+| Luta · Dar um passo à esquerda / direita | A / D | ← / → |
+| Treino · Avançar / recuar | D / A | ← / → |
+| Treino · Circular pelo fundo / pela frente da roda | W / S | ↑ / ↓ |
 | Chute | F | J |
 | Esquiva | G | K |
 | Acrobacia | H | L |
+
+Os golpes com direção, o Parafuso e as sequências dos Supers usam as mesmas teclas na luta e no treino. Por exemplo, na luta, D sozinho move 1P para a direita, mas D+F na Ginga continua dando um Martelo.
 
 Pressione Tab para pausar e abrir a Lista de golpes, Esc para pausar ou voltar, N para trocar de música e M para ligar ou desligar o som. Selecione o movimento atual para ver todas as opções de sequência. Clique em um dos próximos movimentos para continuar explorando. A marca amarela **Auto** indica que o personagem faz o próximo movimento sozinho. Para antecipá-lo, pressione as teclas indicadas. As demonstrações da lista abrem no [Capoeira Hub](https://www.capoeirahub.cn/#actions) e precisam de conexão com a internet.
 
@@ -54,7 +58,7 @@ Cada personagem tem uma sequência para ativar seu Super. Comece na Ginga e siga
 
 Levar um golpe, sair da sequência ou voltar à Ginga interrompe a tentativa. Os movimentos preparatórios gastam fôlego normalmente. O último comando não tem custo adicional. O limite de dano da sequência inclui os golpes que já acertaram o adversário. Durante os 24 a 30 quadros de preparação do Super, o adversário pode recuar, circular ou contra-atacar. Mesmo se o Super errar, você pode tentar de novo assim que voltar à Ginga. Não há limite de tentativas nem tempo de espera extra.
 
-Para executar a **Chave de braço voadora** da Corujinha, 1P avança com D, mantém D pressionado e aperta F para levantar o joelho. Solta as duas teclas, aperta G para fingir o chute e, quando aparecer o aviso verde, pressiona W+H. Para 2P, a sequência é ← › ←+J › K › ↑+L. A Corujinha só agarra quem estiver de pé, bem à frente e a até cerca de 1,4 m de distância. Se errar, rola sozinha no chão. Se acertar, gira de lado, fica de cabeça para baixo e cai de costas. A sequência inteira causa até 55 pontos de dano.
+Para executar a **Chave de braço voadora** da Corujinha, 1P começa com D. Na luta, dá um passo à direita. No treino, avança. Mantém D pressionado e aperta F para levantar o joelho, solta as duas teclas, aperta G para fingir o chute e pressiona W+H ao recolher o joelho. Para 2P, a sequência é ← › ←+J › K › ↑+L. A Corujinha só agarra quem estiver de pé, bem à frente e a até cerca de 1,4 m de distância. Se errar, rola sozinha no chão. Se acertar, gira de lado, fica de cabeça para baixo e cai de costas. A sequência inteira causa até 55 pontos de dano.
 
 Para usar **Caça à Lua** do Vizinho, faça D › D+F › D+G › D+F (2P usa ← › ←+J › ←+K › ←+J). O lobo avança abaixado e se aproxima do adversário de pé. Ele abaixa o ombro, gira o quadril, dá uma volta pela lateral do adversário até ficar rente ao chão e o projeta por cima da cabeça. O restante do dano só conta quando o adversário cai. Com o Martelo inicial, a sequência chega a 47 pontos. Para escapar da pegada, recue, saia da frente do lobo pela lateral ou abaixe o corpo durante a preparação.
 
@@ -115,7 +119,7 @@ No treino, a parte de baixo da tela mostra todas as teclas disponíveis e os mov
 
 O personagem mantém automaticamente sete posturas por 2 segundos após firmar o apoio. São elas a Cocorinha, a Esquiva lateral, a Esquiva baixa, a Esquiva para trás, a Negativa, o Rolê e a Queda de Rins. Você pode soltar as teclas. Uma barra indica o tempo restante no treino. Em qualquer modo, dá para emendar o próximo movimento no ritmo normal ou esperar até o último instante.
 
-Com o apoio firme, use as teclas de direção para deslocar o peso e solte-as para voltar ao centro. Com 1P, D / A levam o peso para a frente ou para trás. W / S inclinam o corpo em direção ao fundo ou à frente da roda. Com 2P, use ← / → e ↑ / ↓, respectivamente. A inclinação muda a distância e o ângulo do tronco em relação ao chute. Os pés ficam no lugar, ainda ao alcance de uma rasteira. Para se levantar antes e voltar a se mover na Ginga, toque duas vezes na mesma direção. Sem comandos, o personagem sai da postura naturalmente.
+Com o apoio firme, use as teclas de direção para deslocar o peso e solte-as para voltar ao centro. As direções seguem as teclas de movimento de cada modo. Na luta, A / D ou ← / → inclinam o corpo para a esquerda ou a direita e W / S ou ↑ / ↓, para a frente ou para trás. No treino, D / A ou ← / → levam o peso para a frente ou para trás e W / S ou ↑ / ↓, para o fundo ou a frente da roda. A inclinação muda a distância e o ângulo do tronco em relação ao chute. Os pés ficam no lugar, ainda ao alcance de uma rasteira. Para se levantar antes e voltar a se mover na Ginga, toque duas vezes na mesma direção. Sem comandos, o personagem sai da postura naturalmente.
 
 Enquanto você mantém a postura, o adversário continua jogando e o relógio da rodada segue correndo. Permanecem os mesmos prazos para a proteção da esquiva, o contra-ataque rápido, o Golpe único e os 8 quadros finais do Super. No treino, o boneco ativo continua atacando normalmente.
 
@@ -176,7 +180,7 @@ A primeira versão foi a `v0.0.1`. A numeração segue o formato `a.b.c`. Durant
 
 A atualização da `v0.0.9` para a `v0.1.0` trouxe a possibilidade de manter posturas e deslocar o peso, dicas de sequência em tempo real e três níveis de dificuldade da CPU. A `v0.1.1` ajustou as dicas de sequência e usou `npm version patch --no-git-tag-version`. A `v0.2.0` introduziu o Treino em dupla com tela dividida e ocultou as dicas de teclas nas partidas. A `v0.3.0` acrescentou contra-ataques direcionais a partir de sete posturas, chutes no chão e a troca de golpes durante a preparação. O comando `npm version minor --no-git-tag-version` atualizou a versão e o arquivo `package-lock.json`.
 
-A `v0.4.0` trouxe a seleção de idioma na tela inicial e no README. O jogo e a documentação estão disponíveis em inglês, português do Brasil e chinês simplificado, com o inglês como idioma padrão. A `v0.5.0` traz câmeras em terceira pessoa nas lutas e tela dividida na Luta em dupla.
+A `v0.4.0` trouxe a seleção de idioma na tela inicial e no README. O jogo e a documentação estão disponíveis em inglês, português do Brasil e chinês simplificado, com o inglês como idioma padrão. A `v0.5.0` trouxe câmeras em terceira pessoa nas lutas e tela dividida na Luta em dupla. Na `v0.5.1`, os passos e as mudanças de peso nas lutas seguem a câmera de cada jogador.
 
 Depois dos testes, compile novamente e faça o commit do código-fonte e de `docs/` juntos na branch `main`. O GitHub Pages publica o conteúdo da pasta `/docs` da `main`. Crie uma versão no GitHub Releases com a tag `vX.Y.Z` correspondente e anexe o HTML offline gerado nessa compilação.
 
