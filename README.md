@@ -8,11 +8,13 @@ Roda Rush is a 3D capoeira fighting game. Fight the CPU, challenge a friend on t
 
 The game starts in English. On the title screen, choose **EN** (English), **PT-BR** (Brazilian Portuguese) or **中** (Simplified Chinese). Your browser remembers your choice when local storage is available.
 
-[![A match in Roda Rush](media/preview.jpg)](https://sichaozhang1112.github.io/roda-rush/)
+[![A match in an earlier version of Roda Rush](media/preview.jpg)](https://sichaozhang1112.github.io/roda-rush/)
 
 ## Controls
 
 Choose **Solo Battle** to fight the CPU or **Duo Battle** to face a friend on the same keyboard. For practice, choose **Solo Training** or **Duo Training**. On the fighter selection screen, 1P uses A / D to browse fighters and W / S to change rows. 2P uses the arrow keys. You can also click a portrait. Press Enter to start. Rounds last 60 seconds. The first player to win two rounds takes the match. A draw adds another round.
+
+In **Solo Battle**, a third-person camera follows 1P from behind and keeps the opponent in view. **Duo Battle** shows the same fight from two angles, with a camera behind 1P on the left and another behind 2P on the right. Controls, fighter selection and training views are unchanged.
 
 Click a stage thumbnail at the bottom of the selection screen or press 1–4 for a live preview. Choose 1 for the original Bahia Bay, 2 for Rio by moonlight, 3 for the morning mist at Iguaçu or 4 for Olinda’s lantern festival. The stage stays the same between rounds, on rematches and when you reset training. To change it, pause and return to fighter selection.
 
@@ -146,7 +148,7 @@ Switching dummies restarts training on your side. Resetting keeps your current d
 
 ## Motion and implementation
 
-This [10-second silent gameplay clip](media/preview.mp4) shows circling and chained moves. Three.js renders the game in real time. Fighters move on two axes across a circular stage, and the camera rotates to follow the line between them. Each attack locks its direction at startup. The simulation checks distance, attack width, active frames and dodge windows 60 times per second. Hit detection approximates contact for gameplay. Damage, timing and controls are specific to this game.
+This [10-second silent clip](media/preview.mp4) from an earlier version shows circling and chained moves. Three.js renders the game in real time. Fighters move on two axes across a circular stage, and the camera rotates to follow the line between them. Each attack locks its direction at startup. The simulation checks distance, attack width, active frames and dodge windows 60 times per second. Hit detection approximates contact for gameplay. Damage, timing and controls are specific to this game.
 
 [Ginga](https://www.capoeirahub.cn/#action/ginga) follows the 70-frame loop and weight shifts of the site’s 3D demo, keeping the footwork going during movement. The game uses 29 motion clips from Capoeira Hub’s public 3D skeleton tracks. [Negativa and Rolê](https://www.capoeirahub.cn/#action/negative-role) come from a single recording, joined as the supporting hand changes. [Rasteira](https://www.capoeirahub.cn/#action/rasteira) keeps the original sweep close to the floor. Leão is animated procedurally from Ponte and Rolê, pivoting on the hand and foot on the same side. [import-moves.js](scripts/import-moves.js) records the source IDs, orientation corrections and frame selections. Each clip uses the positions of both shoulders, elbows, wrists, hips, knees, ankles and toes, adjusted to the fighter’s proportions and the game’s contact frames. The game adds animations for knockdowns, hits and victories.
 
@@ -162,7 +164,7 @@ This [10-second silent gameplay clip](media/preview.mp4) shows circling and chai
 
 ## Building and releasing
 
-From this directory, run `npm ci` to install dependencies, `npm test` to run the tests and `npm run build` to generate `docs/index.html` and `docs/controls.html`. The build also updates the single-file game `roda-rush.html` in the parent directory.
+From this directory, run `npm ci` to install dependencies, `npm test` to run the tests and `npm run build` to generate `docs/index.html` and `docs/controls.html`. The main checkout also updates `roda-rush.html` in the parent directory. In a linked Git worktree, the build writes only to `docs/`. Open the self-contained `docs/index.html` to play offline.
 
 The `src/` directory contains game code and page templates, `assets/` holds motion data, images and music, `tests/` contains the tests, `scripts/` holds the build and motion import tools, and `media/` contains screenshots and the preview video. The build uses the adapted [moves.json](assets/motion/moves.json) and needs no network access or prototype footage. To adapt the skeleton data again, put the numbered files from `https://www.capoeirahub.cn/assets/skeleton/{id}.json` in one directory and run `node scripts/import-moves.js path/to/directory`.
 
@@ -174,7 +176,7 @@ The first release was `v0.0.1`. The build reads the `a.b.c` version from `packag
 | New feature | Increment b | minor |
 | Change to an existing feature | Increment c | patch |
 
-The move from `v0.0.9` to `v0.1.0` added stance holds, weight shifts, live follow-up prompts and three CPU difficulties. `v0.1.1` revised the follow-up prompts using `npm version patch --no-git-tag-version`. `v0.2.0` added split-screen training and hid key prompts during matches. `v0.3.0` added directional counters from seven stances, ground kicks and move changes during wind-up. It used `npm version minor --no-git-tag-version` to update the version and lockfile together. `v0.4.0` adds a language selector on the title screen and makes the game and README available in English, Simplified Chinese and Brazilian Portuguese.
+The move from `v0.0.9` to `v0.1.0` added stance holds, weight shifts, live follow-up prompts and three CPU difficulties. `v0.1.1` revised the follow-up prompts using `npm version patch --no-git-tag-version`. `v0.2.0` added split-screen training and hid key prompts during matches. `v0.3.0` added directional counters from seven stances, ground kicks and move changes during wind-up. It used `npm version minor --no-git-tag-version` to update the version and lockfile together. `v0.4.0` adds a language selector on the title screen and makes the game and README available in English, Simplified Chinese and Brazilian Portuguese. `v0.5.0` adds third-person battle cameras and split-screen Duo Battle.
 
 After testing, rebuild and commit the source and `docs/` together on `main`. GitHub Pages publishes from `/docs` on `main`. Create a GitHub Release with the matching `vX.Y.Z` tag and attach the offline HTML from that build.
 

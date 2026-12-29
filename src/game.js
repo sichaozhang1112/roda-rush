@@ -41,8 +41,8 @@ const name=i=>roster[choices[i]].name.toUpperCase()
 const roundLabel=round=>language==='zh-CN'?'第 '+round+' 回合':t('回合')+' '+round
 const winnerLabel=i=>name(i)+' '+t('胜利')
 const selecting=()=>game?.phase==='select'
-const split=()=>game?.mode==='duo' || !!partner
-const practice=()=>!!game?.training || split()
+const duoPractice=()=>game?.mode==='duo' || !!partner
+const practice=()=>!!game?.training || duoPractice()
 
 function choose(index) {
   selection=index
@@ -94,12 +94,12 @@ function menu(next='') {
     const [a,b]=game.players
     el('options').querySelector('h2').textContent=over ? winnerLabel(game.winner) : t('暂停')
     el('options').querySelector('p').textContent=over ? name(0)+'　'+a.wins+'  :  '+b.wins+'　'+name(1) :
-      split() ? t('双人练习室')+' · '+name(0)+'　/　'+name(1) :
+      duoPractice() ? t('双人练习室')+' · '+name(0)+'　/　'+name(1) :
       practice() ? t('练习室')+' · '+name(0) :
       roundLabel(game.round)+' · '+t(game.mode==='cpu'?'人机对战':'双人对战')
     el('resume').hidden=over
     el('resume').textContent=t(practice()?'继续练习':'继续对战')
-    el('rematch').textContent=t(over?'再来一局':split()?'重置双方练习':practice()?'重置练习':'重新对战')
+    el('rematch').textContent=t(over?'再来一局':duoPractice()?'重置双方练习':practice()?'重置练习':'重新对战')
     ;(over ? el('rematch') : el('resume')).focus({preventScroll:true})
   } else if(panel==='commands') el('back').focus({preventScroll:true})
   else document.activeElement.blur()
@@ -175,8 +175,8 @@ function selectFighters(mode) {
   el('fight').className=game.training?'training':mode
   chooseVenue(venue)
   el('select').classList.toggle('training',!!game.training)
-  el('select').querySelector('h2').textContent=t(split()?'双人练习室 · 各练各的假人':practice()?'单人练习室 · 选择角色和场地':'选择角色和场地')
-  el('versus').textContent=split()?'DUO':'VS'
+  el('select').querySelector('h2').textContent=t(duoPractice()?'双人练习室 · 各练各的假人':practice()?'单人练习室 · 选择角色和场地':'选择角色和场地')
+  el('versus').textContent=duoPractice()?'DUO':'VS'
   el('battle').querySelector('span').textContent=t(practice()?'练习':'开战')
   if(!userTrack) selectTrack(practice()?1:0)
   game.players.forEach((f,i)=>{
@@ -215,15 +215,21 @@ function changeLane(i,toggle) {
 }
 function begin() {
   const resetting=practice() && !selecting()
-  if(split()) {
-    views[1].world??=stage(el('world2'),el('sky2'))
+  if(duoPractice() || game.mode==='pvp') {
+    views[1].world??=stage(el('world2'),1)
     views[1].world.setVenue(venue)
     views[0].fx.canvas.width=800
+  }
+  if(duoPractice()) {
     startLane(0,resetting?game.mode:'training')
     startLane(1,resetting?partner.mode:'training')
   } else {
     game=createMatch(game.mode,choices,difficulty)
     clearView(views[0])
+    if(game.mode==='pvp') {
+      views[1].world.setFighters(choices)
+      clearView(views[1])
+    }
   }
   if(!resetting) music.currentTime=0
   bank=0
@@ -297,7 +303,7 @@ el('home').onclick=el('cancel').onclick=home
 el('back').onclick=()=>menu(prior)
 el('reset').onclick=el('rematch').onclick=el('battle').onclick=begin
 el('dummy').onclick=toggleDummy
-el('reselect').onclick=()=>selectFighters(split()?'duo':game.mode)
+el('reselect').onclick=()=>selectFighters(duoPractice()?'duo':game.mode)
 labs.forEach(({buttons},i)=>{
   buttons[0].onclick=()=>changeLane(i,true)
   buttons[1].onclick=()=>changeLane(i,false)
@@ -519,8 +525,15 @@ function tick(match,view) {
 
 function render(match,view,dt) {
   view.applause=Math.max(0,view.applause-1.18*dt)
-  view.world.render(match,dt,view.shake,view.flashes,Math.min(1,view.applause))
+  const applause=Math.min(1,view.applause)
+  view.world.render(match,dt,view.shake,view.flashes,applause)
   drawEffects(view.fx,view.world,match,dt,view.bursts)
+  if(match.mode==='pvp') {
+    // Both cameras see one match. Reproject the same hits without aging them twice.
+    const second=views[1]
+    second.world.render(match,dt,view.shake,view.flashes,applause)
+    drawEffects(second.fx,second.world,match,0,view.bursts)
+  }
   view.shake*=Math.exp(-16*dt)
   view.flashes=view.flashes.map(v=>v*Math.exp(-20*dt))
 }

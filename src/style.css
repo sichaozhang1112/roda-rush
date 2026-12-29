@@ -49,11 +49,11 @@ html:not(:lang(zh)) .mode span{font:1.74cqw Anton;letter-spacing:.045cqw;text-tr
 #fight[data-venue="2"] .sky{--panorama:var(--iguacu);top:-22%;height:108%}
 #fight[data-venue="3"] .sky{--panorama:var(--olinda);top:-17%;height:108%}
 #second,#duo-tools{display:none}
-.duo:not(.selecting) .court{width:50%}
-.duo:not(.selecting) #second{display:block;left:50%}
-.duo:not(.selecting) .sky{width:200%;left:-50%}
-#fight.duo[data-venue="1"]:not(.selecting) .sky{left:-85%}
-.duo .hud:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:.28cqw;translate:-50% 0;background:var(--black)}
+:is(.duo,.pvp):not(.selecting) .court{width:50%}
+:is(.duo,.pvp):not(.selecting) #second{display:block;left:50%}
+:is(.duo,.pvp):not(.selecting) .sky{width:200%;left:-50%}
+#fight:is(.duo,.pvp)[data-venue="1"]:not(.selecting) .sky{left:-85%}
+:is(.duo,.pvp) .hud:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:.28cqw;translate:-50% 0;background:var(--black)}
 #fight:is(.cpu,.pvp) :is(.technique,#guide),#fight:is(.cpu,.pvp) ~ #select .profile small{display:none}
 .hud{font-family:Anton;background:linear-gradient(#0e112b45,transparent 17%,transparent 81%,#190f244d);pointer-events:none}
 .hud button{pointer-events:auto}
@@ -75,7 +75,8 @@ html:not(:lang(zh)) .mode span{font:1.74cqw Anton;letter-spacing:.045cqw;text-tr
 .duo :is(.bar,.wins,#clock){display:none}
 .duo .name{top:2.22cqw}
 .duo .reserve{top:5.4cqw;width:19%}
-.duo #pause{left:50%;top:3cqw;translate:-50% 0}
+:is(.duo,.pvp) #pause{left:50%;top:3cqw;translate:-50% 0}
+.pvp #pause{top:8.2cqw}
 .duo #duo-tools{display:block}
 #duo-tools [data-player]{position:absolute;top:1.5cqw;display:grid;grid-template-columns:1.6fr 1fr;gap:.24cqw;width:17.4cqw;transform:skew(-6deg);font:800 .94cqw Arial;text-align:center}
 #duo-tools [data-player="0"]{right:53%;--main:var(--teal)}

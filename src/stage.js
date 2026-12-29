@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { battleCamera, battleFov } from './battle-camera.js'
 import { fighter } from './fighter.js'
 import { dummy } from './dummy.js'
 import { MOVES } from './combat.js'
@@ -11,8 +12,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 const tau = 2*Math.PI
 const v = (x,y,z) => new T.Vector3(x,y,z)
-let seed = 4389
-const random = () => (seed = seed*16807%2147483647)/2147483647
 
 function texture(w,h,paint) {
   const canvas = document.createElement('canvas')
@@ -26,6 +25,9 @@ function texture(w,h,paint) {
 }
 
 function tiles(c) {
+  // The two cameras must see the same floor pattern.
+  let seed = 4389
+  const random = () => (seed = seed*16807%2147483647)/2147483647
   c.fillStyle='#a35e4e'
   c.fillRect(0,0,2048,2048)
   for(let i=0;i<24;i++) for(let j=-1;j<18;j++) {
@@ -155,12 +157,13 @@ export function seatSide(x,z,angle) {
   return z*Math.cos(angle)-x*Math.sin(angle)>0 ? -1 : 1
 }
 
-export function stage(canvas,bg) {
+export function stage(canvas,player=0) {
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(35,16/9,.1,25)
+  const follow=battleCamera(camera)
   const bay=new T.Group()
   terrace(bay)
   const arenas=[bay]
@@ -216,7 +219,7 @@ export function stage(canvas,bg) {
   }
   // The first court supplies selection and HUD portraits for both students.
   const studio=new T.Scene(), lens=new T.PerspectiveCamera(33,1,.1,4)
-  if(!bg) renderer.setSize(192,192,false)
+  if(!player) renderer.setSize(192,192,false)
   function portrait(model,offset=v(.4,0,1.14)) {
     studio.add(model.root)
     model.update({x:0,y:0,z:0,yaw:0,face:1,frame:30,t:.5,action:'idle'},1.02,0)
@@ -227,8 +230,8 @@ export function stage(canvas,bg) {
     studio.remove(model.root)
     return canvas.toDataURL()
   }
-  const portraits=bg ? [] : roster.map((_,index)=>portrait(modelFor(index,0)))
-  const dummyPortrait=bg ? null : portrait(modelFor(-1,1),v(1.04,.05,.62))
+  const portraits=player ? [] : roster.map((_,index)=>portrait(modelFor(index,0)))
+  const dummyPortrait=player ? null : portrait(modelFor(-1,1),v(1.04,.05,.62))
   const blob=texture(128,128,c=>{
     const g=c.createRadialGradient(64,64,0,64,64,64)
     g.addColorStop(0,'#24132fcb')
@@ -265,7 +268,7 @@ export function stage(canvas,bg) {
     trail.glow.opacity=.18*weight
     trail.update({...f,frame:Math.max(0,f.frame-6),x:f.x-.31*weight*Math.cos(f.yaw),z:f.z-.31*weight*Math.sin(f.yaw)},time-.1,0)
   }
-  const sky=panorama(bg || document.getElementById('sky'))
+  const sky=panorama(canvas.parentElement.querySelector('.sky'))
   const view=.41
   const band=createBand(), crowd=createCrowd()
   band.root.scale.y=.85
@@ -299,18 +302,23 @@ export function stage(canvas,bg) {
     crowd.update(beat,cheer)
   }
   let x=0, z=0, yaw=0, distance=5, lift=0, room=0, time=0, split=false
-  function framePlayers(m,dt,shake) {
+  function framePlayers(m,dt,shake,battle) {
+    if(battle) {
+      const {angle,tilt}=follow(m,player,dt,shake)
+      sky(angle-1,venue ? .308+(tilt-.28)*.5 : tilt,venue)
+      return angle
+    }
     if(m.phase==='select') {
       camera.position.set(0,1.3,6.06)
       camera.lookAt(0,.76,0)
       sky(0,venue ? .26 : .19,venue)
       return 0
     }
+    // Training keeps the side view and reserves space for the move list.
     const [a,b]=m.players
     const span=Math.hypot(b.x-a.x,b.z-a.z)
     const axis=Math.atan2(b.z-a.z,b.x-a.x)
-    const intro=m.phase==='intro' ? .5+.5*Math.cos(Math.PI*Math.min(1,m.ticks/90)) : 0
-    const snap=m.phase==='intro' || (m.training && m.ticks<=6)
+    const snap=m.ticks<=6
     const smooth=snap ? 1 : 1-Math.exp(-dt*11)
     // Follow the shortest turn across the +/-pi seam. Bound lag so rapid
     // opposing sidesteps cannot put one player directly behind the other.
@@ -318,41 +326,44 @@ export function stage(canvas,bg) {
     yaw=snap ? axis : axis+T.MathUtils.clamp(lag,-.16,.16)
     const moon=m.players.find(f=>f.action==='super' && f.superMove.fighter==='Vizinho')
     const profile=moon ? T.MathUtils.smoothstep(moon.frame,0,26)*(1-T.MathUtils.smoothstep(moon.frame,moon.duration-15,moon.duration)) : 0
-    const angle=yaw+view-intro*1.1-.17*profile
+    const angle=yaw+view-.17*profile
     const rightX=Math.cos(angle), rightZ=Math.sin(angle)
-    const winner=m.phase==='finish' && m.winner!==null ? m.players[m.winner] : null
     const special=m.players.some(f=>f.action==='super')
     // Only the student's moves open a branch list. In a narrow court keep
     // the ordinary stance close, leaving extra space for airborne finishers.
-    const choosing=m.training && MOVES[m.players[m.student].action]
+    const choosing=MOVES[m.players[m.student].action]
     room+=((choosing ? 1 : 0)-room)*smooth
     const padding=split ? (special ? 2.78 : 1.82) : 2.36
-    const zoom=winner ? 5.42 : Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+padding)/(camera.aspect*.62))
+    const zoom=Math.max(special?5.65:4.62+Math.min(1,span-1.1)*.43,(span+padding)/(camera.aspect*.62))
     const diving=m.players.some(f=>f.superMove?.fighter==='Águia')
     const inverted=split && m.players.some(f=>f.action==='bananeira' || f.action==='batido')
-    const height=winner ? .22 : diving ? .47 : special || inverted ? .28 : Math.max(a.y,b.y)*.52
+    const height=diving ? .47 : special || inverted ? .28 : Math.max(a.y,b.y)*.52
     lift+=(height-lift)*smooth
-    distance+=(zoom+lift*1.5+.95*intro+.65*room-distance)*smooth
+    distance+=(zoom+lift*1.5+.65*room-distance)*smooth
     // Offset the focal point for perspective magnification of the nearer player.
     const bias=-span*span*Math.sin(2*(angle-axis))/(8*distance)
-    x+=((winner ? winner.x+.28*Math.cos(winner.yaw) : (a.x+b.x)/2+bias*rightX)-x)*smooth
-    z+=((winner ? winner.z+.28*Math.sin(winner.yaw) : (a.z+b.z)/2+bias*rightZ)-z)*smooth
-    const rise=1.47+intro*1.87+.10*Math.max(0,span-2.5)-.29*profile
+    x+=((a.x+b.x)/2+bias*rightX-x)*smooth
+    z+=((a.z+b.z)/2+bias*rightZ-z)*smooth
+    const rise=1.47+.10*Math.max(0,span-2.5)-.29*profile
     const target=.88+lift-.24*room
-    const kick=shake*(random()-.5)
+    const kick=shake*(Math.random()-.5)
     camera.position.set(x-distance*rightZ,target+rise,z+distance*rightX)
-    camera.lookAt(x+kick*rightX,target+shake*(random()-.5),z+kick*rightZ)
+    camera.lookAt(x+kick*rightX,target+shake*(Math.random()-.5),z+kick*rightZ)
     const tilt=Math.atan2(rise,distance)
     sky(angle-view+(x*rightX+z*rightZ)*.035,venue ? .308+(tilt-.28)*.5 : tilt,venue)
     return angle
   }
 
+  let lastPlayers
   function render(m,dt,shake=0,flashes=[0,0],cheer=0) {
     if(!fighters.length) setFighters([0,1])
     const width=canvas.clientWidth,height=canvas.clientHeight
     split=width<height
     const ratio=Math.min(devicePixelRatio,split?1.25:1.6)
-    if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)) {
+    const battle=m.phase!=='select' && !m.training
+    const fov=battle ? battleFov(split) : 35
+    if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)||camera.fov!==fov) {
+      camera.fov=fov
       renderer.setSize(Math.round(width*ratio),Math.round(height*ratio),false)
       const size=split?1024:1536
       sun.shadow.mapSize.set(size,size)
@@ -360,8 +371,11 @@ export function stage(canvas,bg) {
       camera.aspect=width/height
       camera.updateProjectionMatrix()
     }
+    // Both battle views start their cosmetic clocks on the same frame.
+    if(battle && lastPlayers!==m.players) time=beat=0
+    lastPlayers=m.players
     if(!m.freeze) time+=dt
-    const angle=framePlayers(m,dt,shake)
+    const angle=framePlayers(m,dt,shake,battle)
     camera.updateMatrixWorld()
     audience(angle,dt,cheer)
     fighters.forEach((model,i)=>{

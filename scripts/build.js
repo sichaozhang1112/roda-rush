@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 import { renderGuide } from './guide.js'
 import { roster } from '../src/roster.js'
@@ -36,4 +36,5 @@ mkdirSync('docs', { recursive: true })
 writeFileSync('docs/index.html', page)
 writeFileSync('docs/controls.html', controls)
 writeFileSync('docs/.nojekyll', '')
-writeFileSync('../roda-rush.html', page)
+// Sibling worktrees share a parent. Keep their standalone builds in docs/.
+if(!statSync('.git',{throwIfNoEntry:false})?.isFile()) writeFileSync('../roda-rush.html', page)

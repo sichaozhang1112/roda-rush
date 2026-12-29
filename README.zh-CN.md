@@ -8,11 +8,13 @@ Roda Rush 是一款 3D 卡波耶拉格斗游戏，支持人机对战、同键盘
 
 游戏首次打开时默认使用英文。在首页可直接选择 **EN**（英文）、**PT-BR**（巴西葡语）或 **中**（简体中文）。浏览器允许本地存储时会记住你的选择。
 
-[![Roda Rush 实战画面](media/preview.jpg)](https://sichaozhang1112.github.io/roda-rush/)
+[![Roda Rush 早期版本实战画面](media/preview.jpg)](https://sichaozhang1112.github.io/roda-rush/)
 
 ## 操作
 
 在主菜单选择对战或练习模式。1P 用 A / D 选择角色，W / S 换行。2P 可用方向键选择。也可以点击头像。按 Enter 开始。对战每回合 60 秒，先赢两回合获胜，平局加赛。
+
+**人机对战**采用第三人称视角，镜头从 1P 身后跟拍，始终朝向对手。**双人对战**左右分屏，左屏跟随 1P，右屏跟随 2P，两人各自从角色身后看到同一场对战。操作按键、选角和练习室视角保持不变。
 
 选角时点击底部场地缩略图，或按数字键 1–4 切换并实时预览。1 是原来的巴伊亚海湾，2 是里约月夜，3 是伊瓜苏晨雾，4 是奥林达灯节。切换回合、重赛或重置练习会保留场地。暂停后点「重选角色」可更换场地。
 
@@ -146,7 +148,7 @@ Lagartixa 的「贴地风车」用 S › D+H › H › F（2P 用 ↓ › ←+L 
 
 ## 动作与实现
 
-[10 秒无声对战实录](media/preview.mp4) 展示了绕行和连续派生。游戏使用 Three.js 实时渲染，角色在圆形场地的两个地面轴上移动，镜头跟随双方连线旋转。进攻起手锁定方向。按每秒 60 步计算距离、攻击宽度、命中帧和闪避窗口。判定是游戏近似，伤害、时机和按键均为本作设定。
+早期版本的[10 秒无声对战实录](media/preview.mp4) 展示了绕行和连续派生。游戏使用 Three.js 实时渲染，角色在圆形场地的两个地面轴上移动，镜头跟随双方连线旋转。进攻起手锁定方向。按每秒 60 步计算距离、攻击宽度、命中帧和闪避窗口。判定是游戏近似，伤害、时机和按键均为本作设定。
 
 [Ginga](https://www.capoeirahub.cn/#action/ginga) 按站点三维示范的 70 帧循环和支撑脚节奏编排，移动时维持步法。29 段动作使用 Capoeira Hub 的公开三维骨架轨迹。[Negativa 和 Rolê](https://www.capoeirahub.cn/#action/negative-role) 取自同一段动作，在换手支撑时衔接。[Rasteira](https://www.capoeirahub.cn/#action/rasteira) 保留贴地扫腿的轨迹。狮子由程序根据桥式和 Rolê 编排，翻身时以同侧手脚为支点。来源编号、朝向与取帧记录在 [import-moves.js](scripts/import-moves.js)。每段取双侧肩、肘、腕、髋、膝、踝、脚尖的位置，按角色比例和游戏接触帧调整。倒地、受击与胜利是游戏反馈动画。
 
@@ -162,7 +164,7 @@ Lagartixa 的「贴地风车」用 S › D+H › H › F（2P 用 ↓ › ←+L 
 
 ## 构建与发布
 
-在本目录运行 `npm ci` 安装依赖，`npm test` 执行测试，`npm run build` 生成 `docs/index.html` 和 `docs/controls.html`，并同步上一级的单文件游戏 `roda-rush.html`。`src/` 是游戏源码与页面模板，`assets/` 存放动作、图像和音乐，`tests/` 存放测试，`scripts/` 存放构建与动作导入工具，`media/` 存放说明图和预览视频。构建读取已适配的 [moves.json](assets/motion/moves.json)，不依赖网络或原型录像。仅当重新适配骨架时，需要将 `https://www.capoeirahub.cn/assets/skeleton/{id}.json` 对应文件按编号放在同一个目录，再执行 `node scripts/import-moves.js 目录路径`。
+在本目录运行 `npm ci` 安装依赖，`npm test` 执行测试，`npm run build` 生成 `docs/index.html` 和 `docs/controls.html`。在主工作树中构建还会同步上一级的 `roda-rush.html`。在通过 `git worktree` 新建的工作树中，构建只写入 `docs/` 目录，直接打开单文件 `docs/index.html` 即可离线游玩。`src/` 是游戏源码与页面模板，`assets/` 存放动作、图像和音乐，`tests/` 存放测试，`scripts/` 存放构建与动作导入工具，`media/` 存放说明图和预览视频。构建读取已适配的 [moves.json](assets/motion/moves.json)，不依赖网络或原型录像。仅当重新适配骨架时，需要将 `https://www.capoeirahub.cn/assets/skeleton/{id}.json` 对应文件按编号放在同一个目录，再执行 `node scripts/import-moves.js 目录路径`。
 
 首版为 `v0.0.1`。版本号采用 `a.b.c`，从 `package.json` 读取，构建时写入游戏标题和主菜单。每批变更按最高级别升一次，升级位右侧全部清零。
 
@@ -172,7 +174,7 @@ Lagartixa 的「贴地风车」用 S › D+H › H › F（2P 用 ↓ › ←+L 
 | 新功能 | b 加一 | minor |
 | 在原有基础上修改 | c 加一 | patch |
 
-从 `v0.0.9` 升为 `v0.1.0` 时，新增稳姿停留、重心移动、实时派生提示和三档电脑难度。`v0.1.1` 调整派生提示，使用 `npm version patch --no-git-tag-version`。`v0.2.0` 新增双人分屏练习室，实战隐藏按键提示。`v0.3.0` 新增七姿势方向反击、地面踢和前摇改招，使用 `npm version minor --no-git-tag-version` 同步更新版本和锁文件。`v0.4.0` 在首页增加语言选择，游戏、招式表和 README 支持英文、简体中文和巴西葡语。
+从 `v0.0.9` 升为 `v0.1.0` 时，新增稳姿停留、重心移动、实时派生提示和三档电脑难度。`v0.1.1` 调整派生提示，使用 `npm version patch --no-git-tag-version`。`v0.2.0` 新增双人分屏练习室，实战隐藏按键提示。`v0.3.0` 新增七姿势方向反击、地面踢和前摇改招，使用 `npm version minor --no-git-tag-version` 同步更新版本和锁文件。`v0.4.0` 在首页增加语言选择，游戏、招式表和 README 支持英文、简体中文和巴西葡语。`v0.5.0` 新增第三人称对战镜头和双人对战分屏。
 
 测试后重新构建，将源码与 `docs/` 一起提交到 `main`。GitHub Pages 从 `main` 的 `/docs` 目录发布。用对应的 `vX.Y.Z` 标签创建 GitHub Release 并附上该次构建的离线 HTML。
 

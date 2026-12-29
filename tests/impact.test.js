@@ -71,3 +71,16 @@ test('matches show attacks and directions while drills retain the response instr
     assert.equal(c.positions[0][0], c.canvas.width - 110)
   }
 })
+
+test('versus reprojects one hit from both cameras without advancing its lifetime twice', () => {
+  const match = createMatch('pvp'), bursts = []
+  const left = canvas(800), right = canvas(800)
+  const world = { project: (x,y) => [400+100*x,900-100*y] }
+  const second = { project: (x,y) => [400+160*x,900-160*y] }
+  impact(match.players[1], 'frente', null, bursts)
+  drawEffects(left, world, match, .1, bursts)
+  drawEffects(right, second, match, 0, bursts)
+  assert.deepEqual(left.positions, [[497,760]])
+  assert.deepEqual(right.positions, [[555.2,676]])
+  assert.equal(bursts[0].t, .1)
+})

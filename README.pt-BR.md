@@ -8,11 +8,13 @@ Roda Rush é um jogo de luta de capoeira em 3D. Enfrente a CPU ou outra pessoa n
 
 Na primeira vez, o jogo abre em inglês. Na tela inicial, escolha **EN** (inglês), **PT-BR** (português do Brasil) ou **中** (chinês simplificado). Se o navegador permitir o armazenamento local, o jogo vai lembrar sua escolha.
 
-[![Uma partida de Roda Rush](media/preview.jpg)](https://sichaozhang1112.github.io/roda-rush/)
+[![Uma partida de uma versão anterior de Roda Rush](media/preview.jpg)](https://sichaozhang1112.github.io/roda-rush/)
 
 ## Controles
 
 No menu principal, escolha **Luta solo** para enfrentar a CPU ou **Luta em dupla** para enfrentar outro jogador no mesmo teclado. Para praticar, escolha **Treino solo** ou **Treino em dupla**. Na seleção de personagens, 1P usa A / D para percorrer a fileira e W / S para mudar de fileira. 2P usa as setas. Também dá para clicar nos retratos. Pressione Enter para começar. Cada rodada dura 60 segundos. Quem ganhar duas rodadas vence a partida. Em caso de empate, há uma rodada extra.
+
+Na **Luta solo**, a câmera em terceira pessoa acompanha 1P por trás e mantém o adversário à vista. Na **Luta em dupla**, cada jogador vê a mesma partida por trás do próprio personagem, com 1P na metade esquerda da tela e 2P na direita. Os controles e as câmeras da seleção de personagens e dos treinos continuam iguais.
 
 Para escolher o cenário e ver a prévia na hora, clique nas miniaturas na parte de baixo da tela de seleção ou pressione as teclas de 1 a 4. As opções são **1 Baía da Bahia** (cenário original), **2 Luar no Rio**, **3 Névoa em Iguaçu** e **4 Luzes de Olinda**. O cenário se mantém de uma rodada para outra, nas revanches e ao reiniciar o treino. Para trocar, pause o jogo e escolha **Trocar lutadores**.
 
@@ -146,7 +148,7 @@ Trocar de boneco reinicia o treino daquele lado. Reiniciar mantém o tipo de bon
 
 ## Movimentos e implementação
 
-[Este vídeo de 10 segundos de uma partida, sem som](media/preview.mp4), mostra como circular na roda e emendar movimentos. O jogo usa Three.js para renderizar a cena em tempo real. Os personagens se movem nos dois eixos do chão da roda e a câmera gira acompanhando a linha entre eles. A direção do ataque fica definida no início do movimento. A simulação calcula distâncias, largura dos golpes, quadros de acerto e janelas de esquiva a 60 passos por segundo. As colisões são aproximações. Dano, tempos e comandos foram definidos para o jogo.
+Este [vídeo de 10 segundos sem som](media/preview.mp4) de uma versão anterior mostra como circular na roda e emendar movimentos. O jogo usa Three.js para renderizar a cena em tempo real. Os personagens se movem nos dois eixos do chão da roda e a câmera gira acompanhando a linha entre eles. A direção do ataque fica definida no início do movimento. A simulação calcula distâncias, largura dos golpes, quadros de acerto e janelas de esquiva a 60 passos por segundo. As colisões são aproximações. Dano, tempos e comandos foram definidos para o jogo.
 
 A [Ginga](https://www.capoeirahub.cn/#action/ginga) segue o ciclo de 70 quadros e o ritmo de troca do pé de apoio da demonstração 3D do site. O personagem mantém os passos ao se deslocar. O jogo usa as trajetórias públicas de esqueletos 3D do Capoeira Hub em 29 animações. [Negativa e Rolê](https://www.capoeirahub.cn/#action/negative-role) vêm da mesma animação e se conectam na troca da mão de apoio. A [Rasteira](https://www.capoeirahub.cn/#action/rasteira) mantém a trajetória da perna rente ao chão. O Leão é gerado por código a partir da Ponte e do Rolê. Durante o giro, a mão e o pé do mesmo lado servem de apoio. O arquivo [import-moves.js](scripts/import-moves.js) registra os identificadores de origem, as orientações e os intervalos de quadros. Para cada animação, o jogo usa as posições dos ombros, cotovelos, punhos, quadris, joelhos, tornozelos e pontas dos pés dos dois lados, com ajustes para as proporções de cada personagem e os quadros de contato do jogo. As animações de queda, impacto e vitória foram criadas para o jogo.
 
@@ -162,7 +164,7 @@ A [Ginga](https://www.capoeirahub.cn/#action/ginga) segue o ciclo de 70 quadros 
 
 ## Compilação e publicação
 
-Neste diretório, execute `npm ci` para instalar as dependências, `npm test` para rodar os testes e `npm run build` para gerar `docs/index.html` e `docs/controls.html`. A compilação também atualiza `roda-rush.html`, a versão em arquivo único no diretório acima. O diretório `src/` contém o código do jogo e os modelos das páginas. Em `assets/` ficam os movimentos, as imagens e as músicas. Os testes ficam em `tests/`, as ferramentas de compilação e importação de movimentos em `scripts/` e as imagens da documentação e o vídeo de prévia em `media/`. A compilação usa os movimentos já adaptados de [moves.json](assets/motion/moves.json) e dispensa conexão com a internet e vídeos do protótipo. Só para refazer a adaptação dos esqueletos, reúna em um mesmo diretório os arquivos de `https://www.capoeirahub.cn/assets/skeleton/{id}.json`, nomeados pelo número de cada movimento, e execute `node scripts/import-moves.js caminho/do/diretorio`.
+Neste diretório, execute `npm ci` para instalar as dependências, `npm test` para rodar os testes e `npm run build` para gerar `docs/index.html` e `docs/controls.html`. Na árvore de trabalho principal, a compilação também atualiza `roda-rush.html` no diretório acima. Nas árvores vinculadas por `git worktree`, a compilação grava apenas em `docs/`. Para jogar offline, basta abrir `docs/index.html`, que contém o jogo completo. O diretório `src/` contém o código do jogo e os modelos das páginas. Em `assets/` ficam os movimentos, as imagens e as músicas. Os testes ficam em `tests/`, as ferramentas de compilação e importação de movimentos em `scripts/` e as imagens da documentação e o vídeo de prévia em `media/`. A compilação usa os movimentos já adaptados de [moves.json](assets/motion/moves.json) e dispensa conexão com a internet e vídeos do protótipo. Só para refazer a adaptação dos esqueletos, reúna em um mesmo diretório os arquivos de `https://www.capoeirahub.cn/assets/skeleton/{id}.json`, nomeados pelo número de cada movimento, e execute `node scripts/import-moves.js caminho/do/diretorio`.
 
 A primeira versão foi a `v0.0.1`. A numeração segue o formato `a.b.c`. Durante a compilação, o número registrado em `package.json` aparece no título do jogo e no menu principal. Para cada conjunto de mudanças, incremente uma única vez o componente de maior impacto e zere os componentes à direita dele.
 
@@ -174,7 +176,7 @@ A primeira versão foi a `v0.0.1`. A numeração segue o formato `a.b.c`. Durant
 
 A atualização da `v0.0.9` para a `v0.1.0` trouxe a possibilidade de manter posturas e deslocar o peso, dicas de sequência em tempo real e três níveis de dificuldade da CPU. A `v0.1.1` ajustou as dicas de sequência e usou `npm version patch --no-git-tag-version`. A `v0.2.0` introduziu o Treino em dupla com tela dividida e ocultou as dicas de teclas nas partidas. A `v0.3.0` acrescentou contra-ataques direcionais a partir de sete posturas, chutes no chão e a troca de golpes durante a preparação. O comando `npm version minor --no-git-tag-version` atualizou a versão e o arquivo `package-lock.json`.
 
-A `v0.4.0` trouxe a seleção de idioma na tela inicial e no README. O jogo e a documentação estão disponíveis em inglês, português do Brasil e chinês simplificado, com o inglês como idioma padrão.
+A `v0.4.0` trouxe a seleção de idioma na tela inicial e no README. O jogo e a documentação estão disponíveis em inglês, português do Brasil e chinês simplificado, com o inglês como idioma padrão. A `v0.5.0` traz câmeras em terceira pessoa nas lutas e tela dividida na Luta em dupla.
 
 Depois dos testes, compile novamente e faça o commit do código-fonte e de `docs/` juntos na branch `main`. O GitHub Pages publica o conteúdo da pasta `/docs` da `main`. Crie uma versão no GitHub Releases com a tag `vX.Y.Z` correspondente e anexe o HTML offline gerado nessa compilação.
 
