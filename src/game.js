@@ -2,9 +2,10 @@ import { createMatch, step, automatic, commandFor, defense, canSign, MOVES } fro
 import { signatures } from './signatures.js'
 import { supers, superWindow } from './supers.js'
 import { superStrike } from './finishers.js'
+import { labelControl, language, translate as t } from './i18n.js'
 import { showSignatures } from './guide.js'
 import { showDecisions } from './decision.js'
-import { moveNames, moveLabel, signatureKeys, titles } from './moves.js'
+import { moveLabel, moveTitle, signatureKeys } from './moves.js'
 import { stage } from './stage.js'
 import { keys, pressKey, readInput } from './input.js'
 import { roster, columns, nextChoice } from './roster.js'
@@ -32,11 +33,13 @@ music.volume=.44
 let game, partner, world, panel='', prior='', selection=0, bank=0, last=0
 const views=['effects','effects2'].map(id=>({fx:el(id).getContext('2d'),bursts:[],flashes:[0,0],shake:0,applause:0}))
 const labs=[...document.querySelectorAll('#duo-tools [data-player]')].map(node=>({
-  stats:node.querySelectorAll('strong'), toggle:node.querySelector('span'), buttons:node.querySelectorAll('button')
+  stats:node.querySelectorAll('strong'), toggle:node.querySelector('button span'), buttons:node.querySelectorAll('button')
 }))
 const scores=['lastDamage','comboDamage','best']
 const choices=[0,1]
 const name=i=>roster[choices[i]].name.toUpperCase()
+const roundLabel=round=>language==='zh-CN'?'第 '+round+' 回合':t('回合')+' '+round
+const winnerLabel=i=>name(i)+' '+t('胜利')
 const selecting=()=>game?.phase==='select'
 const split=()=>game?.mode==='duo' || !!partner
 const practice=()=>!!game?.training || split()
@@ -89,14 +92,14 @@ function menu(next='') {
   if(game && !el('options').hidden) {
     const over=panel==='over'
     const [a,b]=game.players
-    el('options').querySelector('h2').textContent=over ? name(game.winner)+' WINS!' : '暂停'
+    el('options').querySelector('h2').textContent=over ? winnerLabel(game.winner) : t('暂停')
     el('options').querySelector('p').textContent=over ? name(0)+'　'+a.wins+'  :  '+b.wins+'　'+name(1) :
-      split() ? '双人练习室　·　'+name(0)+'　/　'+name(1) :
-      practice() ? '练习室　·　'+name(0) :
-      '第 '+game.round+' 回合　·　'+(game.mode==='cpu'?'人机对战':'双人对战')
+      split() ? t('双人练习室')+' · '+name(0)+'　/　'+name(1) :
+      practice() ? t('练习室')+' · '+name(0) :
+      roundLabel(game.round)+' · '+t(game.mode==='cpu'?'人机对战':'双人对战')
     el('resume').hidden=over
-    el('resume').textContent=practice()?'继续练习':'继续对战'
-    el('rematch').textContent=over?'再来一局':split()?'重置双方练习':practice()?'重置练习':'重新对战'
+    el('resume').textContent=t(practice()?'继续练习':'继续对战')
+    el('rematch').textContent=t(over?'再来一局':split()?'重置双方练习':practice()?'重置练习':'重新对战')
     ;(over ? el('rematch') : el('resume')).focus({preventScroll:true})
   } else if(panel==='commands') el('back').focus({preventScroll:true})
   else document.activeElement.blur()
@@ -111,10 +114,10 @@ function setDummy() {
   const active=game.mode==='drill'
   const index=active ? (choices[0]===1?0:1) : -1
   el('fight').classList.toggle('drill',active)
-  el('dummy').querySelector('span').textContent=active?'换静止假人':'让假人出招'
-  el('practice-info').querySelector('strong').textContent=active?'主动出招 · 练习反击':'静止假人 · 自由连招'
-  el('practice-info').querySelector('span').textContent=active?'看清来腿，顺势闪避后接特技':'闪避后可直接接特技'
-  picks[1].querySelector('span').textContent=sides[1].name.textContent=active?'训练假人':'DUMMY'
+  el('dummy').querySelector('span').textContent=t(active?'换静止假人':'让假人出招')
+  el('practice-info').querySelector('strong').textContent=t(active?'主动出招 · 练习反击':'静止假人 · 自由连招')
+  el('practice-info').querySelector('span').textContent=t(active?'看清来腿，顺势闪避后接特技':'闪避后可直接接特技')
+  picks[1].querySelector('span').textContent=sides[1].name.textContent=t(active?'训练假人':'假人').toUpperCase()
   picks[1].style.setProperty('--accent','var(--yellow)')
   sides[1].node.style.setProperty('--portrait','url('+(active?world.portraits[index]:world.dummyPortrait)+')')
   world.setFighters([choices[0],index])
@@ -134,10 +137,10 @@ function setChoice(i,index) {
     node.textContent=level
     node.style.setProperty('--level',level)
   })
-  profile.querySelector('strong').textContent=move.title
-  const from=move.trigger==='armada'?'向右闪':moveNames[move.from]
-  profile.querySelector('span').textContent=from+' → '+moveNames[move.to]
-  profile.querySelector('em').textContent=move.condition
+  profile.querySelector('strong').textContent=t(move.title)
+  const from=move.trigger==='armada'?t('向右闪'):moveLabel(move.from)
+  profile.querySelector('div:last-of-type span').textContent=from+' → '+moveLabel(move.to)
+  profile.querySelector('em').textContent=t(move.condition)
   profile.querySelector('small').textContent=practice()?signatureKeys(move,i):''
   picks[i].querySelector('span').textContent=choice.name
   picks[i].querySelector('.faces').dataset.position=(index+1)+' / '+roster.length
@@ -172,9 +175,9 @@ function selectFighters(mode) {
   el('fight').className=game.training?'training':mode
   chooseVenue(venue)
   el('select').classList.toggle('training',!!game.training)
-  el('select').querySelector('h2').textContent=split()?'双人练习室 · 各练各的假人':practice()?'单人练习室 · 选择角色和场地':'选择角色和场地'
+  el('select').querySelector('h2').textContent=t(split()?'双人练习室 · 各练各的假人':practice()?'单人练习室 · 选择角色和场地':'选择角色和场地')
   el('versus').textContent=split()?'DUO':'VS'
-  el('battle').querySelector('span').textContent=practice()?'练习':'开战'
+  el('battle').querySelector('span').textContent=t(practice()?'练习':'开战')
   if(!userTrack) selectTrack(practice()?1:0)
   game.players.forEach((f,i)=>{
     f.x=-1.45*f.face
@@ -204,7 +207,7 @@ function startLane(i,mode) {
   clearView(view)
   inputs[i].length=0
   keys[i].forEach(key=>held.delete(key))
-  labs[i].toggle.textContent=mode==='drill'?'换静止假人':'让假人出招'
+  labs[i].toggle.textContent=t(mode==='drill'?'换静止假人':'让假人出招')
 }
 function changeLane(i,toggle) {
   const {mode}=i?partner:game
@@ -240,9 +243,9 @@ function home() {
   game=partner=null
   menu()
 }
-const moveIndex=[...document.querySelectorAll('#commands [data-view]')]
+const moveIndex=()=>[...document.querySelectorAll('#commands [data-view]')]
 function showMove(action) {
-  for(const link of moveIndex) {
+  for(const link of moveIndex()) {
     if(link.dataset.view===action) link.setAttribute('aria-current','true')
     else link.removeAttribute('aria-current')
   }
@@ -267,6 +270,11 @@ function guide() {
   showMove(players.find(f=>MOVES[f.action])?.action || 'ginga')
 }
 
+for(const button of document.querySelectorAll('#languages button')) {
+  button.title=button.textContent
+  button.setAttribute('aria-label',button.title)
+  button.textContent=button.dataset.short
+}
 modes.forEach((b,i)=>{
   b.onpointerenter=b.onfocus=()=>choose(i)
   b.onclick=()=>selectFighters(b.dataset.mode)
@@ -305,10 +313,9 @@ el('sound').onclick=()=>{
   music.muted=!music.muted
   cheer.muted=music.muted
   if(music.muted) resetCheer()
-  const label=music.muted?'开启声音':'静音'
+  el('sound').dataset.label=music.muted?'开启声音':'静音'
   el('sound').classList.toggle('muted',music.muted)
-  el('sound').title=label+' · M'
-  el('sound').setAttribute('aria-label',label)
+  labelControl(el('sound'))
   el('sound').blur()
   playMusic()
 }
@@ -336,9 +343,10 @@ window.addEventListener('keydown',e=>{
   if(panel) {
     if(panel==='commands' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) {
       e.preventDefault()
-      const index=moveIndex.findIndex(link=>link.hasAttribute('aria-current'))
+      const links=moveIndex()
+      const index=links.findIndex(link=>link.hasAttribute('aria-current'))
       const delta={ArrowUp:-2,ArrowDown:2,ArrowLeft:-1,ArrowRight:1}[k]
-      showMove(moveIndex[(index+delta+moveIndex.length)%moveIndex.length].dataset.view)
+      showMove(links[(index+delta+links.length)%links.length].dataset.view)
       return
     }
     if(['ArrowDown','ArrowUp'].includes(k)) {
@@ -421,32 +429,32 @@ function label(node,value) {
 function hint(p,i,match) {
   if(match.student!==i) return ''
   if(p.action==='super') {
-    if(p.grabbed) return '抓取成功'
-    if(p.superMove.kind==='bait') return p.countered?'反击':'等来招'
-    return p.contact==='evade'?'被闪过':'大招'
+    if(p.grabbed) return t('抓取成功')
+    if(p.superMove.kind==='bait') return t(p.countered?'反击':'等来招')
+    return t(p.contact==='evade'?'被闪过':'大招')
   }
   const route=supers[p.profile.name]
   if(p.duration && p.routeStep && !p.pending.length) {
     const next=route.keys[i].split(' › ')[p.routeStep]
     const target=route.route[p.routeStep]
-    if(target) return route.name+'　'+next+' '+(target==='feint'?'假收':moveLabel(target))
+    if(target) return t(route.name)+'　'+next+' '+(target==='feint'?t('假收'):moveLabel(target))
     const frame=p.feint?p.retract:p.frame
-    if(frame<route.window) return '准备　'+next+' '+route.name
+    if(frame<route.window) return t('准备')+' '+next+' '+t(route.name)
   }
-  if(p.feint) return '收膝'
-  if(automatic[p.action] && !p.pending.length) return '自动　'+moveLabel(automatic[p.action].move)
+  if(p.feint) return t('收膝')
+  if(automatic[p.action] && !p.pending.length) return t('自动')+' '+moveLabel(automatic[p.action].move)
   const enemy=match.players[1-i], attack=enemy.superMove?superStrike(enemy):MOVES[enemy.action]
   if(enemy.action==='super' && !p.duration && !enemy.contact) {
-    if(enemy.superMove.kind==='bait' && !enemy.countered) return '等诱招结束'
-    if(attack?.kind==='throw' && enemy.frame<=attack.start) return '后退或蹲闪　'+(i?'K':'G')
-    if(attack?.kind==='tip') return '贴近或绕步'
+    if(enemy.superMove.kind==='bait' && !enemy.countered) return t('等诱招结束')
+    if(attack?.kind==='throw' && enemy.frame<=attack.start) return t('后退或蹲闪')+' '+(i?'K':'G')
+    if(attack?.kind==='tip') return t('贴近或绕步')
   }
   if(!attack?.damage || enemy.feint || enemy.contact || enemy.frame>attack.end || p.duration) return ''
   const {dir,depth,button}=defense(attack)
   const arrows=i?['←','→','↑','↓']:['A','D','W','S']
   const key=dir ? arrows[dir<0?0:1] : depth ? arrows[depth<0?2:3] : ''
   const response=button==='trick' ? (i?'L':'H') : (i?'K':'G')
-  return '闪避　'+(key?key+'+':'')+response+' '+moveLabel(commandFor(p,{dir,depth,button}))
+  return t('闪避')+' '+(key?key+'+':'')+response+' '+moveLabel(commandFor(p,{dir,depth,button}))
 }
 function display() {
   const {phase,ticks,winner,round,seconds}=game
@@ -456,7 +464,7 @@ function display() {
     for(const id of scores) label(el(id),String(game.training[id]))
   } else {
     label(el('seconds'),String(seconds).padStart(2,'0'))
-    label(el('round'),'ROUND '+round)
+    label(el('round'),roundLabel(round).toUpperCase())
   }
   sides.forEach((side,i)=>{
     const match=i && partner?partner:game
@@ -466,24 +474,24 @@ function display() {
     const ready=match.student===i && canSign(p)
     if(!match.training || match.student===i) {
       side.energy.style.transform='scaleX('+p.stamina/p.maxStamina+')'
-      label(side.amount,'耐力 '+Math.floor(p.stamina)+' / '+p.maxStamina)
-      label(side.signature,p.profile.title)
+      label(side.amount,t('耐力')+' '+Math.floor(p.stamina)+' / '+p.maxStamina)
+      label(side.signature,t(p.profile.title))
     }
     const lastBeat=match.student===i && superWindow(p)
     side.node.classList.toggle('ready',ready)
     side.node.classList.toggle('last-beat',lastBeat)
     side.node.classList.toggle('special',!!p.signature || p.action==='super')
-    label(side.move,p.action==='super'?p.superMove.name:p.action==='caught'?'被抓取':p.feint?'假动作':titles[p.action] || '')
+    label(side.move,p.action==='super'?t(p.superMove.name):p.action==='caught'?t('被抓取'):p.feint?t('假动作'):moveTitle(p.action))
     label(side.next,phase==='fight'?hint(p,i,match):'')
     side.wins.forEach((dot,j)=>dot.classList.toggle('won',j<p.wins))
-    label(side.combo,p.combo>1 && phase==='fight'?p.combo+' HITS!':'')
+    label(side.combo,p.combo>1 && phase==='fight'?p.combo+' '+t('连击'):'')
   })
   let title=''
-  if(phase==='intro' && ticks<86) title='ROUND '+round
-  if(!game.training && phase==='fight' && ticks<23) title='FIGHT!'
+  if(phase==='intro' && ticks<86) title=roundLabel(round).toUpperCase()
+  if(!game.training && phase==='fight' && ticks<23) title=t('开始')
   el('fight').classList.toggle('result',phase==='finish' || phase==='over')
   if(phase==='finish') {
-    title=winner===null?'DRAW':ticks<21?(seconds?'K.O.!':'TIME!'):name(winner)+' WINS!'
+    title=winner===null?t('平局'):ticks<21?(seconds?'K.O.!':t('时间到')):winnerLabel(winner)
   }
   label(el('call'),title)
   showDecisions(game,partner)
@@ -542,6 +550,5 @@ try {
   requestAnimationFrame(frame)
 } catch(e) {
   el('error').hidden=false
-  el('error').textContent='无法初始化 3D 场景，请使用支持 WebGL 2 的浏览器并开启硬件加速。'
   console.error(e)
 }

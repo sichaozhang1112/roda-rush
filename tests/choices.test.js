@@ -5,6 +5,9 @@ import { choicesFor, respondingTo } from '../src/choices.js'
 import { keys, pressKey, readInput } from '../src/input.js'
 import { moveLabel } from '../src/moves.js'
 import { supers, superWindow } from '../src/supers.js'
+import { setLanguage } from '../src/i18n.js'
+
+setLanguage('zh-CN')
 
 function run(m, ticks, inputs) {
   for (let t = 0; t < ticks; t++) step(m, inputs)

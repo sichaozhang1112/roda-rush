@@ -1,3 +1,4 @@
+import { translate as t } from './i18n.js'
 import { MOVES, attackWindow, opening } from './combat.js'
 import { superStrike } from './finishers.js'
 import { grapplePose } from './grapples.js'
@@ -77,7 +78,7 @@ function cue(c,project,game,p,i) {
     c.fillStyle='#120f1ce0'
     c.fillRect(-43,-19,86,38)
     c.fillStyle='#ffdd3f'
-    c.fillText('破绽',0,1)
+    c.fillText(t('破绽'),0,1,76)
     c.restore()
     return
   }
@@ -92,9 +93,9 @@ function cue(c,project,game,p,i) {
     c.fillStyle=active?'#ffdd3f':'#120f1c'
     c.fillRect(-100,-26,200,52)
     c.fillStyle=active?'#120f1c':'#fff6d8'
-    const label=move.kind==='throw'?'抓投':'诱招'
-    const response=move.kind==='throw'?'蹲闪':move.height==='high'?'等高踢':'等中踢'
-    c.fillText(game.training?label+' · '+response:label,0,0)
+    const label=t(move.kind==='throw'?'抓投':'诱招')
+    const response=t(move.kind==='throw'?'蹲闪':move.height==='high'?'等高踢':'等中踢')
+    c.fillText(game.training?label+' · '+response:label,0,0,184)
     c.fillStyle=accent
     c.fillRect(-100,20,200*progress,6)
     c.restore()
@@ -103,7 +104,7 @@ function cue(c,project,game,p,i) {
   c.fillStyle=active?'#ffdd3f':'#120f1c'
   c.fillRect(-84,-26,168,52)
   c.fillStyle=active?'#120f1c':'#fff6d8'
-  c.fillText({high:'高段',mid:'中段',low:'低段'}[move.height],-42,0)
+  c.fillText(t({high:'高段',mid:'中段',low:'低段'}[move.height]),-42,0,74)
   c.fillStyle=active?'#120f1c':accent
   const dir=move.sweep||1
   c.fillRect(-84*dir,20,168*progress*dir,6)
@@ -112,7 +113,7 @@ function cue(c,project,game,p,i) {
     c.translate(39,-2)
     c.scale(dir,1)
   } else {
-    if(game.training) c.fillText('蹲',52,0)
+    if(game.training) c.fillText(t('蹲闪'),52,0,54)
     c.translate(game.training?13:39,-2)
     c.rotate(Math.PI/2)
     c.scale(.55,.8)

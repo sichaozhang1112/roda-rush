@@ -6,9 +6,24 @@ import { commandKeys, moveNames } from '../src/moves.js'
 import { signatures } from '../src/signatures.js'
 import { supers } from '../src/supers.js'
 
-const html = renderGuide()
+const html = renderGuide('zh-CN')
 const chapters = [...html.matchAll(/<div class="chapter"[^>]*data-source="(\w+)".*?(?=<div class="chapter"|$)/gs)]
 const keys = row => [...row.matchAll(/<kbd>(.*?)<\/kbd>/g)].map(([, key]) => key)
+
+test('English is the default guide and each translation preserves routes, inputs and fighter restrictions', () => {
+  assert.equal(renderGuide(), renderGuide('en'))
+  const controls = page => page.match(/data-(?:view|source|next|command)="\w+"|class="(?:variant|super-card)" data-fighter="[^"]+" hidden|<kbd[^>]*>.*?<\/kbd>/g)
+  for (const [lang, title, height, superName] of [
+    ['en','Movement and defense','High →','Flying Armbar'],
+    ['pt-BR','Movimento e defesa','Alto →','Chave de braço voadora'],
+  ]) {
+    const page = renderGuide(lang)
+    assert.ok(!/\p{Script=Han}|undefined/u.test(page), lang)
+    for (const text of [title, height, superName]) assert.ok(page.includes(text), text)
+    assert.deepEqual(controls(page), controls(html), lang)
+    assert.ok(!page.includes('<h3>Ginga <span>Ginga</span>'), lang)
+  }
+})
 
 test('each posture has one destination, including moves reached only through other moves', () => {
   const moves = ['ginga', ...Object.keys(MOVES)].sort()

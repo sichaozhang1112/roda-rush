@@ -26,6 +26,8 @@
 .branches,.variants,.basics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.1em}
 .branch,.basics>div,.variant>div{display:flex;align-items:center;gap:.42em;padding:.43em .45em;white-space:nowrap}
 .branch,.basics>div,.variant{border-bottom:1px solid var(--rule)}
+.move-guide .branch span,.basics a{white-space:normal}
+.move-guide kbd,.move-guide .auto,.branch small{flex-shrink:0}
 .branch:hover,.branch:focus-visible{background:var(--lit)}
 .branch small{color:var(--muted);font-weight:700}
 .move-guide kbd{display:inline-block;min-width:2.05em;padding:.12em .28em;text-align:center;border:1px solid;border-radius:.23em;font:bold .95em/1.15 Arial;box-shadow:none}

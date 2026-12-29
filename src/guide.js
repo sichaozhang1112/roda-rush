@@ -1,3 +1,6 @@
+import { renderGuide } from '../scripts/guide.js'
+import { initLanguages, translate } from './i18n.js'
+
 // The guide is shared by the game and the standalone sheet. Never reveal
 // another fighter's condition or the other player's chord by default.
 export function showSignatures(players) {
@@ -32,6 +35,15 @@ export function showSignatures(players) {
 }
 
 const selectors = [...document.querySelectorAll('.guide-players select')]
+
+initLanguages(lang => {
+  document.querySelector('.move-guide').outerHTML = renderGuide(lang)
+  if (selectors.length) {
+    document.title = 'Roda Rush · '+translate('双人招式表')
+    showSignatures(selectors.map(s=>s.value))
+  }
+})
+
 for (const select of selectors) {
   select.onchange = () => {
     showSignatures(selectors.map(s=>s.value))

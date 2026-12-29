@@ -1,3 +1,5 @@
+import { language, translate } from './i18n.js'
+
 export const titles = {
   idle:'Ginga',walk:'Ginga',frente:'Meia Lua de Frente',martelo:'Martelo',queixada:'Queixada',
   armada:'Armada',compasso:'Meia Lua de Compasso',parafuso:'Parafuso',cocorinha:'Cocorinha',
@@ -19,9 +21,28 @@ export const moveNames = {
   chuteChao:'地面侧踢', cortaCapim:'割草扫腿', escorpiao:'蝎式反踢',
 }
 
-export const moveLabel = key => key === 'rins' ? '肾跌 QDR' : key === 'role' ? '转身 Rolê' : moveNames[key]
-const heights = { high:'高', mid:'中', low:'低' }
-export const moveArc = move => move.damage ? heights[move.height]+' '+['←','↓','→'][move.sweep+1] : ''
+// Longer names are written out in the chapter heading and the live move banner.
+const shortNames = {
+  ginga:'Ginga', frente:'M. L. de Frente', compasso:'Compasso', presa:'M. L. Presa',
+  lateral:'Lateral', tras:'Para trás', baixa:'Baixa', rins:'QDR', ponte:'Ponte', leao:'Leão',
+  passando:'M. Passando', rasteiraCostas:'Rast. de Costas',
+}
+export function moveTitle(key) {
+  const title = titles[key] || ''
+  return language==='zh-CN' ? title : title.split(' · ')[0]
+}
+
+export function moveLabel(key, lang = language) {
+  if (lang !== 'zh-CN') return shortNames[key] || titles[key]
+  return key === 'rins' ? '肾跌 QDR' : key === 'role' ? '转身 Rolê' : moveNames[key]
+}
+
+const heights = { high:'高段', mid:'中段', low:'低段' }
+export function moveArc(move, lang = language) {
+  if (!move.damage) return ''
+  const height = heights[move.height]
+  return (lang==='zh-CN' ? height[0] : translate(height,lang))+' '+['←','↓','→'][move.sweep+1]
+}
 
 // These are command names. Their destinations depend on the current posture.
 export const commandKeys = {

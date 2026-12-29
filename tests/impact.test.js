@@ -44,7 +44,7 @@ test('either drill displays only the trainer opening and clamps it to that half 
     for (const f of game.players) f.ginga = 0
     const c = canvas(800)
     drawEffects(c, { project: x => [2000*x, 200] }, game, 0, [])
-    assert.deepEqual(c.texts, ['破绽'])
+    assert.deepEqual(c.texts, ['OPEN'])
     assert.deepEqual(c.positions, [[student ? 110 : 690, 200]])
   }
 })
@@ -65,7 +65,7 @@ test('matches show attacks and directions while drills retain the response instr
     actor.superMove = null
     actor.action = 'au'
     drawEffects(c, world, game, 0, [])
-    assert.deepEqual(c.texts, practice ? ['抓投 · 蹲闪', '诱招 · 等高踢', '中段', '蹲'] : ['抓投', '诱招', '中段'])
+    assert.deepEqual(c.texts, practice ? ['Grab · Duck', 'Bait · High kicks', 'Mid', 'Duck'] : ['Grab', 'Bait', 'Mid'])
     assert.deepEqual(c.rotations, [Math.PI/2], 'the downward cue survives even without the text')
     assert.deepEqual(c.cleared, [0, 0, c.canvas.width, 900])
     assert.equal(c.positions[0][0], c.canvas.width - 110)

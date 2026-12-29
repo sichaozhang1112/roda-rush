@@ -1,12 +1,17 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8">
-<title>Roda Rush · 双人招式表</title>
+<html lang="en"><meta charset="utf-8">
+<title>Roda Rush · Two-player move list</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#17142c;color:#1c1732;font:15px/1.4 system-ui,"PingFang SC",sans-serif;--accent:#fdd256;--ink:#17142c;--shade:#ece6da;--rule:#dad4ca;--lit:#28233b;--muted:#615970;--one:#00655f;--two:#ac341b}
 main{max-width:1350px;margin:auto;background:#fff9e9;padding:22px 32px;border-top:8px solid #ffba29}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#languages{display:flex;background:var(--ink);padding:3px;gap:2px;font-size:clamp(12px,3.4vw,15px)}
+#languages button{border:0;background:none;color:#fff9e9;padding:.45em .68em;font:inherit;font-weight:700;cursor:pointer}
+#languages button:hover{color:var(--accent)}
+#languages button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+header{margin-bottom:1em}
 h1{margin:0;font:900 24px system-ui}
 h1 em{font:italic 36px Impact,sans-serif;margin-right:18px}
 footer{border-top:2px solid;padding-top:1em;font-size:14px}
@@ -36,17 +41,18 @@ footer a{color:inherit}
 @page{size:A4 portrait;margin:10mm}
 @media print{
  body{background:white;font-size:10px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- main{padding:0;border:0}.move-index,h3 .demo,.guide-players{display:none}.move-guide{display:block}
+ main{padding:0;border:0}.move-index,h3 .demo,.guide-players,#languages{display:none}.move-guide{display:block}
  .chapter{margin-bottom:1.3em}.branch{padding:.28em}
 }
 </style>
 <main>
-<header><h1><em>RODA RUSH</em>双人招式表</h1><b>踢击 F / J　　闪避 G / K　　特技 H / L</b></header>
-<p>选当前动作查看派生，点下一招继续查。黄色「自动」无需按键，按所列键可提早衔接。＋ 同时按　› 依次按　/ 二选一。</p>
+<header><h1><em>RODA RUSH</em><span data-text="双人招式表"></span></h1>{{languages}}</header>
+<b><span data-text="踢击 F / J　闪避 G / K　特技 H / L"></span></b>
+<p><span data-text="选当前动作查派生，点下一招继续查"></span>　<span data-text="＋ 同时按　› 依次按　/ 二选一"></span><br><span data-text="「自动」无需按键，按所列键可提前衔接。其余动作停手后回到 Ginga。"></span></p>
 <div class="guide-players">
-  <label>1P 使用角色 <select><option value="">仅公共动作</option>{{players}}</select></label>
-  <label>2P 使用角色 <select><option value="">仅公共动作</option>{{players}}</select></label>
+  <label>1P <span data-text="使用角色"></span> <select><option value="" data-text="仅公共动作"></option>{{players}}</select></label>
+  <label>2P <span data-text="使用角色"></span> <select><option value="" data-text="仅公共动作"></option>{{players}}</select></label>
 </div>
 {{commands}}
-<footer><span>练习室 · 1P 按 T 切换假人，R 重置。分屏时 2P 按 I 切换假人，O 重置。N 切换配乐，M 静音。</span><a href="https://www.capoeirahub.cn/#actions">Capoeira Hub 动作库 ↗</a></footer>
+<footer><span data-text="练习室 · 1P 按 T 切换假人，R 重置。分屏时 2P 按 I 切换假人，O 重置。N 切换配乐，M 静音。"></span><a href="https://www.capoeirahub.cn/#actions"><span data-text="Capoeira Hub 动作库"></span> ↗</a></footer>
 </main><script>{{guideScript}}</script></html>

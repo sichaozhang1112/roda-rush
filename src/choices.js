@@ -1,3 +1,4 @@
+import { translate as t } from './i18n.js'
 import { automatic, cancellations, canFeint, canSign, commandFor, defense, followups, MOVES, moveSpec } from './combat.js'
 import { commandKeys, moveArc, moveLabel, signatureKeys } from './moves.js'
 import { supers, superWindow, superInput } from './supers.js'
@@ -39,7 +40,7 @@ export function choicesFor(f, i, enemy) {
     const target = available[command]
     if (!target) continue
     if (target === 'feint' || (command === 'cocorinha' && canFeint(f))) {
-      options.push({ command:'feint', target:'feint', key:commandKeys.cocorinha[i], name:'假收', arc:'', auto:false, changing })
+      options.push({ command:'feint', target:'feint', key:commandKeys.cocorinha[i], name:t('假收'), arc:'', auto:false, changing })
       continue
     }
     if (command === 'martelo' && f.roll && commandFor(f,{button:'kick',dir:f.face}) !== command) continue
@@ -81,11 +82,11 @@ export function choicesFor(f, i, enemy) {
     }
   }
   if (finale) {
-    first.push({ command:'super', target:'super', key:finale, name:route.name, arc:'末拍', auto:false })
+    first.push({ command:'super', target:'super', key:finale, name:t(route.name), arc:t('末拍'), auto:false })
   }
   if (canSign(f)) {
     const key = signatureKeys(f.profile,i).split(' › ').at(-1)
-    first.push({ command:'signature', target:f.profile.to, key, name:moveLabel(f.profile.to), arc:'招牌', auto:false })
+    first.push({ command:'signature', target:f.profile.to, key, name:moveLabel(f.profile.to), arc:t('招牌'), auto:false })
   }
   // Replacing an attack abandons its route. Only a prescribed retraction
   // continues the sequence during wind-up.
@@ -95,9 +96,9 @@ export function choicesFor(f, i, enemy) {
     const j = options.findIndex(o => o.target === target)
     if (j >= 0) {
       const [next] = options.splice(j,1)
-      first.push({ ...next, key, route:true, arc:next.arc || '接招' })
+      first.push({ ...next, key, route:true, arc:next.arc || t('接招') })
     } else if (target === 'feint' && canFeint(f)) {
-      first.push({ command:'feint', target, key, name:'假收', arc:'接招', auto:false })
+      first.push({ command:'feint', target, key, name:t('假收'), arc:t('接招'), auto:false })
     }
   }
   const result = first.concat(options.filter(o => !first.some(p => p.key === o.key)))
