@@ -4,7 +4,7 @@
 
 [Play online](https://sichaozhang1112.github.io/roda-rush/) · [Two-player Move List](https://sichaozhang1112.github.io/roda-rush/controls.html) · [Download the offline game](https://github.com/sichaozhang1112/roda-rush/releases/latest)
 
-Roda Rush is a 3D capoeira fighting game. Fight the CPU, challenge a friend on the same keyboard, or train solo or in split screen. Use a desktop browser that supports WebGL 2. The offline edition packs the game, models, music and textures into a single HTML file. Download it and open it in your browser.
+Roda Rush is a 3D capoeira fighting game. Fight the CPU, challenge a friend locally, or train solo or in split screen. Use a desktop browser that supports WebGL 2. The offline edition packs the game, models, music and textures into a single HTML file. Download it and open it in your browser.
 
 The game starts in English. On the title screen, choose **EN** (English), **PT-BR** (Brazilian Portuguese) or **中** (Simplified Chinese). Your browser remembers your choice when local storage is available.
 
@@ -12,7 +12,11 @@ The game starts in English. On the title screen, choose **EN** (English), **PT-B
 
 ## Controls
 
-Choose **Solo Battle** to fight the CPU or **Duo Battle** to face a friend on the same keyboard. For practice, choose **Solo Training** or **Duo Training**. On the fighter selection screen, 1P uses A / D to browse fighters and W / S to change rows. 2P uses the arrow keys. You can also click a portrait. Press Enter to start. Rounds last 60 seconds. The first player to win two rounds takes the match. A draw adds another round.
+**Gamepads (v0.8.0)** — Connect a controller, focus the game and press a button on each pad. The browser must report a standard gamepad layout. One pad controls 1P by default. In Duo Battle and Duo Training, use two pads or a pad and the other player’s keyboard keys. Press Y / △ at fighter selection to swap sides. Disconnecting an active pad pauses play.
+
+Use the left stick or D-pad to navigate and move. A / × confirms or kicks, B / ○ goes back or dodges, and X / □ performs a trick. Press kick and trick together for a Signature. At fighter selection, LB / RB (L1 / R1) change stages and Y / △ cycles CPU difficulty in Solo Battle. Menu / Options pauses or resumes.
+
+Choose **Solo Battle** to fight the CPU or **Duo Battle** to face a friend locally. For practice, choose **Solo Training** or **Duo Training**. On the fighter selection screen, 1P uses A / D to browse fighters and W / S to change rows. 2P uses the arrow keys. You can also click a portrait. Press Enter to start. Rounds last 60 seconds. The first player to win two rounds takes the match. A draw adds another round.
 
 **Battle and training** use a third-person camera that follows your fighter from behind and keeps the opponent or dummy in view. Both duo modes split the screen, with 1P on the left and 2P on the right. In Duo Battle you face each other. In Duo Training you each face your own dummy.
 
@@ -139,7 +143,7 @@ The game tracks move sequences and consecutive hits separately. Landing a kick o
 
 ## Training
 
-Choose one fighter for Solo Training. In Duo Training, both players share a keyboard and stage theme. Each player picks a fighter and faces a separate dummy on their half of the screen. Movement, attacks and scoring are independent. There’s no countdown or knockout. The top panel tracks each player’s last hit damage, most recent combo damage and highest hit count.
+Choose one fighter for Solo Training. In Duo Training, both players share a stage theme. Each player picks a fighter and faces a separate dummy on their half of the screen. Movement, attacks and scoring are independent. There’s no countdown or knockout. The top panel tracks each player’s last hit damage, most recent combo damage and highest hit count.
 
 | Action | 1P left or solo | 2P right |
 | --- | --- | --- |

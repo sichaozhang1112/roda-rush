@@ -4,7 +4,7 @@
 
 [Jogar agora](https://sichaozhang1112.github.io/roda-rush/) · [Lista de golpes para dois jogadores](https://sichaozhang1112.github.io/roda-rush/controls.html) · [Baixar a versão offline](https://github.com/sichaozhang1112/roda-rush/releases/latest)
 
-Roda Rush é um jogo de luta de capoeira em 3D. Enfrente a CPU ou outra pessoa no mesmo teclado, treine sozinho ou divida a tela com alguém para treinar em dupla. Use um navegador de computador com suporte a WebGL 2. A versão offline reúne o jogo, os modelos, as músicas e as texturas em um único arquivo HTML. É só baixar e abrir.
+Roda Rush é um jogo de luta de capoeira em 3D. Enfrente a CPU ou outra pessoa no mesmo computador, treine sozinho ou divida a tela com alguém para treinar em dupla. Use um navegador de computador com suporte a WebGL 2. A versão offline reúne o jogo, os modelos, as músicas e as texturas em um único arquivo HTML. É só baixar e abrir.
 
 Na primeira vez, o jogo abre em inglês. Na tela inicial, escolha **EN** (inglês), **PT-BR** (português do Brasil) ou **中** (chinês simplificado). Se o navegador permitir o armazenamento local, o jogo vai lembrar sua escolha.
 
@@ -12,7 +12,11 @@ Na primeira vez, o jogo abre em inglês. Na tela inicial, escolha **EN** (inglê
 
 ## Controles
 
-No menu principal, escolha **Luta solo** para enfrentar a CPU ou **Luta em dupla** para enfrentar outro jogador no mesmo teclado. Para praticar, escolha **Treino solo** ou **Treino em dupla**. Na seleção de personagens, 1P usa A / D para percorrer a fileira e W / S para mudar de fileira. 2P usa as setas. Também dá para clicar nos retratos. Pressione Enter para começar. Cada rodada dura 60 segundos. Quem ganhar duas rodadas vence a partida. Em caso de empate, há uma rodada extra.
+**Controles de jogo (v0.8.0)** — Conecte os controles, clique no jogo e pressione um botão em cada controle. O navegador precisa reconhecer o mapeamento padrão. Um controle comanda 1P por padrão. Na Luta em dupla e no Treino em dupla, use dois controles ou um controle e as teclas do outro jogador. Pressione Y / △ na seleção de personagens para trocar de lado. Se um controle em uso desconectar, o jogo pausa.
+
+Use o analógico esquerdo ou o direcional para navegar e se mover. A / × confirma ou chuta, B / ○ volta ou esquiva e X / □ faz um truque. Pressione chute e truque juntos para usar o golpe especial do personagem. Na seleção, LB / RB (L1 / R1) mudam o cenário e Y / △ muda a dificuldade na Luta solo. Menu / Options pausa ou retoma o jogo.
+
+No menu principal, escolha **Luta solo** para enfrentar a CPU ou **Luta em dupla** para enfrentar outro jogador no mesmo computador. Para praticar, escolha **Treino solo** ou **Treino em dupla**. Na seleção de personagens, 1P usa A / D para percorrer a fileira e W / S para mudar de fileira. 2P usa as setas. Também dá para clicar nos retratos. Pressione Enter para começar. Cada rodada dura 60 segundos. Quem ganhar duas rodadas vence a partida. Em caso de empate, há uma rodada extra.
 
 **Nas lutas e nos treinos**, a câmera em terceira pessoa acompanha seu personagem por trás e mantém o adversário ou o boneco à vista. Nos dois modos em dupla, a tela se divide ao meio, com 1P à esquerda e 2P à direita. Na Luta em dupla, vocês se enfrentam. No Treino em dupla, cada um enfrenta o próprio boneco.
 
@@ -139,7 +143,7 @@ O jogo conta movimentos em sequência e acertos consecutivos separadamente. Acer
 
 ## Treino
 
-No Treino solo, escolha um personagem. No Treino em dupla, os dois jogadores compartilham o teclado e o cenário, com a tela dividida em duas metades. Cada um escolhe seu personagem e enfrenta seu próprio boneco de treino. Os jogadores se movem, atacam e pontuam de forma independente, sem contagem regressiva nem fim de partida por nocaute. No alto da tela, cada um acompanha o dano do último golpe, o dano do combo mais recente e o maior número de acertos consecutivos.
+No Treino solo, escolha um personagem. No Treino em dupla, os dois jogadores compartilham o cenário, com a tela dividida em duas metades. Cada um escolhe seu personagem e enfrenta seu próprio boneco de treino. Os jogadores se movem, atacam e pontuam de forma independente, sem contagem regressiva nem fim de partida por nocaute. No alto da tela, cada um acompanha o dano do último golpe, o dano do combo mais recente e o maior número de acertos consecutivos.
 
 | Ação | 1P à esquerda ou no Treino solo | 2P à direita |
 | --- | --- | --- |

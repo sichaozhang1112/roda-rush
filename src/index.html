@@ -89,6 +89,7 @@
     <div class="brand">CAPOEIRA <b>HUB</b> <small>v{{version}}</small></div>
     {{languages}}
     {{logo}}
+    <div id="pad-ready" hidden data-text="手柄已连接 · A / × 确认"></div>
     <nav data-label="选择游戏模式">
       <button class="mode selected" data-mode="cpu"><svg><use href="#person"/></svg><span data-text="人机对战"></span><b>PVE</b></button>
       <button class="mode" data-mode="pvp"><svg><use href="#pair"/></svg><span data-text="双人对战"></span><b>PVP</b></button>
@@ -108,7 +109,8 @@
         <div><span></span><em></em></div><small></small>
       </div>
       <div class="faces" data-label="玩家一"></div>
-      <p><kbd>A</kbd> <kbd>D</kbd> <span data-text="选择"></span>　<kbd>W</kbd> <kbd>S</kbd> <span data-text="换行"></span></p>
+      <p class="keyboard"><kbd>A</kbd> <kbd>D</kbd> <span data-text="选择"></span>　<kbd>W</kbd> <kbd>S</kbd> <span data-text="换行"></span></p>
+      <p class="pad"><span data-text="手柄"></span> <b></b><span class="swap" data-text="　Y/△ 换边"></span><br><span data-text="A/× 踢　B/○ 闪　X/□ 特技"></span></p>
     </div>
     <div class="pick opponent">
       <h3 class="fighter-name"><b>CPU</b> <span></span></h3>
@@ -117,7 +119,8 @@
         <div><span></span><em></em></div><small></small>
       </div>
       <div class="faces" data-label="对手"></div>
-      <p><kbd>←</kbd> <kbd>→</kbd> <span data-text="选择"></span>　<kbd>↑</kbd> <kbd>↓</kbd> <span data-text="换行"></span></p>
+      <p class="keyboard"><kbd>←</kbd> <kbd>→</kbd> <span data-text="选择"></span>　<kbd>↑</kbd> <kbd>↓</kbd> <span data-text="换行"></span></p>
+      <p class="pad"><span data-text="手柄"></span> <b></b><span class="swap" data-text="　Y/△ 换边"></span><br><span data-text="A/× 踢　B/○ 闪　X/□ 特技"></span></p>
       <div id="practice-info">
         <strong></strong>
         <span></span>

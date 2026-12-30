@@ -241,6 +241,10 @@ kbd{display:inline-grid;place-items:center;padding:.18em .4em;border:.094cqw sol
 .faces button[aria-pressed=true]{scale:1.14;outline:.27cqw solid var(--accent);filter:none;z-index:1}
 .pick p{position:absolute;bottom:.8cqw;font-size:.99cqw;margin:0}
 .pick.opponent p{right:0}
+#pad-ready{position:absolute;bottom:1.4cqw;left:2cqw;background:var(--black);padding:.55cqw .9cqw;font:bold 1cqw Arial;color:var(--teal)}
+.pick:not(.has-pad) .pad,.pick.has-pad .keyboard{display:none}
+.pick .pad{bottom:.48cqw;color:var(--teal);font-size:.87cqw;line-height:1.4;font-weight:bold;white-space:nowrap}
+#options .action:focus{background:var(--yellow);color:var(--black)}
 #difficulty{display:none;position:absolute;left:50%;translate:-50% 0;bottom:16.5cqw;width:26.2cqw;grid-template-columns:repeat(3,1fr);gap:.52cqw .4cqw;padding:.68cqw .8cqw;background:#100e1bf2;white-space:nowrap}
 #fight.cpu ~ #select #difficulty{display:grid}
 #difficulty b{grid-column:1/-1;text-align:left;color:var(--yellow);font-size:1.18cqw}
@@ -273,6 +277,7 @@ html:not(:lang(zh)) #difficulty{width:30cqw}
 html:not(:lang(zh)) #difficulty button>span{font-size:1.22cqw}
 html:not(:lang(zh)) #venues button{font-size:.98cqw}
 html:lang(pt) #venues button:before{width:3cqw}
+html:lang(pt) .pick .pad{font-size:.78cqw}
 html:lang(pt) .pick p{font-size:.92cqw;letter-spacing:0}
 html:not(:lang(zh)) .profile div:last-of-type{grid-column:1/-1}
 html:not(:lang(zh)) .profile small:not(:empty){grid-column:1/-1;justify-self:start}

@@ -9,6 +9,7 @@ import { showDecisions } from './decision.js'
 import { defenseKey, moveLabel, moveTitle, signatureKeys } from './moves.js'
 import { stage } from './stage.js'
 import { keys, pressKey, readInput } from './input.js'
+import { pollPads, playPad } from './gamepad.js'
 import { roster, columns, nextChoice } from './roster.js'
 import { impact, drawEffects, sound } from './impact.js'
 
@@ -20,6 +21,7 @@ const sides = [...document.querySelectorAll('.side')].map(side => ({
   move:side.querySelector('.technique strong'), next:side.querySelector('.technique small'),
   wins:side.querySelectorAll('.wins i'), combo:side.querySelector('.combo')
 }))
+const pads=[null,null], manual=new Set()
 const held=new Set(), inputs=[[],[]]
 const modes=[...document.querySelectorAll('.mode')]
 const venues=[...document.querySelectorAll('#venues button')]
@@ -81,6 +83,7 @@ function selectTrack(index) {
   el('track').querySelector('span').textContent=tracks[index].dataset.title
 }
 function menu(next='') {
+  manual.clear()
   held.clear()
   inputs.forEach(q=>q.length=0)
   panel=next
@@ -233,7 +236,7 @@ function startLane(i,mode,picker,count=0) {
   }
   clearView(views[i])
   inputs[i].length=0
-  keys[i].forEach(key=>held.delete(key))
+  keys[i].forEach(key=>{held.delete(key);manual.delete(key)})
   picker.options[0].text=t(sequence?'自由练习':'连招练习')
 }
 function changeLane(i,toggle) {
@@ -373,8 +376,28 @@ el('full').onclick=async()=>{
   else await document.documentElement.requestFullscreen()
 }
 
+function navigatePanel(k) {
+  if(panel==='commands' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) {
+    const links=moveIndex()
+    const index=links.findIndex(link=>link.hasAttribute('aria-current'))
+    const delta={ArrowUp:-2,ArrowDown:2,ArrowLeft:-1,ArrowRight:1}[k]
+    showMove(links[(index+delta+links.length)%links.length].dataset.view)
+    return true
+  }
+  if(['ArrowDown','ArrowUp'].includes(k)) {
+    const entries=[...el('overlay').querySelectorAll('button')].filter(b=>b.offsetWidth)
+    const delta=k==='ArrowDown'?1:-1
+    entries[(entries.indexOf(document.activeElement)+delta+entries.length)%entries.length].focus()
+    return true
+  }
+}
 function press(code) {
+  manual.add(code)
   pressKey(code,held,inputs)
+}
+function release(code) {
+  manual.delete(code)
+  held.delete(code)
 }
 window.addEventListener('keydown',e=>{
   const k=e.code
@@ -388,20 +411,7 @@ window.addEventListener('keydown',e=>{
     return
   }
   if(panel) {
-    if(panel==='commands' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) {
-      e.preventDefault()
-      const links=moveIndex()
-      const index=links.findIndex(link=>link.hasAttribute('aria-current'))
-      const delta={ArrowUp:-2,ArrowDown:2,ArrowLeft:-1,ArrowRight:1}[k]
-      showMove(links[(index+delta+links.length)%links.length].dataset.view)
-      return
-    }
-    if(['ArrowDown','ArrowUp'].includes(k)) {
-      const entries=[...el('overlay').querySelectorAll('button')].filter(b=>b.offsetWidth)
-      const delta=k==='ArrowDown'?1:-1
-      entries[(entries.indexOf(document.activeElement)+delta+entries.length)%entries.length].focus()
-      e.preventDefault()
-    }
+    if(navigatePanel(k)) e.preventDefault()
     return
   }
   if(!game) {
@@ -463,7 +473,7 @@ window.addEventListener('keydown',e=>{
     if(!e.repeat) press(k)
   }
 })
-window.addEventListener('keyup',e=>held.delete(e.code))
+window.addEventListener('keyup',e=>release(e.code))
 function loseFocus() {
   if(game && !selecting() && !panel) pause()
 }
@@ -475,7 +485,7 @@ for(const b of document.querySelectorAll('[data-key]')) {
     b.setPointerCapture(e.pointerId)
     press(b.dataset.key)
   }
-  b.onlostpointercapture=()=>held.delete(b.dataset.key)
+  b.onlostpointercapture=()=>release(b.dataset.key)
 }
 
 function label(node,value) {
@@ -594,7 +604,51 @@ function render(match,view,dt) {
   view.flashes=view.flashes.map(v=>v*Math.exp(-20*dt))
 }
 
+function pollControllers() {
+  if(!navigator.getGamepads || document.hidden || !document.hasFocus()) return
+  let devices
+  try { devices=navigator.getGamepads() } catch { return } // Restricted iframe.
+  const duo=duoPractice() || game?.mode==='pvp'
+  const first=pads.find(Boolean)
+  const lost=pollPads(pads,devices)
+  if(game && !duo && !pads[0] && pads[1]) pads.reverse()
+  const active=duo || !game?pads:[pads[0]]
+  if(!game) el('pad-ready').hidden=!pads.some(Boolean)
+  if(selecting()) picks.forEach((pick,i)=>{
+    pick.classList.toggle('has-pad',!!active[i])
+    if(active[i]) label(pick.querySelector('.pad b'),String(active[i].index+1))
+    pick.querySelector('.swap').hidden=!duo
+  })
+  if(lost && (duo || first!==active[0]) && game && !panel && !selecting()) return pause()
+  for(const [i,pad] of active.entries()) {
+    if(!pad) continue
+    const hit=pad.pressed
+    const dir=hit.findIndex(Boolean)
+    if(hit[11] && game && !selecting()) return pause()
+    if(hit[10]) return guide()
+    if(panel) {
+      if(hit[5]) return pause()
+      if(hit[4] && el('options').contains(document.activeElement)) return document.activeElement.click()
+      if(dir>=0 && dir<4) navigatePanel(keys[1][dir])
+    } else if(!game) {
+      if(hit[4] || hit[11]) {
+        if(i && ['cpu','training'].includes(modes[selection].dataset.mode)) pads.reverse()
+        return modes[selection].click()
+      }
+      if(dir===2 || dir===3) choose((selection+(dir===2?-1:1)+modes.length)%modes.length)
+    } else if(selecting()) {
+      if(hit[5]) return home()
+      if(hit[4] || hit[11]) return begin()
+      if(hit[7] && duo) return pads.reverse()
+      if(hit[7] && game.mode==='cpu') chooseDifficulty((difficulty+1)%levels.length)
+      if(hit[8] || hit[9]) chooseVenue((venue+(hit[8]?-1:1)+venues.length)%venues.length)
+      if(dir>=0 && dir<4) setChoice(i,nextChoice(choices[i],dir))
+    } else playPad(pad,i,held,manual,inputs)
+  }
+}
+
 function frame(now) {
+  pollControllers()
   const dt=Math.min(.1,Math.max(0,(now-last)/1000))
   last=now
   if(selecting() && !panel) world.render(game,dt)
